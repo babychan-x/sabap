@@ -28,3 +28,19 @@ export async function loginAdmin(email, password) {
     throw new Error('LOGIN_FAILED')
   }
 }
+
+// H-2 パスワード再設定メールの送信（G041）
+// POST /api/admin/password-reset/mail（パスは内部設計書 第7章の仮）
+// 失敗するのは、通信できなかったときなどだけ。
+// ※ 登録状況（登録済み・未登録・無効化）によるエラーは返さない（11/29 チームの決定。登録状況にかかわらずメール送信完了へ進む。
+//   登録済みかどうかを他人が調べられないようにするため）。サーバーも、登録状況にかかわらず成功を返す想定
+//   （設計書 G041 イベント2 の「未登録・無効化された管理者の場合はエラー」は、この決定で変わった）
+export async function sendResetMail(email) {
+  if (USE_MOCK) {
+    await wait(300)
+    // モック: どんなメールアドレスでも成功にする（未登録・無効化された管理者でも、サーバーはメールを送らずに成功を返す想定）
+    return
+  }
+
+  await apiFetch('/api/admin/password-reset/mail', { method: 'POST', json: { email } })
+}
