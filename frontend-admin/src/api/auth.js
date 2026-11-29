@@ -28,3 +28,20 @@ export async function loginAdmin(email, password) {
     throw new Error('LOGIN_FAILED')
   }
 }
+
+// H-2 パスワード再設定メールの送信（G041）
+// POST /api/admin/password-reset/mail（パスは内部設計書 第7章の仮）
+// 失敗時の code（仮）: NOT_REGISTERED（登録されていない）/ DEACTIVATED（無効化された管理者）
+//   設計書 G041 イベント2: 「形式が不正、または未登録、または無効化された管理者の場合は、自画面にエラーメッセージを表示する」
+export async function sendResetMail(email) {
+  if (USE_MOCK) {
+    await wait(300)
+    // モック用の仮ルール（本物の判定はサーバー側）:
+    //   unregistered で始まる → 未登録、disabled で始まる → 無効化された管理者（G040 のモックと同じ）
+    if (email.startsWith('unregistered')) throw new Error('NOT_REGISTERED')
+    if (email.startsWith('disabled')) throw new Error('DEACTIVATED')
+    return
+  }
+
+  await apiFetch('/api/admin/password-reset/mail', { method: 'POST', json: { email } })
+}
