@@ -24,13 +24,14 @@ export async function loginStudent(email, password) {
 }
 
 // A-2 新規登録用メールの送信（G002）
-// 失敗時の code: INVALID_DOMAIN（大学指定ドメインでない）/ ALREADY_REGISTERED（登録済み）
+// 失敗時の code: INVALID_DOMAIN（大学指定ドメインでない）
+// ※ 登録状況（登録済み・未登録・無効化）によるエラーは返さない（11/29 チームの決定。登録状況にかかわらずメール送信完了へ進む。
+//   登録済みかどうかを他人が調べられないようにするため）。サーバーも、登録状況にかかわらず成功を返す想定
 export async function sendSignUpMail(email) {
   if (USE_MOCK) {
     await wait(300)
     // モック用の仮ルール（本物の判定はサーバー側）。大学のドメインは未確認なので example.ac.jp を仮に使う。
     if (!email.endsWith('@example.ac.jp')) throw new Error('INVALID_DOMAIN')
-    if (email.startsWith('registered')) throw new Error('ALREADY_REGISTERED')
     return
   }
 
@@ -62,13 +63,13 @@ export async function registerStudent({ token, nickname, password, icon }) {
 }
 
 // A-5 パスワード再設定メールの送信（G007）
-// 失敗時の code（仮）: NOT_REGISTERED（登録されていないメールアドレス。設計書 G007 イベント2「未登録の場合はエラー」）
+// 失敗するのは、通信できなかったときなどだけ。
+// ※ 登録状況（登録済み・未登録・無効化）によるエラーは返さない（11/29 チームの決定。登録状況にかかわらずメール送信完了へ進む。
+//   登録済みかどうかを他人が調べられないようにするため）。サーバーも、登録状況にかかわらず成功を返す想定
 export async function sendResetMail(email) {
   if (USE_MOCK) {
     await wait(300)
-    // モック用の仮ルール（本物の判定はサーバー側）: 大学のドメイン（仮に example.ac.jp）でない、
-    // または unregistered で始まるメールアドレスは「未登録」にする
-    if (!email.endsWith('@example.ac.jp') || email.startsWith('unregistered')) throw new Error('NOT_REGISTERED')
+    // モック: どんなメールアドレスでも成功にする（登録されていなくても、サーバーはメールを送らずに成功を返す想定）
     return
   }
 

@@ -18,12 +18,9 @@ const ROUTES = {
   mailSent: '/reset-password/mail-sent', // G042 メール送信完了
 }
 
-// 送信APIのエラー → 画面に出す文（文言は設計書に記載なし。仮）
-const SEND_ERRORS = {
-  NOT_REGISTERED: 'このメールアドレスは、管理者として登録されていません。',
-  DEACTIVATED: 'このメールアドレスの管理者アカウントは、無効化されています。',
-}
-const DEFAULT_SEND_ERROR = 'メールを送信できませんでした。時間をおいて、もう一度お試しください。'
+// 送信できなかったとき（通信できなかったなど）に出す文（文言は設計書に記載なし。仮）
+// ※ 「未登録」「無効化されています」のエラー表示は、11/29 のチームの決定で廃止した（登録状況にかかわらず G042 へ進む）
+const SEND_ERROR = 'メールを送信できませんでした。時間をおいて、もう一度お試しください。'
 
 // 入力チェック（設計書 G041: 必須・254文字以下・形式）。問題があればエラー文を返し、なければ空文字を返す。
 // 文言は学生用 G007 と同じ（設計書に記載なし。仮）
@@ -76,9 +73,10 @@ export default function AdminResetPasswordRequest() {
       await sendResetMail(email.trim())
       // replace: 送信したあとに「戻る」で、この入力画面に戻らないようにする
       navigate(ROUTES.mailSent, { replace: true })
-    } catch (err) {
-      // 未登録・無効化された管理者のときは、この画面にエラーを出す（設計書 G041 イベント2）
-      setErrorMessage(SEND_ERRORS[err.message] ?? DEFAULT_SEND_ERROR)
+    } catch {
+      // 形式が不正なときは、上の入力チェックでこの画面にエラーを出す。
+      // 未登録・無効化された管理者でも G042 へ進む（11/29 チームの決定）。ここに来るのは、通信できなかったときなど
+      setErrorMessage(SEND_ERROR)
       setSending(false)
     }
   }

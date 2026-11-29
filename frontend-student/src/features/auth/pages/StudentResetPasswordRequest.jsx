@@ -8,11 +8,9 @@ import { sendResetMail } from '../../../api/auth'
 // 主なAPI（仮）: A-5 再設定メールの送信（sendResetMail。api/auth.js）
 // 11/28: 「試運転用」（入力に関係なく G008 へ進む）をやめて、入力チェックと送信をつないだ
 
-// 送信APIのエラー → 画面に出す文（文言は設計書に記載なし。仮）
-const SEND_ERRORS = {
-  NOT_REGISTERED: 'このメールアドレスは登録されていません。',
-}
-const DEFAULT_SEND_ERROR = 'メールを送信できませんでした。時間をおいて、もう一度お試しください。'
+// 送信できなかったとき（通信できなかったなど）に出す文（文言は設計書に記載なし。仮）
+// ※ 「登録されていません」のエラー表示は、11/29 のチームの決定で廃止した（登録状況にかかわらず G008 へ進む）
+const SEND_ERROR = 'メールを送信できませんでした。時間をおいて、もう一度お試しください。'
 
 export default function StudentResetPasswordRequest() {
   const navigate = useNavigate()
@@ -60,9 +58,10 @@ export default function StudentResetPasswordRequest() {
     try {
       await sendResetMail(inputEmail)
       navigate('/reset-password/mail-sent')
-    } catch (err) {
-      // 形式が不正・未登録のときは、この画面にエラーを出す（設計書 G007 イベント2）
-      setErrorMessage(SEND_ERRORS[err.message] ?? DEFAULT_SEND_ERROR)
+    } catch {
+      // 形式が不正なときは、上の入力チェックでこの画面にエラーを出す。
+      // 未登録でも G008 へ進む（11/29 チームの決定）。ここに来るのは、通信できなかったときなど
+      setErrorMessage(SEND_ERROR)
       setSending(false)
     }
   }
