@@ -190,10 +190,6 @@ export default function StudentMyPostDetail() {
           </>
         ) : (
           <>
-            <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
-              投稿の削除が完了しました
-                  ) : (
-          <>
             {/* 完了のチェックマーク（表示するときに一度だけ、ぽんと出る。G026と同じ動き） */}
             <div className="my-post-detail-dialog-icon" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -202,7 +198,6 @@ export default function StudentMyPostDetail() {
             </div>
             <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
               投稿の削除が完了しました
-            </p>
             </p>
             <div className="my-post-detail-dialog-actions">
               <button
