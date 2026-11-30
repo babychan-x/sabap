@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sendSignUpMail } from '../../../api/auth'
 import './StudentSignUp.css'
+import ScreenLayout from '../../../components/ScreenLayout'
 
 // G002 新規メールアドレス入力画面（studentSignUp）
 // 外部設計書 第2.0版 G002 に対応。
@@ -36,11 +37,11 @@ export default function StudentSignUp() {
       await sendSignUpMail(email.trim())
       navigate('/signup/mail-sent')
     } catch (err) {
-      // 設計書: 形式不正・大学指定ドメインでない・登録済み の場合は自画面にエラーを表示
+      // 設計書: 形式不正・大学指定ドメインでない場合は自画面にエラーを表示。
+      // 「登録済み」のエラー表示は、11/29 のチームの決定で廃止した（登録状況にかかわらず G003 へ進む。
+      //   登録済みかどうかを他人が調べられないようにするため）。サーバーも、登録済みでも成功を返す想定
       if (err.message === 'INVALID_DOMAIN') {
         setErrorMessage('大学指定のメールアドレスを入力してください。')
-      } else if (err.message === 'ALREADY_REGISTERED') {
-        setErrorMessage('このメールアドレスは既に登録されています。')
       } else {
         setErrorMessage('メールを送信できませんでした。時間を空けて再度お試しください。')
       }
@@ -50,7 +51,9 @@ export default function StudentSignUp() {
   }
 
   return (
-    <main className="page">
+    <ScreenLayout
+      contentClassName="page"
+    >
       {/* イベント1: 戻る → G001（studentLogin）。入力内容は破棄 */}
       <button
         type="button"
@@ -96,6 +99,6 @@ export default function StudentSignUp() {
           {loading ? '送信中…' : 'メールを送信する'}
         </button>
       </form>
-    </main>
+    </ScreenLayout>
   )
 }

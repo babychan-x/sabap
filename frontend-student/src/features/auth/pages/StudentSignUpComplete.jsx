@@ -1,6 +1,7 @@
 import './StudentSignUpComplete.css'
 
 import { useNavigate } from 'react-router-dom'
+import ScreenLayout from '../../../components/ScreenLayout'
 
 export default function StudentSignUpComplete() {
   const navigate = useNavigate()
@@ -11,34 +12,15 @@ export default function StudentSignUpComplete() {
   }
 
   return (
-    <div className="page signup-complete">
+    <ScreenLayout
+      steps={2}
+      stepsLabel="登録の手順"
+      contentClassName="page signup-complete"
+    >
       <h1 className="signup-complete__header">
         新規登録完了
       </h1>
 
-      {/* 登録の進行状況 */}
-      <div className="signup-complete__steps">
-        <div className="signup-complete__step">
-          <span className="signup-complete__circle">1</span>
-          <span>入力</span>
-        </div>
-
-        <div className="signup-complete__line" />
-
-        <div className="signup-complete__step">
-          <span className="signup-complete__circle">2</span>
-          <span>確認</span>
-        </div>
-
-        <div className="signup-complete__line" />
-
-        <div className="signup-complete__step">
-          <span className="signup-complete__circle signup-complete__circle--active">
-            3
-          </span>
-          <span>完了</span>
-        </div>
-      </div>
 
       {/* 登録完了メッセージ */}
       <div className="signup-complete__message">
@@ -62,6 +44,6 @@ export default function StudentSignUpComplete() {
           ログイン画面に戻る
         </button>
       </div>
-    </div>
+    </ScreenLayout>
   )
 }

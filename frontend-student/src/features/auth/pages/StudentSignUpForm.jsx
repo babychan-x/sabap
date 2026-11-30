@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { verifySignUpToken } from '../../../api/auth'
-import StepIndicator from '../../../components/StepIndicator'
 import './StudentSignUpForm.css'
+import ScreenLayout from '../../../components/ScreenLayout'
 
 // アイコンの選択肢（仮）。
 // 外部設計書には「複数のアイコン画像から1つを選択」とあるだけで、画像と個数は未定。
@@ -88,8 +88,11 @@ export default function StudentSignUpForm() {
   }
 
   return (
-    <main className="page">
-      <StepIndicator current={0} />
+    <ScreenLayout
+      steps={0}
+      stepsLabel="登録の手順"
+      contentClassName="page"
+    >
       <h1 className="signup-form__title">情報登録</h1>
 
       <form onSubmit={handleSubmit} noValidate>
@@ -167,6 +170,6 @@ export default function StudentSignUpForm() {
           登録する
         </button>
       </form>
-    </main>
+    </ScreenLayout>
   )
 }
