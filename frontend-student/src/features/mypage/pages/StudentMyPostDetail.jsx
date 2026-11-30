@@ -1,5 +1,3 @@
-import './StudentMyPostDetail.css'
-
 // G028 投稿詳細画面（studentMyPostDetail）
 // ※ 仮の画面。外部設計書 G028 の入出力項目・イベントに合わせて中身を作る。
 // 主なAPI（仮）: G-2 自分の投稿の詳細（getMyPost）・G-4 投稿の削除（deleteMyPost）。api/myPosts.js。仮データは mock/myPosts.js
@@ -194,6 +192,17 @@ export default function StudentMyPostDetail() {
           <>
             <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
               投稿の削除が完了しました
+                  ) : (
+          <>
+            {/* 完了のチェックマーク（表示するときに一度だけ、ぽんと出る。G026と同じ動き） */}
+            <div className="my-post-detail-dialog-icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="5 12.5 10 17.5 19 7.5"></polyline>
+              </svg>
+            </div>
+            <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
+              投稿の削除が完了しました
+            </p>
             </p>
             <div className="my-post-detail-dialog-actions">
               <button
@@ -241,7 +250,6 @@ export default function StudentMyPostDetail() {
             ))}
           </div>
         </div>
-
         {/* 写真が2枚以上のときだけ点を表示 */}
         {images.length > 1 && (
           <div className="my-post-detail-dots">
