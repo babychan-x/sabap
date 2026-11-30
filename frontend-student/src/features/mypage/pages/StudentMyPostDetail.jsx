@@ -1,5 +1,3 @@
-import './StudentMyPostDetail.css'
-
 // G028 投稿詳細画面（studentMyPostDetail）
 // ※ 仮の画面。外部設計書 G028 の入出力項目・イベントに合わせて中身を作る。
 // 主なAPI（仮）: 自分の投稿の詳細取得・投稿の削除（API一覧表の番号に合わせて書き換える）
@@ -349,6 +347,12 @@ export default function StudentMyPostDetail() {
                 </>
               ) : (
                 <>
+                  {/* 完了のチェックマーク（表示するときに一度だけ、ぽんと出る。G026と同じ動き） */}
+                  <div className="my-post-detail-dialog-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="5 12.5 10 17.5 19 7.5"></polyline>
+                    </svg>
+                  </div>
                   <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
                     投稿の削除が完了しました
                   </p>
