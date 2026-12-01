@@ -25,17 +25,6 @@
   word-break: break-all;
 }
 
-.signup-confirm__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  font-weight: 600;
-  color: #fff;
-}
-
 .signup-confirm__submit {
   margin-top: 24px;
 }

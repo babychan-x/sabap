@@ -18,6 +18,9 @@ function withPost(message) {
     post = myPost ? { ...myPost, postImageUrls: [...myPost.postImageUrls] } : null
   } else {
     post = findMockItem(message.postId)
+    // 送ったメッセージは、どれも自分が送ったもの。送った人のニックネームとアイコンは、
+    // マイページ（mock/me.js）と必ず同じにする（12/1。前は仮データに別のアイコンの番号が入っていた）
+    return { ...message, senderNickname: mockMe.nickname, senderIconNumber: mockMe.iconNumber, post }
   }
   return { ...message, post }
 }

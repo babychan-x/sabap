@@ -36,6 +36,8 @@ export default function StudentMessageWrite() {
 
   // 入力内容。G036 から戻ってきたときは、そのとき入力していた内容（location.state.form）を使う
   const [form, setForm] = useState(() => location.state?.form ?? EMPTY_FORM)
+  // 通知（G012）から G034 を通って来たか（12/1）。G036 との行き来でも消えないように、state で受け渡す
+  const fromNotifications = location.state?.from === 'notifications'
   const [errorMessage, setErrorMessage] = useState('')
 
   // メッセージを書き換えたとき（エラー表示を消す）
@@ -47,6 +49,11 @@ export default function StudentMessageWrite() {
   // イベント1: 戻るボタン押下 → 入力内容を破棄して、G034（受け渡し済み詳細）に戻る。
   // ひとつ前の画面（G034）に戻る。URL を直接開いたときなど、戻る先がないときは G034 を開く。
   const handleBack = () => {
+    // 通知から来たときは、通知画面（G012）に戻る（12/1）
+    if (fromNotifications) {
+      navigate('/notifications')
+      return
+    }
     if (location.key === 'default') {
       navigate(ROUTES.handedOverDetail(id), { replace: true })
     } else {
@@ -62,7 +69,7 @@ export default function StudentMessageWrite() {
       setErrorMessage('メッセージを入力してください。')
       return
     }
-    navigate(ROUTES.confirm(id), { state: { form } })
+    navigate(ROUTES.confirm(id), { state: { form, ...(fromNotifications ? { from: 'notifications' } : {}) } })
   }
 
   return (

@@ -116,12 +116,6 @@
   color: #4b5563;
 }
 
-/* 保管場所の補足（バッジの下に出す） */
-.item-detail-note {
-  display: block;
-  margin-top: 6px;
-}
-
 /* 保管期限が30日以内のとき（赤・太字） */
 .item-detail-row dd.item-detail-deadline-soon {
   color: #dc2626;

@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ScreenLayout from '../../../components/ScreenLayout'
 import SoftBackground from '../../../components/SoftBackground'
+import UserAvatar from '../../../components/UserAvatar'
 import { getMe } from '../../../api/me'
 import { getApplications, isNewResult } from '../../../api/applications'
 
@@ -26,15 +27,6 @@ const svgProps = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
-}
-
-function UserIcon() {
-  return (
-    <svg {...svgProps} width="34" height="34" strokeWidth="1.8">
-      <circle cx="12" cy="8" r="4.5" />
-      <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" />
-    </svg>
-  )
 }
 
 // 自分の投稿一覧（紙飛行機）
@@ -140,8 +132,6 @@ export default function StudentMyPage() {
   }, [])
 
   const nickname = me ? me.nickname : ''
-  // アイコンの画像は未定（users.icon_number は番号だけ）。いまは全員、仮の人型アイコンを出す
-  const userIcon = null
 
   // 自分の投稿一覧（G027）
   const myPost = () => {
@@ -180,9 +170,10 @@ export default function StudentMyPage() {
     >
       {/* ユーザー情報 */}
       <section className="mypage-profile" aria-label="ユーザー情報">
-        {/* ユーザーアイコン（画像は未定。いまは全員、仮の人型アイコン） */}
+        {/* ユーザーアイコン */}
         <div className="mypage-avatar">
-          {userIcon ? <img src={userIcon} alt="ユーザーアイコン" /> : <UserIcon />}
+          {/* 新規登録（G004）で選んだ人型のアイコン（番号がないときは、青の短い髪。12/1） */}
+          <UserAvatar iconNumber={me?.iconNumber} size={64} />
         </div>
         <div className="mypage-profile-text">
           <p className="mypage-profile-label">ニックネーム</p>

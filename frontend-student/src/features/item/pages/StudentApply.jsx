@@ -5,8 +5,14 @@
 //
 // 【G019（申請確認画面）との受け渡し】
 //   「確認画面へ」を押すと、入力内容を router の state（form）に入れて G019 へ移る。
-//     form = { applicationReason: '申請理由', applicationImages: [{ key, url（表示用URL）, file（写真のファイル） }] }
+//     form = { lostDetail: '落としたときの詳細', itemFeatures: '落としたものの特徴',
+//              applicationReason: '上の2つを見出し付きでまとめた申請理由（G019 で送る）',
+//              applicationImages: [{ key, url（表示用URL）, file（写真のファイル） }] }
 //     （項目名は mock/applications.js と同じ考え方。DB は applications.reason と application_images）
+//
+// 【12/1 変更】設計書の「申請理由」（1つの入力欄）を、画面では「落としたときの詳細」「落としたものの特徴」の
+//   2つの入力欄に分けた（書く内容が分かりやすいように。設計書にない分け方なので仮）。
+//   送るときは、2つを見出し付きで1つの文章にまとめて、今までどおり「申請理由」として送る（DB・API は変えない）。
 //   G019 の「戻る」では、その form を次のように G018 に返すと、入力内容が残る（設計書どおり）。
 //     navigate(`/items/${id}/apply`, { state: { form }, replace: true })
 //   replace: true にするのは、G018 の「戻る」（ひとつ前の画面 = G017 に戻る）が正しく動くようにするため。
@@ -25,10 +31,32 @@ const ROUTES = {
 }
 
 // 入力の決まり（内部設計書 第8章: 申請理由は必須・1000文字以下、写真は任意・最大4枚）
-const MAX_REASON = 1000
+// 申請理由を2つの欄に分けたので、1つの欄は450文字まで（2つを見出し付きでまとめても1000文字以下になる長さ。仮）
+const MAX_FIELD = 450
 const MAX_PHOTOS = 4
 
-const EMPTY_FORM = { applicationReason: '', applicationImages: [] }
+// 2つの欄（見出しは、まとめた申請理由の中でも使う）
+const FIELDS = [
+  {
+    key: 'lostDetail',
+    label: '落としたときの詳細',
+    placeholder: '例：10月13日の4限のあと（16時ごろ）、2号館3階のラウンジの窓側の席で落としたと思います',
+    emptyError: '落としたときの詳細を入力してください。', // 文言は設計書に記載なし（仮）
+  },
+  {
+    key: 'itemFeatures',
+    label: '落としたものの特徴',
+    placeholder: '例：黒い二つ折りの革の財布。中に学生証と、青いポイントカードが入っています',
+    emptyError: '落としたものの特徴を入力してください。', // 文言は設計書に記載なし（仮）
+  },
+]
+
+const EMPTY_FORM = { lostDetail: '', itemFeatures: '', applicationReason: '', applicationImages: [] }
+
+// 2つの欄を、見出し付きの1つの申請理由にまとめる（送るときと、管理者が読むときのため）
+function buildApplicationReason(form) {
+  return FIELDS.map((f) => `【${f.label}】\n${form[f.key].trim()}`).join('\n\n')
+}
 
 export default function StudentApply() {
   const navigate = useNavigate()
@@ -38,12 +66,13 @@ export default function StudentApply() {
 
   // 入力内容。G019 から戻ってきたときは、そのとき入力していた内容（location.state.form）を使う
   const [form, setForm] = useState(() => location.state?.form ?? EMPTY_FORM)
-  const [errorMessage, setErrorMessage] = useState('')
+  // 入力欄ごとのエラー（{ lostDetail: '…', itemFeatures: '…' }）
+  const [errors, setErrors] = useState({})
 
-  // 申請理由を書き換えたとき
-  const handleReasonChange = (e) => {
-    setForm((prev) => ({ ...prev, applicationReason: e.target.value }))
-    setErrorMessage('')
+  // 入力欄を書き換えたとき：値を更新して、その欄のエラーを消す
+  const handleFieldChange = (key) => (e) => {
+    setForm((prev) => ({ ...prev, [key]: e.target.value }))
+    setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
   // イベント2: 写真追加（最大4枚まで。4枚あるときは追加ボタン自体を出さない）
@@ -76,15 +105,19 @@ export default function StudentApply() {
     }
   }
 
-  // イベント3: 確認画面へ → 理由が未入力ならエラーを出してとどまる。問題なければ G019 へ
+  // イベント3: 確認画面へ → 未入力の欄があればエラーを出してとどまる。問題なければ G019 へ
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (form.applicationReason.trim() === '') {
-      // 文言は設計書に記載なし（仮）
-      setErrorMessage('理由を入力してください。')
+    const nextErrors = {}
+    FIELDS.forEach((f) => {
+      if (form[f.key].trim() === '') nextErrors[f.key] = f.emptyError
+    })
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
       return
     }
-    navigate(ROUTES.confirm(id), { state: { form } })
+    // 2つの欄を1つの申請理由にまとめて、G019 に渡す
+    navigate(ROUTES.confirm(id), { state: { form: { ...form, applicationReason: buildApplicationReason(form) } } })
   }
 
   return (
@@ -104,36 +137,38 @@ export default function StudentApply() {
     >
       <form id="apply-form" className="apply-form" onSubmit={handleSubmit} noValidate>
         <div className="apply-content">
-          {/* 入出力項目3: 申請理由（必須・1000文字以下） */}
-          <div className="apply-field">
-            <div className="apply-label-row">
-              <span className="apply-badge required">必須</span>
-              <label className="apply-label" htmlFor="apply-reason">
-                理由
-              </label>
-              <span className="apply-counter">
-                {form.applicationReason.length}/{MAX_REASON}
-              </span>
+          {/* 入出力項目3: 申請理由（必須）。12/1: 「落としたときの詳細」「落としたものの特徴」の2つの欄に分けた */}
+          {FIELDS.map((f) => (
+            <div className="apply-field" key={f.key}>
+              <div className="apply-label-row">
+                <span className="apply-badge required">必須</span>
+                <label className="apply-label" htmlFor={`apply-${f.key}`}>
+                  {f.label}
+                </label>
+                <span className="apply-counter">
+                  {form[f.key].length}/{MAX_FIELD}
+                </span>
+              </div>
+              <div className={`apply-input-wrapper ${errors[f.key] ? 'has-error' : ''}`}>
+                <textarea
+                  id={`apply-${f.key}`}
+                  className="apply-textarea"
+                  placeholder={f.placeholder}
+                  maxLength={MAX_FIELD}
+                  value={form[f.key]}
+                  onChange={handleFieldChange(f.key)}
+                  aria-invalid={errors[f.key] ? true : undefined}
+                  aria-describedby={errors[f.key] ? `apply-${f.key}-error` : undefined}
+                />
+              </div>
+              {/* 入出力項目5: エラーメッセージ */}
+              {errors[f.key] && (
+                <p id={`apply-${f.key}-error`} className="apply-error" role="alert">
+                  {errors[f.key]}
+                </p>
+              )}
             </div>
-            <div className={`apply-input-wrapper ${errorMessage ? 'has-error' : ''}`}>
-              <textarea
-                id="apply-reason"
-                className="apply-textarea"
-                placeholder="落とした日時、落とした場所、落とし物の特徴など、本人確認に必要な情報をすべて記入してください"
-                maxLength={MAX_REASON}
-                value={form.applicationReason}
-                onChange={handleReasonChange}
-                aria-invalid={errorMessage ? true : undefined}
-                aria-describedby={errorMessage ? 'apply-error' : undefined}
-              />
-            </div>
-            {/* 入出力項目5: エラーメッセージ */}
-            {errorMessage && (
-              <p id="apply-error" className="apply-error" role="alert">
-                {errorMessage}
-              </p>
-            )}
-          </div>
+          ))}
 
           {/* 入出力項目4: 写真（任意・最大4枚。追加した写真は一覧で表示） */}
           <div className="apply-field">

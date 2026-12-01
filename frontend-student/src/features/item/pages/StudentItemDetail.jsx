@@ -127,14 +127,14 @@ export default function StudentItemDetail() {
                     <dt>拾得場所</dt>
                     <dd>{item.foundLocation}</dd>
                   </div>
-                  {/* 入出力項目8: 保管場所（ステータスと補足欄を併せて表示） */}
+                  {/* 入出力項目8: 保管場所。設計書は「ステータスと補足欄を併せて表示」だが、
+                      12/1 にユーザーの判断で、ステータスだけを出すことにした（補足欄 storageLocation は出さない） */}
                   <div className="item-detail-row">
                     <dt>保管場所</dt>
                     <dd>
                       <span className={`item-detail-status ${item.itemStatus.toLowerCase()}`}>
                         {STORAGE_STATUS_LABELS[item.itemStatus]}
                       </span>
-                      {item.storageLocation && <span className="item-detail-note">{item.storageLocation}</span>}
                     </dd>
                   </div>
                   {/* 入出力項目9: 特徴（未入力なら「特になし」） */}

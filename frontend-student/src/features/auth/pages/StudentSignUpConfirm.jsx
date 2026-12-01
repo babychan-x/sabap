@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { registerStudent } from '../../../api/auth'
 import './StudentSignUpConfirm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import UserAvatar from '../../../components/UserAvatar'
 
 // 学籍番号の取り出し（仮）。
 // 設計書は「入力内容から学籍番号を取り出して表示」とあるが、取り出し方は書いていない。
@@ -25,8 +26,6 @@ export default function StudentSignUpConfirm() {
     return <Navigate to="/login" replace />
   }
 
-  const icon = data.icon
-
   // イベント2: 登録する → G006（studentSignUpComplete）
   async function handleRegister() {
     setLoading(true)
@@ -36,7 +35,7 @@ export default function StudentSignUpConfirm() {
         token: data.token,
         nickname: data.nickname,
         password: data.password,
-        icon: data.icon.id,
+        icon: data.icon.iconNumber, // アイコンの番号（形と色の組み合わせ。1〜24。12/1）
       })
       // replace: 履歴のこの画面を置き換える（戻るボタンでパスワード入りの画面に戻らないため）
       navigate('/signup/complete', { replace: true })
@@ -81,12 +80,8 @@ export default function StudentSignUpConfirm() {
         <div className="signup-confirm__row">
           <dt>アイコン</dt>
           <dd>
-            <span
-              className="signup-confirm__icon"
-              style={{ background: icon?.color }}
-            >
-              {icon?.label}
-            </span>
+            {/* G004 で選んだ人型のアイコン（12/1） */}
+            <UserAvatar iconNumber={data.icon?.iconNumber} size={56} />
           </dd>
         </div>
       </dl>

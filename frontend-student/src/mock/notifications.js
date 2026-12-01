@@ -41,7 +41,7 @@ export const mockNotifications = [
     notificationType: 'HANDOVER_COMPLETED',
     isRead: false,
     createdAt: '2026-10-13T14:00:00',
-    postId: 4, // 白財布（受け渡し済み・メッセージ未送信）
+    postId: 4, // 茶色の財布（受け渡し済み・メッセージ未送信）
     applicationId: 104,
     messageId: null,
   },

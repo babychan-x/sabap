@@ -89,7 +89,7 @@
 
 .apply-textarea {
   width: 100%;
-  min-height: 160px;
+  min-height: 120px; /* 12/1: 入力欄を2つにしたので 160px → 120px */
   border: none;
   outline: none;
   resize: none;

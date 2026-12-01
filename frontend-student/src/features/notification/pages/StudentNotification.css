@@ -1,16 +1,15 @@
-/* G012 通知画面だけの見た目（配置）。
-   色・ボタンは共通CSS（src/styles/）を使う。 */
+/* G012 通知画面の見た目。
+   12/1: 未読の表し方を変えた（前は、写真の左上に青い三角の「NEW」の帯）。
+         未読の行は、うすい青で塗って文字を少し太く・濃くし、右端に小さな青い丸を付ける。既読の行は、背景なし・少し薄い文字。 */
 
-   /* G012 通知画面だけの見た目（配置）。
-   色・ボタンは共通CSS（src/styles/）を使う。 */
-
-/* 通知リストエリア（上下左右の余白を十分確保） */
+/* 通知リストエリア */
 .notification-list {
   flex: 1;
   overflow-y: auto;
-  padding: 0 32px 24px 32px; /* 下タブが中身に重ならなくなったので、88px → 24px（11/27） */
+  padding: 4px 20px 24px 20px;
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 
 .notification-empty {
@@ -25,20 +24,22 @@
   color: #dc2626;
 }
 
-/* 通知1件分（線で区切る。押したときのポップなアニメーション） */
+/* 通知1件分（角の丸い帯。押すと少し縮む） */
 .notification-item {
+  position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 14px 12px 12px;
+  border-radius: 16px;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
 .notification-item:active {
   transform: scale(0.98);
-  background-color: #f9fafb;
+  background-color: rgba(59, 130, 246, 0.06);
 }
 
 .notification-item:focus-visible {
@@ -46,11 +47,19 @@
   outline-offset: 2px;
 }
 
-/* 写真／封筒アイコンの枠（NEWマークの基準位置） */
+/* 未読の行：うすい青で塗る */
+.notification-item.unread {
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.notification-item.unread:active {
+  background-color: rgba(59, 130, 246, 0.14);
+}
+
+/* 写真／封筒アイコンの枠 */
 .notification-img-wrapper {
-  position: relative;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   border-radius: 12px;
   overflow: hidden;
@@ -66,66 +75,76 @@
   object-fit: cover;
 }
 
-.notification-envelope {
-  flex-shrink: 0;
+/* 封筒の絵（感謝メッセージ・受け渡しの通知）。枠はうすい青、絵は枠に収まる大きさにする（12/1） */
+.notification-img-wrapper.envelope {
+  background: linear-gradient(135deg, #eef5ff 0%, #e3edfd 100%);
 }
 
-/* NEWマーク（写真の左上に斜めに重ねる） */
-.notification-new-badge {
-  position: absolute;
-  top: 0;
-  left: 0;
+.notification-img-wrapper.envelope svg {
   width: 44px;
   height: 44px;
-  overflow: hidden;
-  pointer-events: none;
 }
 
-.notification-new-badge::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-style: solid;
-  border-width: 44px 44px 0 0;
-  border-color: #3b82f6 transparent transparent transparent;
-}
-
-.notification-new-badge span {
-  position: absolute;
-  top: 8px;
-  left: -4px;
-  width: 36px;
-  text-align: center;
-  font-size: 10px;
-  line-height: 12px;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-  transform: rotate(-45deg);
-}
-
-/* 通知文＋日時（文は上、日時は下に寄せる） */
+/* 通知文＋日時 */
 .notification-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
+/* 既読の文（ふつうの太さ・少し薄い色） */
 .notification-text {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: #1f2937;
-  line-height: 1.5;
+  color: #475569;
+  line-height: 1.55;
   margin: 0;
 }
 
 .notification-date {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: #4b5563;
+  color: #94a3b8;
   margin: 0;
+}
+
+/* 未読の文（少し太く・濃く） */
+.notification-item.unread .notification-text {
+  font-weight: 700;
+  color: #2b4163;
+}
+
+.notification-item.unread .notification-date {
+  color: #3b82f6;
+}
+
+/* 未読の印（右端の小さな青い丸） */
+.notification-unread-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+/* 読み上げ専用（画面には出さない） */
+.notification-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-item {
+    transition: none;
+  }
 }

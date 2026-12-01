@@ -1,0 +1,11 @@
+/* 利用者のアイコン（人型）。丸く切り抜いて出す（12/1） */
+.user-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.user-avatar svg {
+  display: block;
+}
