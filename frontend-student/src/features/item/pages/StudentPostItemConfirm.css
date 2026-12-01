@@ -1,139 +1,146 @@
-/* G022 投稿確認画面 */
+/* G022 投稿確認画面
+   12/1: ホーム・マイページと同じ雰囲気にした（薄めの動く背景＋少し透けた白いカード）。 */
 
+/* 投稿の流れ（G021〜G023）で共通の指定（StudentPostItem.css と同じ。この画面だけ開いたときにも効くように書いておく） */
+.post-flow-layout {
+  isolation: isolate;
+}
+
+.post-flow-layout .screen-layout-steps {
+  background-color: transparent;
+}
+
+/* スクロールする中身 */
 .post-confirm {
-  /* 高さ・はみ出しは、外枠（components/ScreenLayout）が決める（2026/11/27。ここではスクロールする中身の配置だけ） */
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  padding: 8px 20px 16px;
 }
 
-/* スクロール可能な投稿内容 */
-.post-confirm__content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 4px;
+/* 投稿内容のカード（少し透けた白） */
+.post-confirm-card {
+  overflow: hidden;
+  border: 1px solid rgba(219, 234, 254, 0.9);
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.05), 0 6px 16px rgba(59, 130, 246, 0.07);
+  animation: post-confirm-fade-in 0.35s ease-out both;
 }
 
-/* 投稿内容のカード */
-.post-confirm__card {
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-surface);
+/* 写真（カードの上に、角を合わせて置く） */
+.post-confirm-photo {
   overflow: hidden;
 }
 
-/* 画像表示エリア */
-.post-confirm__image-area {
-  padding: 16px 16px 0;
-}
-
-.post-confirm__image-wrapper {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--color-page-bg);
-  touch-action: pan-y;
-}
-
-.post-confirm__image-wrapper img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  user-select: none;
-}
-
-/* 画像がない場合 */
-.post-confirm__no-image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  background: var(--color-page-bg);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-/* 画像インジケーター */
-.post-confirm__dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  margin: 8px 0;
-}
-
-.post-confirm__dot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.post-confirm__dot::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--color-primary);
-  border-radius: 50%;
-  background: transparent;
-}
-
-.post-confirm__dot--active::after {
-  background: var(--color-primary);
+.post-confirm-body {
+  padding: 16px 18px 6px;
 }
 
 /* 落とし物のタイトル */
-.post-confirm__item-name {
-  margin: 0;
-  padding: 8px 16px 16px;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--color-text);
+.post-confirm-item-name {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: #2b4163;
   overflow-wrap: anywhere;
 }
 
-/* 投稿情報 */
-.post-confirm__details {
+/* 投稿情報（「項目名 | 内容」の行） */
+.post-confirm-details {
   margin: 0;
 }
 
-.post-confirm__detail-row {
+.post-confirm-row {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   align-items: start;
   gap: 12px;
-  padding: 14px 12px;
-  border-top: 1px solid var(--color-border);
-  font-size: var(--font-size-small);
+  padding: 12px 0;
+  border-top: 1px solid #eef2f7;
+  font-size: 13.5px;
+  line-height: 1.6;
 }
 
-/* 項目名 */
-.post-confirm__detail-row dt {
-  font-weight: 600;
-  color: var(--color-text);
+.post-confirm-row dt {
+  white-space: nowrap; /* 12/1: 項目名は2行に折り返さない */
+  font-weight: 700;
+  color: #64748b;
 }
 
-/* 項目の内容 */
-.post-confirm__detail-row dd {
+.post-confirm-row dd {
   min-width: 0;
   margin: 0;
-  color: var(--color-text-muted);
+  color: #1e293b;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
-/* 投稿ボタン */
-.post-confirm__footer {
-  flex-shrink: 0;
-  /* 下に固定したので、左右の余白をほかの画面（G025 など）と同じにする（11/27） */
-  padding: 20px 32px 40px;
+/* ---------- 下に固定するボタン ---------- */
+.post-confirm-footer {
+  padding: 12px 20px 32px;
 }
 
+.post-confirm-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 投稿する（青い丸いボタン。ログイン画面と同じ） */
+.post-confirm-submit {
+  display: block;
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.post-confirm-submit:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+.post-confirm-submit:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: 0 3px 8px rgba(59, 130, 246, 0.22);
+}
+
+.post-confirm-submit:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+.post-confirm-submit:disabled {
+  background-color: #c4c7cc;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@keyframes post-confirm-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-confirm-card {
+    animation: none;
+  }
+  .post-confirm-submit {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 // 【確認用・仮】本来の処理に戻すときは、下の行のコメントを外す
 // import { loginStudent } from '../../../api/auth'
 import './StudentLogin.css'
+import wordmark from '../../../assets/login-wordmark.svg'
 
 // G001 ログイン画面（studentLogin）
 // 外部設計書 第2.0版 G001 の入出力項目・イベントに対応。
@@ -18,11 +19,34 @@ export default function StudentLogin() {
   // const [errorMessage, setErrorMessage] = useState('')
   // const [loading, setLoading] = useState(false)
 
+  // ホームへ移る途中か（12/1 追加。true の間、カードがふわっと消える動きをする）
+  const [leaving, setLeaving] = useState(false)
+
+  // ホーム（G011）へ移る。先にカードが消える動き（約0.3秒）をしてから、画面を切り替える。
+  // ホームには state で「ログインから来た」と伝え、ホーム側で入ってくる動きをする。
+  // 動きを減らす設定の端末では、すぐに切り替える。
+  function goHome() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) {
+      navigate('/home', { state: { fromLogin: true } })
+      return
+    }
+    setLeaving(true) // 動きが終わったら、カードの onAnimationEnd で navigate する
+  }
+
+  // カードの「消える動き」が終わったとき
+  function handleCardAnimationEnd(e) {
+    if (leaving && e.animationName === 'login-leave') {
+      navigate('/home', { state: { fromLogin: true } })
+    }
+  }
+
   // 【確認用・仮】画面の確認のため、今は何を入力しても（空でも）G011 へ進む。
   // 本来の処理に戻すときは、この handleSubmit を消して、下のコメントアウト（validate と handleSubmit）を外す。
   function handleSubmit(e) {
     e.preventDefault()
-    navigate('/home')
+    if (leaving) return
+    goHome()
   }
 
   /* ---------- 本来の処理（ここから） ----------
@@ -52,7 +76,7 @@ export default function StudentLogin() {
     setErrorMessage('')
     try {
       await loginStudent(email.trim(), password)
-      navigate('/home')
+      goHome()
     } catch {
       // メールとパスワードのどちらが誤りかは区別しない（G001の仕様）
       setErrorMessage('メールアドレスまたはパスワードが違います。')
@@ -65,7 +89,7 @@ export default function StudentLogin() {
 
   return (
     <div className="login-page-wrapper">
-      <main className="page login-container">
+      <main className={`page login-container ${leaving ? 'is-leaving' : ''}`}>
         {/* 背景のやわらかい色のかたまり（ゆっくり動く飾り。要らなければこの div ごと消す） */}
         <div className="login__bg" aria-hidden="true">
           <span className="login__blob login__blob--blue" />
@@ -73,7 +97,7 @@ export default function StudentLogin() {
           <span className="login__blob login__blob--yellow" />
         </div>
 
-        <section className="login-card" aria-label="ログイン">
+        <section className="login-card" aria-label="ログイン" onAnimationEnd={handleCardAnimationEnd}>
           <header className="login__header">
             {/* フォルダ＋虫眼鏡アイコン */}
             <div className="login__logo" aria-hidden="true">
@@ -120,10 +144,15 @@ export default function StudentLogin() {
               </svg>
             </div>
 
+            {/* システム名（12/1: 文字から、丸い書体の画像に変えた。画像は src/assets/login-wordmark.svg） */}
             <h1 className="login__title">
-              TDU落とし物
-              <br />
-              投稿システム
+              <img
+                src={wordmark}
+                alt="TDU落とし物投稿システム"
+                className="login__wordmark"
+                width="168"
+                height="105"
+              />
             </h1>
             <p className="login__lead">落とし物の投稿・検索ができます</p>
           </header>

@@ -88,7 +88,7 @@ export default function StudentApplyConfirm() {
   const item = itemLoading ? null : itemResult.item
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="申請内容の確認"
       onBack={handleBack}
       backDisabled={submitting}

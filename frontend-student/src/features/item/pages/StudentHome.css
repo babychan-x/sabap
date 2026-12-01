@@ -1,36 +1,57 @@
 /* G011 投稿一覧（ホーム）画面だけの見た目（配置）。
-   色・ボタンは共通CSS（src/styles/）を使う。 */
+   12/1: 見た目を G027・G028 にそろえた（薄いグレーの背景＋白いカード）。
    
 
-/* ヘッダー（上下の余白を十分に拡大） */
+/* 画面全体：背景の色の丸（SoftBackground）を、中身の後ろに出す（12/1） */
+.home-layout {
+  isolation: isolate;
+}
+
+/* ヘッダー（上下の余白を十分に拡大）。12/1: 背景の色が見えるように透明にした */
 .home-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 32px 32px 18px 32px;
-  background-color: #ffffff;
+  gap: 8px;
+  /* 高さ・余白は、ほかの画面のヘッダー（ScreenLayout の .screen-layout-header）と同じにして、
+     画面名が同じ位置に来るようにした（12/1。前は「TDU」が上にあって、画面名が少し下にずれていた） */
+  min-height: 88px;
+  padding: 32px 24px 18px 32px;
+  box-sizing: border-box;
+  background-color: transparent;
 }
 
+/* 「TDU」のマーク＋画面名を、横1列に並べる */
 .home-title-wrapper {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .home-title-badge {
-  font-size: 11px;
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background-color: #eaf2ff;
+  font-size: 10.5px;
   font-weight: 800;
+  line-height: 1.2;
   color: #3b82f6;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
+/* 画面名（ほかの画面の .screen-layout-title と同じ大きさ・太さ・色） */
 .home-app-title {
-  font-size: 18px; /* 全画面の画面名と同じ大きさ（11/27） */
-  font-weight: 800;
-  color: #111827;
   margin: 0;
-  letter-spacing: -0.02em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  font-size: 18px;
+  font-weight: 700; /* 12/1: ほかの画面の画面名と同じく、一段細く・青みのある濃い色にした */
+  line-height: 1.4;
+  color: #2b4163; /* ほかの画面の画面名と同じ紺色 */
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ベルボタンのポップなアニメーション */
@@ -69,21 +90,31 @@
   box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4);
 }
 
-/* 検索バー */
-.home-search-section {
-  padding: 4px 32px 16px 32px;
+/* ---------- 検索バーとカテゴリ（ヘッダーの下に固定する白い帯） ---------- */
+/* 12/1: 背景をグレーにしたので、ヘッダーからここまでを白い帯にして、下に薄い線を引く */
+.home-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 6px 0; /* 左右の余白は、中の部品ごとに付ける（カテゴリを端までスクロールさせるため） */
+  background-color: transparent; /* 12/1: 背景の色が見えるように透明にした */
 }
 
+/* 検索バー（入力欄の形は G025 と同じ） */
 .home-search-bar {
+  margin: 0 32px;
   display: flex;
   align-items: center;
-  border: 1px solid #e5e7eb;
-  border-radius: 24px;
+  border: 1px solid rgba(219, 234, 254, 0.9); /* ごく薄い青のふち（12/1） */
+  border-radius: 14px;
   padding: 0 16px;
-  height: 44px;
-  background-color: #f9fafb;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s ease;
+  height: 46px;
+  /* 少し透けた白（ログイン画面のカード・入力欄と同じ雰囲気。12/1） */
+  background-color: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .home-search-bar:focus-within {
@@ -96,6 +127,11 @@
   margin-right: 10px;
   flex-shrink: 0;
   color: #9ca3af;
+  transition: color 0.2s ease;
+}
+
+.home-search-bar:focus-within .home-search-icon {
+  color: #3b82f6;
 }
 
 .home-search-bar input {
@@ -103,93 +139,127 @@
   outline: none;
   background: transparent;
   width: 100%;
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 16px; /* 16px 未満だと、スマホで入力するときに画面が拡大される */
   color: #1f2937;
 }
 
 .home-search-bar input::placeholder {
   color: #9ca3af;
-}
-
-/* カテゴリ選択（プルダウン式） */
-.home-category-section {
-  padding: 0 32px 18px 32px;
-}
-
-.home-select-wrapper {
-  position: relative;
-  width: 100%;
-}
-
-.home-category-select {
-  width: 100%;
-  height: 44px;
-  padding: 0 16px;
   font-size: 14px;
+}
+
+/* 検索欄の右に、ブラウザが自動で出す「×」は使わない（見た目をそろえるため） */
+.home-search-bar input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* カテゴリ（横にスクロールできる、丸い小さなボタンの列。12/1 にプルダウンから変更） */
+.home-category-chips {
+  display: flex;
+  gap: 8px;
+  padding: 0 32px 8px 32px; /* 下は、選んだチップの影が切れないように少し空ける */
+  overflow-x: auto;
+  scrollbar-width: none; /* スクロールバーは出さない（Firefox） */
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-category-chips::-webkit-scrollbar {
+  display: none; /* スクロールバーは出さない（Chrome・Safari） */
+}
+
+.home-category-chip {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(219, 234, 254, 0.9); /* ごく薄い青のふち（12/1） */
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.8); /* 少し透けた白（12/1） */
+  color: #64748b;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 600;
-  color: #374151;
-  background-color: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 22px;
-  appearance: none;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-  outline: none;
-  transition: all 0.2s ease;
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.home-category-select:focus {
-  border-color: #3b82f6;
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+.home-category-chip:active {
+  transform: scale(0.94);
 }
 
-.home-select-arrow {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 11px;
-  color: #6b7280;
-  pointer-events: none;
+.home-category-chip:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
-/* 落とし物リストエリア（上下左右の余白を十分確保） */
+/* 選んでいるカテゴリ（青） */
+.home-category-chip.active {
+  border-color: transparent;
+  /* ほんの少しだけ明るさの違う青を重ねて、やわらかく見せる */
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+}
+
+/* ---------- 落とし物リスト ---------- */
 .home-item-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 4px 32px 24px 32px; /* 下タブが中身に重ならなくなったので、88px → 24px（11/27） */
+  padding: 8px 20px 20px 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-/* リストカード（押したときのポップなアニメーションと影） */
+/* カード（白・薄い影。12/1 に、余白・影・文字を軽くして薄くした。押すと少し縮む） */
 .home-item-card {
   display: flex;
   align-items: center;
-  background-color: #ffffff;
-  border: 1px solid #f3f4f6;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 10px 10px 10px;
+  border: 1px solid rgba(219, 234, 254, 0.9); /* ごく薄い青のふち（背景の青となじませる） */
   border-radius: 16px;
-  padding: 12px;
+  /* 少し透けた白（ログイン画面のカードと同じ雰囲気。12/1） */
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  /* 影も、黒ではなく、うすい青みにする（12/1） */
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.05), 0 6px 16px rgba(59, 130, 246, 0.07);
+  font-family: inherit;
+  text-align: left;
+  color: inherit;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .home-item-card:active {
-  transform: scale(0.97);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transform: scale(0.98);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.06);
 }
 
+.home-item-card:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* 写真（60px・角丸 12px） */
 .home-item-img {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border-radius: 12px;
   object-fit: cover;
-  margin-right: 14px;
   flex-shrink: 0;
   background-color: #f3f4f6;
+}
+
+/* 写真がないとき */
+.home-item-img-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* うすい青のグラデーション＋青みのアイコン（灰色だと浮くので、12/1 に変えた） */
+  background: linear-gradient(135deg, #eef5ff 0%, #e3edfd 100%);
+  color: #a9c3ea;
 }
 
 .home-item-info {
@@ -198,59 +268,188 @@
 }
 
 .home-item-name {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: #1f2937;
-  margin: 0 0 4px 0;
+  color: #2b4163; /* 真っ黒より少しやわらかい、青みのある濃い色 */
+  margin: 0 0 3px 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.home-item-date {
-  font-size: 12px;
-  color: #6b7280;
-  margin: 0 0 2px 0;
-}
-
-.home-item-location {
-  font-size: 12px;
-  color: #6b7280;
+/* 日時・場所（1行。小さなアイコン付き） */
+.home-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #64748b; /* 青みのあるグレー */
+  min-width: 0;
 }
 
-.home-item-status-wrapper {
-  margin-left: 10px;
+.home-item-meta-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
-/* ステータスバッジ */
+/* 場所は、長いときだけ「…」で切る */
+.home-item-meta-place {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.home-item-meta-place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-item-meta svg {
+  flex-shrink: 0;
+  color: #93b4e6; /* アイコンは、うすい青 */
+}
+
+/* バッジを並べる行 */
+.home-item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* 右の「>」 */
+.home-item-chevron {
+  flex-shrink: 0;
+  color: #bfd3f2;
+}
+
+/* ステータスバッジ（丸い形＋左に小さな丸）。
+   12/1: 濃い緑・黄色・灰色だと、青い背景から浮いて見えたので、やわらかいパステル調にした。 */
 .home-status-badge {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 8px;
+  line-height: 1;
+  padding: 4px 9px 4px 7px;
+  border-radius: 9999px;
   white-space: nowrap;
 }
 
+/* 左の小さな丸（文字と同じ色） */
+.home-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.85;
+}
+
+/* 学生厚生到着済み（ミントグリーン） */
 .home-status-badge.success {
-  background-color: #d1fae5;
-  color: #065f46;
+  background-color: #e3f7f1;
+  color: #0f9f80;
 }
 
-.home-status-badge.info {
-  background-color: #e0f2fe;
-  color: #0369a1;
-}
-
-/* 学生厚生未到着（黄。G016・G017 と同じ色） */
+/* 学生厚生未到着（やわらかいオレンジ） */
 .home-status-badge.warn {
-  background-color: #fef3c7;
-  color: #92400e;
+  background-color: #fff1e0;
+  color: #e07b16;
 }
 
-/* 受け渡し済み・処分済み（灰。G016・G017 と同じ色） */
+/* 受け渡し済み・処分済み（青みのあるグレー） */
 .home-status-badge.closed {
-  background-color: #e5e7eb;
-  color: #4b5563;
+  background-color: #eef2f7;
+  color: #7c8aa0;
+}
+
+/* 処分期限が近い（30日以内）。やわらかいローズピンクで強調 */
+.home-deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px 4px 7px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  background-color: #ffe8ee;
+  color: #e5487a;
+}
+
+/* 絞り込んだ結果が0件のとき */
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 16px;
+  text-align: center;
+}
+
+.home-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background-color: #eef2f7;
+  color: #9ca3af;
+}
+
+.home-empty-title {
+  margin: 0 0 4px 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #374151;
+}
+
+.home-empty-text {
+  margin: 0;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-item-card,
+  .home-search-bar,
+  .home-category-chip {
+    transition: none;
+  }
+}
+
+/* ---------- ログイン画面から来たときの、入ってくる動き（12/1 追加） ----------
+   ヘッダー → 検索バーとカテゴリ → 一覧 → 下タブ の順に、少しずつずらして、下からふわっと出す。
+   ログイン画面（G001）から来たときだけ、StudentHome.jsx がスマホ枠に home-enter を付ける。 */
+.screen-layout.home-enter > * {
+  animation: home-enter-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screen-layout.home-enter > :nth-child(2) { animation-delay: 0.06s; }
+.screen-layout.home-enter > :nth-child(3) { animation-delay: 0.12s; }
+.screen-layout.home-enter > :nth-child(4) { animation-delay: 0.18s; }
+
+@keyframes home-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-layout.home-enter > * {
+    animation: none;
+  }
 }

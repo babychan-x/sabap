@@ -74,7 +74,7 @@
 .message-detail-sender-name {
   font-size: 16px;
   font-weight: 700;
-  color: #111827;
+  color: #2b4163;
   margin: 0 0 2px 0;
   white-space: nowrap;
   overflow: hidden;
@@ -140,7 +140,7 @@
 .message-detail-item-name {
   font-size: 16px;
   font-weight: 700;
-  color: #111827;
+  color: #2b4163;
   margin: 0 0 8px 0;
   white-space: nowrap;
   overflow: hidden;

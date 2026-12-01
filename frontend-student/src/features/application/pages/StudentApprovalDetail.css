@@ -163,7 +163,7 @@
 .approval-detail-item-name {
   font-size: 20px;
   font-weight: 800;
-  color: #111827;
+  color: #2b4163;
   margin: 0 0 8px 0;
   letter-spacing: -0.02em;
 }
@@ -182,7 +182,8 @@
 }
 
 .approval-detail-row dt {
-  width: 64px;
+  width: 76px; /* 12/1: 「カテゴリー」が2行に折り返さない幅にした（4画面で同じ値） */
+  white-space: nowrap;
   flex-shrink: 0;
   color: #374151;
   font-weight: 700;

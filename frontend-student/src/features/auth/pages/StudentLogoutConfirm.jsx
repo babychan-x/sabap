@@ -1,21 +1,31 @@
 import './StudentLogoutConfirm.css'
 
-// G038 ログアウト確認画面
+// G038 ログアウト確認画面（studentLogoutConfirm）
+// ※ 外部設計書 G038 の入出力項目・イベントに合わせている。
 // 主なAPI（仮）: A-9 ログアウト（logoutStudent。api/auth.js）
+// 置き場所: src/features/auth/pages/StudentLogoutConfirm.jsx（App.jsx: /mypage/logout）
+// 12/1: 見た目を、ログイン画面・新規登録と同じ雰囲気にした（共通部品 AuthLayout：動く背景＋真ん中のカード）。
+//       アイコンを lucide-react からインラインの svg（AuthIllust の LogoutIllust）に変えた。文言・処理・遷移先は前と同じ。
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { logoutStudent } from '../../../api/auth'
-import { DoorOpen } from 'lucide-react'
-import ScreenLayout from '../../../components/ScreenLayout'
+import AuthLayout from '../../../components/AuthLayout'
+import { LogoutIllust } from '../../../components/AuthIllust'
 
+// ---------------------------------------------------------------
+// 遷移先のパス（App.jsx のルーティングと同じ）
+// ---------------------------------------------------------------
 const ROUTES = {
-  myPage: '/mypage',
-  login: '/login',
+  myPage: '/mypage', // G024 マイページ
+  login: '/login', // G001 ログイン
 }
 
 export default function StudentLogoutConfirm() {
   const navigate = useNavigate()
+
+  // ログアウト中は、ボタンを押せないようにする
+  const [loggingOut, setLoggingOut] = useState(false)
 
   // イベント1：ログアウトせずにマイページへ戻る
   const backToMyPage = () => {
@@ -23,9 +33,6 @@ export default function StudentLogoutConfirm() {
       replace: true,
     })
   }
-
-  // ログアウト中は、ボタンを押せないようにする
-  const [loggingOut, setLoggingOut] = useState(false)
 
   // イベント2：ログアウト → G001
   //   サーバーでログイン状態を消して（A-9）、ログイン画面へ（11/28 に「試運転用」をやめてつないだ）
@@ -45,51 +52,33 @@ export default function StudentLogoutConfirm() {
   }
 
   return (
-    <ScreenLayout
-      title="ログアウト"
+    <AuthLayout
+      label="ログアウト"
+      light
+      // イベント1: 戻る（左上の丸いボタン）
       onBack={backToMyPage}
       backDisabled={loggingOut}
-      contentClassName="page logout-confirm"
     >
-
-
-      {/* ログアウト確認メッセージ */}
-      <main className="logout-confirm__content">
-
-        {/* ログアウトアイコン */}
-        <div className="logout-confirm__icon">
-          <DoorOpen
-            size={88}
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-        </div>
-
-        <h2 className="logout-confirm__heading">
-          ログアウトしますか？
-        </h2>
-
-        <p className="logout-confirm__description">
-          ログアウトすると、この端末では
-          <br />
-          再度ログインするまでご利用いただけません。
-        </p>
-
-      </main>
-
-      {/* ログアウトボタン */}
-      <div className="logout-confirm__footer">
-        <button
-          type="button"
-          id="logoutButton"
-          className="btn btn--primary"
-          onClick={logout}
-          disabled={loggingOut}
-        >
-          {loggingOut ? 'ログアウト中…' : 'ログアウト'}
-        </button>
+      <div className="auth-icon">
+        <LogoutIllust />
       </div>
+      <h1 className="auth-title">ログアウトしますか？</h1>
+      <p className="auth-lead logout-confirm-lead">
+        ログアウトすると、この端末では
+        <br />
+        再度ログインするまでご利用いただけません。
+      </p>
 
-    </ScreenLayout>
+      {/* イベント2: ログアウト */}
+      <button
+        type="button"
+        id="logoutButton"
+        className="auth-btn-primary"
+        onClick={logout}
+        disabled={loggingOut}
+      >
+        {loggingOut ? 'ログアウト中…' : 'ログアウト'}
+      </button>
+    </AuthLayout>
   )
 }

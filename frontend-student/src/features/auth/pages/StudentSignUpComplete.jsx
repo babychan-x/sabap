@@ -12,14 +12,13 @@ export default function StudentSignUpComplete() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
+      // 画面名は、ほかの画面と同じく左上のヘッダーに出す（12/1。前は本文の中に見出しがあった）
+      title="新規登録完了"
       steps={2}
       stepsLabel="登録の手順"
       contentClassName="page signup-complete"
     >
-      <h1 className="signup-complete__header">
-        新規登録完了
-      </h1>
 
 
       {/* 登録完了メッセージ */}

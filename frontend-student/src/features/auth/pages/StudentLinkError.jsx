@@ -46,7 +46,7 @@ export default function StudentLinkError() {
     ERROR_MESSAGES[reason] ?? ERROR_MESSAGES.invalid
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       contentClassName="page link-error"
     >
 

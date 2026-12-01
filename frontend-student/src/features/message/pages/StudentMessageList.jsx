@@ -2,6 +2,8 @@
 // 主なAPI（仮）: D-1 メッセージ一覧（GET /api/student/messages?box=received|sent）
 // 置き場所: src/features/message/pages/StudentMessageList.jsx（App.jsx: /mypage/messages）
 // 見た目は G027（StudentMyPostList）の一覧に合わせている。
+// 12/1: 受信／送信の切り替えを、左右にスライドする形にした（2つの一覧を横に並べて、帯ごと動かす）。
+//       切り替えた瞬間に「読み込み中…」が挟まらないように、受信・送信の両方を最初にまとめて読み込む。
 //
 // 【選択中のタブ】
 //   URL の ?box=sent で覚える（受信のときは何も付けない）。
@@ -80,32 +82,88 @@ function ItemImage({ src, alt }) {
   )
 }
 
+// 受信／送信の一覧1つ分（帯の中の1枚）。
+// 見えていない方は、押したりキーボードで選んだりできないようにする（inert）
+function MessagePanel({ box, active, result, onOpen }) {
+  const isReceived = box === 'received'
+  return (
+    <div className={`message-list ${active ? 'active' : ''}`} role="tabpanel" aria-hidden={!active} inert={!active}>
+      {!result && <p className="message-list-message">読み込み中…</p>}
+
+      {result?.error && (
+        <p className="message-list-message error" role="alert">{result.error}</p>
+      )}
+
+      {result && !result.error && result.messages.length === 0 && (
+        <p className="message-list-message">{EMPTY_TEXTS[box]}</p>
+      )}
+
+      {result &&
+        result.messages.map((message) => {
+          // 受信: 送信者のアイコン・ニックネーム／送信: 落とし物の画像・落とし物名
+          const name = isReceived ? message.senderNickname : message.post?.itemName ?? ''
+          return (
+            // 入出力項目5: メッセージカード（イベント4 → G013 メッセージ詳細）
+            <button
+              key={message.messageId}
+              type="button"
+              className="message-list-item"
+              onClick={() => onOpen(message.messageId)}
+            >
+              <div className={`message-list-thumb ${isReceived ? 'avatar' : ''}`}>
+                {isReceived ? (
+                  <Avatar name={message.senderNickname} />
+                ) : (
+                  <ItemImage src={message.post?.postImageUrls[0]} alt={name} />
+                )}
+              </div>
+              <div className="message-list-info">
+                <p className="message-list-name">{name}</p>
+                {/* 長いメッセージは1行で切って「…」を付ける（CSS） */}
+                <p className="message-list-body">{message.messageBody}</p>
+                <p className="message-list-date">{formatDateTime(message.sentAt)}</p>
+              </div>
+              <svg className="message-list-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="9 6 15 12 9 18"></polyline>
+              </svg>
+            </button>
+          )
+        })}
+    </div>
+  )
+}
+
 export default function StudentMessageList() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   // 初期表示は「受信メッセージ」（設計書）
   const box = searchParams.get('box') === 'sent' ? 'sent' : 'received'
 
-  // 取得結果。「どのタブの結果か」と一緒に持つ（タブを切り替えた直後は「読み込み中」になる）
-  const [result, setResult] = useState({ box: null, messages: [], error: '' })
-  const loading = result.box !== box
+  // 取得結果（受信・送信それぞれ）。読み込むまでは null。{ messages, error } が入る
+  const [results, setResults] = useState({ received: null, sent: null })
 
+  // 画面を開いたときに、受信・送信の両方を読み込む（切り替えたときに、すぐ表示できるように）
   useEffect(() => {
     let ignore = false
-
-    getMessages(box)
-      .then((messages) => {
-        if (!ignore) setResult({ box, messages, error: '' })
-      })
-      .catch(() => {
-        // 文言は設計書に記載なし（仮）
-        if (!ignore) setResult({ box, messages: [], error: '読み込めませんでした。時間をおいて、もう一度お試しください。' })
-      })
-
+    TABS.forEach(({ box: tabBox }) => {
+      getMessages(tabBox)
+        .then((messages) => {
+          if (!ignore) setResults((prev) => ({ ...prev, [tabBox]: { messages, error: '' } }))
+        })
+        .catch(() => {
+          // 文言は設計書に記載なし（仮）
+          if (!ignore) {
+            setResults((prev) => ({
+              ...prev,
+              [tabBox]: { messages: [], error: '読み込めませんでした。時間をおいて、もう一度お試しください。' },
+            }))
+          }
+        })
+    })
     return () => {
       ignore = true
     }
-  }, [box])
+  }, [])
 
   // イベント2・3: タブ押下 → 選んだ方の一覧を表示する（replace: タブの切り替えを履歴に残さない）
   const handleTabChange = (nextBox) => {
@@ -113,13 +171,15 @@ export default function StudentMessageList() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="感謝メッセージボックス"
       onBack={() => navigate(ROUTES.mypage)}
       bottomNav="mypage"
       subHeader={
         // 入出力項目2・3: 受信メッセージ／送信メッセージのタブ（ヘッダーの下に固定する。メッセージ一覧だけがスクロールする）
         <div className="message-list-tabs" role="tablist" aria-label="メッセージの種類">
+          {/* 選んでいるタブの後ろの白い印（押した方へすべるように動く） */}
+          <span className={`message-list-tab-indicator ${box === 'sent' ? 'sent' : ''}`} aria-hidden="true" />
           {TABS.map((tab) => (
             <button
               key={tab.box}
@@ -135,52 +195,20 @@ export default function StudentMessageList() {
         </div>
       }
     >
-      {/* 入出力項目4: メッセージ一覧（ここだけスクロールする） */}
-      <div className="message-list" role="tabpanel">
-        {loading && <p className="message-list-message">読み込み中…</p>}
-
-        {!loading && result.error && (
-          <p className="message-list-message error" role="alert">{result.error}</p>
-        )}
-
-        {!loading && !result.error && result.messages.length === 0 && (
-          <p className="message-list-message">{EMPTY_TEXTS[box]}</p>
-        )}
-
-        {!loading &&
-          result.messages.map((message) => {
-            // 受信: 送信者のアイコン・ニックネーム／送信: 落とし物の画像・落とし物名
-            const isReceived = box === 'received'
-            const name = isReceived ? message.senderNickname : message.post?.itemName ?? ''
-            return (
-              // 入出力項目5: メッセージカード（イベント4 → G013 メッセージ詳細）
-              <button
-                key={message.messageId}
-                type="button"
-                className="message-list-item"
-                onClick={() => navigate(ROUTES.messageDetail(message.messageId))}
-              >
-                <div className={`message-list-thumb ${isReceived ? 'avatar' : ''}`}>
-                  {isReceived ? (
-                    <Avatar name={message.senderNickname} />
-                  ) : (
-                    <ItemImage src={message.post?.postImageUrls[0]} alt={name} />
-                  )}
-                </div>
-                <div className="message-list-info">
-                  <p className="message-list-name">{name}</p>
-                  {/* 長いメッセージは1行で切って「…」を付ける（CSS） */}
-                  <p className="message-list-body">{message.messageBody}</p>
-                  <p className="message-list-date">{formatDateTime(message.sentAt)}</p>
-                </div>
-                <svg className="message-list-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="9 6 15 12 9 18"></polyline>
-                </svg>
-              </button>
-            )
-          })}
+      {/* 入出力項目4: メッセージ一覧。受信・送信の2つを横に並べた帯を、左右にスライドさせて切り替える */}
+      <div className="message-list-viewport">
+        <div className={`message-list-track ${box === 'sent' ? 'sent' : ''}`}>
+          {TABS.map((tab) => (
+            <MessagePanel
+              key={tab.box}
+              box={tab.box}
+              active={box === tab.box}
+              result={results[tab.box]}
+              onOpen={(messageId) => navigate(ROUTES.messageDetail(messageId))}
+            />
+          ))}
+        </div>
       </div>
-
     </ScreenLayout>
   )
 }

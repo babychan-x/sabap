@@ -88,12 +88,13 @@ export default function StudentSignUpForm() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
+      // 画面名は、ほかの画面と同じく左上のヘッダーに出す（12/1。前は本文の真ん中に大きな青い見出しだった）
+      title="情報登録"
       steps={0}
       stepsLabel="登録の手順"
-      contentClassName="page"
+      contentClassName="page signup-form-page"
     >
-      <h1 className="signup-form__title">情報登録</h1>
 
       <form onSubmit={handleSubmit} noValidate>
         <label className="form-label" htmlFor="nickname">

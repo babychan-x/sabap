@@ -1,195 +1,310 @@
-/* G021 落とし物投稿画面 */
+/* G021 落とし物投稿画面
+   12/1: ホーム・マイページと同じ雰囲気にした（薄めの動く背景＋少し透けた白いカード）。
+   .post-flow-layout は、投稿の流れ（G021・G022・G023）の3画面で共通の指定。 */
 
+/* ---------- 投稿の流れ（G021〜G023）で共通 ---------- */
+
+/* 背景の色の丸（SoftBackground）を、中身の後ろに出す */
+.post-flow-layout {
+  isolation: isolate;
+}
+
+/* 進行状況（入力→確認→完了）の帯は、背景の色が見えるように透明にする */
+.post-flow-layout .screen-layout-steps {
+  background-color: transparent;
+}
+
+/* ---------- G021 ---------- */
+
+/* スクロールする中身 */
 .post-item {
-  /* 高さ・はみ出しは、外枠（components/ScreenLayout）が決める（2026/11/27。ここではスクロールする中身の配置だけ） */
+  padding: 8px 20px 28px;
+}
+
+.post-item-form {
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
-/* 入力フォーム */
-.post-item__form {
+/* エラー（まとめて1つ） */
+.post-item-error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* カード（少し透けた白。ホーム・マイページと同じ） */
+.post-item-card {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px 20px;
+  border: 1px solid rgba(219, 234, 254, 0.9);
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.05), 0 6px 16px rgba(59, 130, 246, 0.07);
 }
 
-/* セクション見出し */
-.post-item__section-heading {
+.post-item-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #2b4163;
+  letter-spacing: -0.01em;
+}
+
+/* 入力欄1つ分 */
+.post-item-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 号館・階数を横に2つ並べる */
+.post-item-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* 項目名（左に必須・任意の札、右端に文字数） */
+.post-item-label {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 6px;
+  margin: 0 0 7px 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #374151;
 }
 
-.post-item__section-heading h2,
-.post-item__section-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-text);
+.post-item-badge {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.post-item__section-title {
-  margin: 32px 0 20px;
+.post-item-badge.required {
+  background-color: #ffe8ee;
+  color: #e5487a;
 }
 
-/* エラーメッセージ */
-.post-item__error {
-  margin: 0;
+.post-item-badge.optional {
+  background-color: #eef2f7;
+  color: #7c8aa0;
 }
 
-/* 入力項目のラベル */
-.post-item__label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
-/* 必須・任意ラベル */
-.post-item__required,
-.post-item__optional {
-  padding: 2px 6px;
-  border-radius: 3px;
+/* 文字数（右端） */
+.post-item-count {
+  margin-left: auto;
   font-size: 11px;
   font-weight: 500;
+  color: #9ca3af;
 }
 
-.post-item__required {
-  background: #fee2e2;
-  color: #dc2626;
-}
-
-.post-item__optional {
-  background: #e5e7eb;
-  color: #6b7280;
-}
-
-/* 入力欄 */
-.post-item__form > .form-input {
-  margin-bottom: 20px;
-}
-
-/* プルダウン */
-.post-item__select {
-  cursor: pointer;
-}
-
-.post-item__select:disabled {
-  cursor: not-allowed;
-}
-
-/* 特徴の説明 */
-.post-item__textarea {
+/* 入力欄（ログイン画面の入力欄と同じ形） */
+.post-item-input {
+  display: block;
   width: 100%;
-  min-height: 140px;
-  padding: 12px;
-  margin-bottom: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 14px;
+  background-color: #f9fafb;
   font-family: inherit;
-  font-size: var(--font-size-small);
+  font-size: 16px; /* 16px 未満だと、スマホで入力するときに画面が拡大される */
+  color: #1f2937;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.post-item-input::placeholder {
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.post-item-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* プルダウン：ブラウザの矢印を消して、右に「v」の矢印を出す */
+.post-item-select {
+  padding-right: 36px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.post-item-select:disabled {
+  cursor: not-allowed;
+  color: #9ca3af;
+  background-color: #f3f4f6;
+}
+
+/* 複数行の入力 */
+.post-item-textarea {
+  height: auto;
+  min-height: 108px;
+  padding: 12px 14px;
+  line-height: 1.6;
   resize: vertical;
 }
 
-.post-item__textarea:focus {
-  outline: 2px solid var(--color-focus);
-  border-color: var(--color-focus);
+.post-item-textarea-short {
+  min-height: 80px;
 }
 
-.post-item__place-detail {
-  min-height: 100px;
-  margin-bottom: 4px;
-  font-size: var(--font-size-base);
+/* 入力欄の下の補足 */
+.post-item-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 7px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #94a3b8;
 }
 
-.post-item__place-detail-count,
-.post-item__place-detail-note {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
+.post-item-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
 }
 
-.post-item__place-detail-count {
-  margin: 0 0 8px;
-  text-align: right;
-}
-
-.post-item__place-detail-note {
-  margin: 0 0 20px;
-}
-
-/* ファイル入力欄 */
-.post-item__file-input {
+/* ---------- 写真 ---------- */
+.post-item-file-input {
   display: none;
 }
 
-/* 写真追加エリア */
-.post-item__upload {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 150px;
-  border: 2px dashed #93c5fd;
-  border-radius: var(--radius);
-  background: #dbeafe;
-  color: #2563eb;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.post-item__upload:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* 画像プレビュー */
-.post-item__preview-list {
+/* 選んだ写真と「追加」の枠を、4つまで横に並べる */
+.post-item-photos {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
 }
 
-.post-item__preview {
+.post-item-photo {
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 12px;
+  background-color: #f3f4f6;
 }
 
-.post-item__preview img {
+.post-item-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.post-item__remove-image {
+.post-item-photo-remove {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.65);
-  color: white;
+  background-color: rgba(17, 24, 39, 0.6);
+  color: #ffffff;
   cursor: pointer;
+  transition: transform 0.15s ease;
 }
 
-/* 確認画面へボタン */
-.post-item__footer {
-  margin-top: 32px;
-  padding-bottom: 16px;
+.post-item-photo-remove:active {
+  transform: scale(0.85);
 }
 
+/* 「追加」の枠（点線、うすい青） */
+.post-item-photo-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px dashed #a9c3ea;
+  border-radius: 12px;
+  background-color: rgba(238, 245, 255, 0.8);
+  color: #3b82f6;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.post-item-photo-add:active {
+  transform: scale(0.95);
+  background-color: #e3edfd;
+}
+
+.post-item-photo-add:focus-visible,
+.post-item-photo-remove:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* ---------- 確認画面へ（青い丸いボタン。ログイン画面と同じ） ---------- */
+.post-item-submit {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.post-item-submit:hover {
+  background-color: #2563eb;
+}
+
+.post-item-submit:active {
+  transform: scale(0.98);
+  box-shadow: 0 3px 8px rgba(59, 130, 246, 0.22);
+}
+
+.post-item-submit:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-item-input,
+  .post-item-photo-add,
+  .post-item-photo-remove,
+  .post-item-submit {
+    transition: none;
+  }
+}

@@ -70,7 +70,7 @@ export default function StudentMyPostList() {
   }, []);
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="自分の投稿一覧"
       onBack={() => navigate(ROUTES.mypage)}
       bottomNav="mypage"
