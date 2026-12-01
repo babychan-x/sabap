@@ -94,7 +94,7 @@ export default function StudentSearchResult() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="検索結果一覧"
       onBack={() => navigate(ROUTES.home)}
       bottomNav="home"

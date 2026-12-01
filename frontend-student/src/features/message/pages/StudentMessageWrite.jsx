@@ -66,7 +66,7 @@ export default function StudentMessageWrite() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="感謝メッセージを書く"
       onBack={handleBack}
       steps={0}

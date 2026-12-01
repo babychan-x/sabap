@@ -1,92 +1,56 @@
-/* G031 編集完了画面だけの見た目。
-   値は G026（StudentChangePasswordComplete）・G020（StudentApplyComplete）の完了画面と同じ。 */
+/* G031 編集完了画面
+   12/1: 見た目を G023（StudentPostItemComplete.css）にそろえた。値は G023 と同じ。
+   見出し・説明文・ボタン・浮くアイコンは、AuthLayout.css の共通の見た目（auth-…）を使う。 */
 
-/* メッセージエリア（画面の真ん中あたりに置く） */
-.my-post-edit-complete-main {
+/* 背景の色の丸（SoftBackground）を、中身の後ろに出す */
+.my-post-edit-complete-layout {
+  isolation: isolate;
+}
+
+/* 進行状況（入力→確認→完了）の帯は、背景の色が見えるように透明にする */
+.my-post-edit-complete-layout .screen-layout-steps {
+  background-color: transparent;
+}
+
+/* スクロールする中身：カードを上下の真ん中に置く */
+.my-post-edit-complete {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  padding: 0 32px 48px 32px;
+  padding: 16px 22px 40px;
+}
+
+/* カード（ログイン画面のカードと同じ） */
+.my-post-edit-complete-card {
+  /* auth-btn-primary などが使う色・丸さ（AuthLayout の外枠と同じ値。この画面は AuthLayout を使わないので、ここに書く） */
+  --auth-accent: #3b82f6;
+  --auth-accent-strong: #2563eb;
+  --auth-button-radius: 9999px;
+
+  padding: 28px 24px;
+  border: 1px solid #eef0f3;
+  border-radius: 24px;
+  background-color: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
   text-align: center;
+  animation: my-post-edit-complete-fade-in 0.35s ease-out both;
 }
 
-/* チェックのマーク（表示するときに一度だけ、ぽんと出る） */
-.my-post-edit-complete-icon {
-  width: 72px;
-  height: 72px;
-  margin-bottom: 24px;
-  border-radius: 50%;
-  background-color: #e8f1ff;
-  color: #3b82f6;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.18);
-  animation: my-post-edit-complete-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+/* 説明文の下は、ボタンとの間を少しだけ広くする */
+.my-post-edit-complete-lead {
+  margin-bottom: 8px;
 }
 
-@keyframes my-post-edit-complete-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+@keyframes my-post-edit-complete-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .my-post-edit-complete-icon {
+  .my-post-edit-complete-card {
     animation: none;
   }
-}
-
-.my-post-edit-complete-heading {
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1.35;
-  color: #111827;
-  margin: 0 0 16px 0;
-  letter-spacing: -0.02em;
-}
-
-.my-post-edit-complete-text {
-  font-size: 13px;
-  line-height: 1.8;
-  color: #6b7280;
-  margin: 0;
-}
-
-/* ボタンエリア（下に固定） */
-.my-post-edit-complete-footer {
-  padding: 0 32px 40px 32px;
-}
-
-/* 自分の投稿一覧に戻る（G026 のボタンと同じ形） */
-.my-post-edit-complete-btn {
-  width: 100%;
-  height: 52px;
-  border: none;
-  border-radius: 14px;
-  background-color: #3b82f6;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.my-post-edit-complete-btn:active {
-  transform: scale(0.98);
-  box-shadow: 0 3px 8px rgba(59, 130, 246, 0.22);
-}
-
-.my-post-edit-complete-btn:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 3px;
 }

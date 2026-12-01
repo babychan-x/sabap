@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './BottomNav.css'
 
 // 下タブ（ホーム・投稿・マイページ）。画面の一番下に固定して表示する。
@@ -44,7 +44,54 @@ const TABS = [
   },
 ]
 
+// 投稿画面（G021）の枠に付いている目印のクラス（StudentPostItem.jsx の ScreenLayout の className）
+const POST_SCREEN_SELECTOR = '.screen-layout.post-item-layout'
+
+// 新しい画面が表示されるまで待つ（最大 0.6 秒）。View Transitions は、この待ちが終わってから「新しい画面」を写す。
+// ※ 切り替えの準備中は、ブラウザが描画を止めるので、requestAnimationFrame（次の描画のときに呼ばれる）は使えない。
+//   setTimeout で、10ミリ秒ごとに調べる（12/1 に直した。前は requestAnimationFrame で、数秒固まっていた）
+function waitForScreen(selector) {
+  return new Promise((resolve) => {
+    const start = performance.now()
+    const check = () => {
+      if (document.querySelector(selector) || performance.now() - start > 600) {
+        resolve()
+      } else {
+        setTimeout(check, 10)
+      }
+    }
+    check()
+  })
+}
+
 export default function BottomNav({ active }) {
+  const navigate = useNavigate()
+
+  // 「投稿」タブを押したとき（12/1）：いまの画面の上に、投稿画面が下から重なってスライドしてくる。
+  // ブラウザの View Transitions（document.startViewTransition）で、切り替える前の画面を写真のように残し、
+  // その上に新しい画面を下から出す（動きは ScreenLayout.css の html.vt-slide-up）。
+  // この機能がないブラウザでは、投稿画面だけが下から出る、前の動きにする（state の slideUp）。
+  const handlePostClick = (e) => {
+    if (active === 'post') return // すでに投稿画面にいるときは、ふつうに動く
+    e.preventDefault()
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) {
+      navigate('/post')
+      return
+    }
+    if (!document.startViewTransition) {
+      navigate('/post', { state: { slideUp: true } })
+      return
+    }
+    const root = document.documentElement
+    root.classList.add('vt-slide-up')
+    const transition = document.startViewTransition(() => {
+      navigate('/post')
+      return waitForScreen(POST_SCREEN_SELECTOR)
+    })
+    transition.finished.finally(() => root.classList.remove('vt-slide-up'))
+  }
+
   return (
     <nav className="bottom-nav" aria-label="メインメニュー">
       {TABS.map((tab) => (
@@ -53,8 +100,10 @@ export default function BottomNav({ active }) {
           to={tab.to}
           className={`bottom-nav-item ${tab.key === active ? 'active' : ''}`}
           aria-current={tab.key === active ? 'page' : undefined}
+          onClick={tab.key === 'post' ? handlePostClick : undefined}
         >
-          {tab.icon}
+          {/* アイコンの入れ物（選んでいるタブは、アイコンのふちが青く光る。12/1 追加） */}
+          <span className="bottom-nav-icon">{tab.icon}</span>
           <span>{tab.label}</span>
         </Link>
       ))}

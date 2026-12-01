@@ -1,7 +1,7 @@
 // G030 編集確認画面（studentMyPostEditConfirm）
 // 主なAPI（仮）: G-3 投稿の編集（PUT /api/student/my-items/{id}。「編集完了する」で実行）
 // 置き場所: src/features/mypage/pages/StudentMyPostEditConfirm.jsx（App.jsx: /mypage/posts/:id/edit/confirm）
-// 見た目は G019（StudentApplyConfirm）の確認画面に合わせている（カードは G028）。
+// 12/1: 見た目を G022（投稿確認画面）にそろえた（薄めの動く背景＋少し透けた白いカード＋丸いボタン）。表示項目・処理・遷移先は前と同じ。
 //
 // 【G029（投稿編集画面）との受け渡し】
 //   G029 から router の state で form を受け取る。
@@ -18,6 +18,7 @@ import { formatDateTime } from '../../../utils/date'
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './StudentMyPostEditConfirm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import SoftBackground from '../../../components/SoftBackground'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -69,6 +70,9 @@ export default function StudentMyPostEditConfirm() {
 
   return (
     <ScreenLayout
+      className="my-post-edit-confirm-layout"
+      // 背景のやわらかい色の丸（ホーム・マイページと同じ薄め。12/1）
+      overlay={<SoftBackground light />}
       title="編集内容の確認"
       onBack={handleBack}
       backDisabled={submitting}

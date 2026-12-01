@@ -60,7 +60,7 @@ export default function StudentHandedOverDetail() {
   const item = application?.post // 申請した落とし物（mock/items.js の形）
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="申請結果の詳細"
       onBack={() => navigate(ROUTES.applyList)}
       background="gray"

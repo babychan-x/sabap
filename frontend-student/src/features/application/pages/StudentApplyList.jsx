@@ -101,7 +101,7 @@ export default function StudentApplyList() {
   const { loading, applications, error } = result
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="受け取り申請一覧"
       onBack={() => navigate(ROUTES.mypage)}
       bottomNav="mypage"

@@ -2,17 +2,36 @@
    外枠・ヘッダー・一覧の1行・下タブは G027（StudentMyPostList）と同じ値。
    タブ（受信／送信）は旧スライドの形（丸い枠の中で、選んだ方が白く浮く）を、G025〜G029 の色にした。 */
 
-/* タブ（受信メッセージ／送信メッセージ） */
+/* タブ（受信メッセージ／送信メッセージ）
+   12/1: 選んでいるタブの白い印（.message-list-tab-indicator）が、押した方へすべるように動く形にした */
 .message-list-tabs {
+  position: relative;
   display: flex;
-  gap: 4px;
   margin: 0 32px 6px 32px;
   padding: 4px;
-  background-color: #f3f4f6;
+  background-color: rgba(238, 242, 247, 0.9);
   border-radius: 14px;
 }
 
+/* 白い印（タブ1つ分の幅。送信を選ぶと、右へすべる） */
+.message-list-tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 11px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message-list-tab-indicator.sent {
+  transform: translateX(100%);
+}
+
 .message-list-tab {
+  position: relative; /* 白い印より前に出す */
   flex: 1;
   height: 40px;
   border: none;
@@ -23,7 +42,8 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease, transform 0.15s ease;
 }
 
 .message-list-tab:active {
@@ -35,20 +55,53 @@
   outline-offset: 2px;
 }
 
-/* 選んでいるタブ（白く浮かせて、青い文字） */
+/* 選んでいるタブ（青い文字。白い背景は、すべる印が受け持つ） */
 .message-list-tab.active {
-  background-color: #ffffff;
   color: #3b82f6;
-  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.08);
 }
 
-/* 一覧エリア（ここだけスクロールする。下タブの分だけ下を空ける） */
+/* ---------- 一覧（受信・送信の2枚を横に並べた帯を、左右にスライドさせる。12/1） ---------- */
+
+/* 帯がはみ出して見えないようにする窓 */
+.message-list-viewport {
+  overflow: hidden;
+}
+
+/* 2枚を横に並べた帯。送信を選ぶと、1枚分左へすべる */
+.message-list-track {
+  display: flex;
+  align-items: flex-start;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message-list-track.sent {
+  transform: translateX(-100%);
+}
+
+/* 一覧1枚分 */
 .message-list {
-  flex: 1;
-  overflow-y: auto;
+  flex: 0 0 100%;
+  min-width: 0;
   padding: 0 32px 24px 32px; /* 下タブが中身に重ならなくなったので、88px → 24px（11/27） */
   display: flex;
   flex-direction: column;
+  max-height: 100000px;
+}
+
+/* 見えていない方の一覧は、スライドが終わってから高さを0にする
+   （長い方の一覧の高さのせいで、短い方の下に空白ができてスクロールできてしまうのを防ぐ） */
+.message-list:not(.active) {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0s linear 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-list-tab-indicator,
+  .message-list-track,
+  .message-list-tab {
+    transition: none;
+  }
 }
 
 /* 読み込み中・0件・読み込めないとき */
@@ -123,7 +176,7 @@
 .message-list-name {
   font-size: 15px;
   font-weight: 700;
-  color: #1f2937;
+  color: #2b4163;
   margin: 0 0 4px 0;
   white-space: nowrap;
   overflow: hidden;

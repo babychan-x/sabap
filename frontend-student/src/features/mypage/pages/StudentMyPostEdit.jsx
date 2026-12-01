@@ -4,6 +4,7 @@ import './StudentMyPostEdit.css'
 // ※ 仮の画面。外部設計書 G029 の入出力項目・イベントに合わせて中身を作る。
 // 主なAPI（仮）: G-2 自分の投稿の詳細（api/myPosts.js の getMyPost。登録済みの値を初期表示する。仮データは mock/myPosts.js）
 // 置き場所: src/features/mypage/pages/StudentMyPostEdit.jsx（App.jsx: /mypage/posts/:id/edit）
+// 12/1: 見た目を G021（投稿画面）にそろえた（薄めの動く背景＋少し透けた白いカード）。入力項目・チェック・遷移先は前と同じ。
 //
 // 【G030（編集確認画面）との受け渡し】
 //   「確認画面へ」を押すと、入力内容を router の state（form）に入れて G030 へ移る。
@@ -16,6 +17,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getMyPost } from '../../../api/myPosts';
 import ScreenLayout from '../../../components/ScreenLayout';
+import SoftBackground from '../../../components/SoftBackground';
+import { BUILDING_FLOORS, CATEGORY_OPTIONS, joinLocation, splitLocation } from '../../../utils/postOptions';
 import './StudentMyPostEdit.css';
 
 // ---------------------------------------------------------------
@@ -28,11 +31,10 @@ const ROUTES = {
 
 // ---------------------------------------------------------------
 // 選択肢・文字数の決まり
-// ※ カテゴリーと発見場所の選択肢は、設計書に一覧がないため仮。
+// ※ カテゴリーと発見場所（号館・階数）の選択肢は、G021（投稿画面）と同じ共通の一覧（utils/postOptions.js）を使う（12/1）。
+//   設計書に一覧がないため仮。
 // ※ 現在の保管場所は、要件定義書 4.1 の「学生厚生未到着／学生厚生到着済み」の2つ。
 // ---------------------------------------------------------------
-const CATEGORIES = ['財布', 'スマホ', '傘', 'メガネ', 'その他'];
-const PLACES = ['1号館', '2号館', '3号館', '4号館', '5号館', 'S号館', '体育館', '食堂', '図書館', 'その他'];
 const STORAGE_OPTIONS = [
   { value: 'NOT_ARRIVED', label: '学生厚生未到着' },
   { value: 'ARRIVED', label: '学生厚生到着済み' },
@@ -51,7 +53,8 @@ function validate(form) {
   } else if (new Date(form.foundAt) > new Date()) {
     errors.foundAt = '未来の日時は指定できません';
   }
-  if (!form.foundLocation) errors.foundLocation = '発見場所を選択してください';
+  if (!form.foundBuilding) errors.foundBuilding = '号館を選択してください';
+  if (!form.foundFloor) errors.foundFloor = '階数を選択してください';
   if (!form.itemStatus) errors.itemStatus = '現在の保管場所を選択してください';
   if (!form.itemName.trim()) {
     errors.itemName = 'タイトルを入力してください';
@@ -71,7 +74,9 @@ function toEditForm(post) {
     itemName: post.itemName,
     itemCategory: post.itemCategory,
     foundAt: post.foundAt.slice(0, 16), // 日時入力欄に合わせて「年-月-日T時:分」にする
-    foundLocation: post.foundLocation,
+    // 発見場所は、G021 と同じく「号館」と「階数」に分けて選ぶ（12/1）。保存するときに1つの文字列に戻す
+    foundBuilding: splitLocation(post.foundLocation).building,
+    foundFloor: splitLocation(post.foundLocation).floor,
     // 「現在の保管場所」は、保管場所ステータス（item_status）を選ぶもの（仮。DB のどの列か要確認）
     itemStatus: post.itemStatus,
     itemDescription: post.itemDescription,
@@ -104,10 +109,10 @@ function Field({ label, required, htmlFor, error, counter, children }) {
 }
 
 // プルダウン（右の「⌵」付き）
-function SelectBox({ id, value, onChange, error, children }) {
+function SelectBox({ id, value, onChange, error, disabled = false, children }) {
   return (
-    <div className={`my-post-edit-select-wrapper ${error ? 'has-error' : ''}`}>
-      <select id={id} className="my-post-edit-select" value={value} onChange={onChange}>
+    <div className={`my-post-edit-select-wrapper ${error ? 'has-error' : ''} ${disabled ? 'disabled' : ''}`}>
+      <select id={id} className="my-post-edit-select" value={value} onChange={onChange} disabled={disabled}>
         {children}
       </select>
       <svg className="my-post-edit-select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -195,6 +200,15 @@ export default function StudentMyPostEdit() {
     setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
+  // 号館を選び直したとき：階数は選び直してもらう（G021 と同じ）
+  const handleBuildingChange = (e) => {
+    setForm((prev) => ({ ...prev, foundBuilding: e.target.value, foundFloor: '' }));
+    setErrors((prev) => ({ ...prev, foundBuilding: undefined, foundFloor: undefined }));
+  };
+
+  // 選んだ号館の階数の選択肢
+  const floorOptions = BUILDING_FLOORS[form.foundBuilding] ?? [];
+
   // 写真を追加したとき（最大4枚まで）
   const handleAddPhotos = (e) => {
     const files = Array.from(e.target.files ?? []);
@@ -225,18 +239,25 @@ export default function StudentMyPostEdit() {
       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    navigate(ROUTES.confirm(id), { state: { form } });
+    // 発見場所は「号館＋階数」の1つの文字列にして渡す（G030 の表示と保存に使う。G021 と同じ形）
+    navigate(ROUTES.confirm(id), {
+      state: { form: { ...form, foundLocation: joinLocation(form.foundBuilding, form.foundFloor) } },
+    });
   };
 
   const hasErrors = Object.values(errors).some(Boolean);
 
   return (
     <ScreenLayout
+      className="my-post-edit-layout"
       title="投稿を編集する"
       onBack={() => navigate(ROUTES.detail(id))}
       steps={0}
       stepsLabel="編集の手順"
+      background="gray"
       contentRef={contentRef /* エラーのときに、中身を一番上に戻すため */}
+      // 背景のやわらかい色の丸（ホーム・マイページと同じ薄め。12/1）
+      overlay={<SoftBackground light />}
     >
       <form className="my-post-edit-form" onSubmit={handleSubmit} noValidate>
         <div className="my-post-edit-content">
@@ -247,13 +268,15 @@ export default function StudentMyPostEdit() {
             </p>
           )}
 
+          {/* ---------- 基本情報（カード） ---------- */}
+          <section className="my-post-edit-card" aria-label="基本情報">
           <h2 className="my-post-edit-section-title">基本情報</h2>
 
           <Field label="カテゴリー" required htmlFor="edit-category" error={errors.itemCategory}>
             <SelectBox id="edit-category" value={form.itemCategory} onChange={handleChange('itemCategory')} error={errors.itemCategory}>
               <option value="">選択してください</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
+              {CATEGORY_OPTIONS.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </SelectBox>
           </Field>
@@ -270,14 +293,31 @@ export default function StudentMyPostEdit() {
             </div>
           </Field>
 
-          <Field label="発見場所" required htmlFor="edit-place" error={errors.foundLocation}>
-            <SelectBox id="edit-place" value={form.foundLocation} onChange={handleChange('foundLocation')} error={errors.foundLocation}>
-              <option value="">選択してください</option>
-              {PLACES.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </SelectBox>
-          </Field>
+          {/* 発見場所（号館・階数を横に並べる。G021 と同じ） */}
+          <div className="my-post-edit-row">
+            <Field label="号館" required htmlFor="edit-building" error={errors.foundBuilding}>
+              <SelectBox id="edit-building" value={form.foundBuilding} onChange={handleBuildingChange} error={errors.foundBuilding}>
+                <option value="">選択</option>
+                {Object.keys(BUILDING_FLOORS).map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </SelectBox>
+            </Field>
+            <Field label="階数" required htmlFor="edit-floor" error={errors.foundFloor}>
+              <SelectBox
+                id="edit-floor"
+                value={form.foundFloor}
+                onChange={handleChange('foundFloor')}
+                error={errors.foundFloor}
+                disabled={floorOptions.length === 0}
+              >
+                <option value="">{floorOptions.length > 0 ? '選択' : '号館を先に'}</option>
+                {floorOptions.map((f) => (
+                  <option key={f} value={f}>{f}</option>
+                ))}
+              </SelectBox>
+            </Field>
+          </div>
 
           <Field label="現在の保管場所" required htmlFor="edit-storage" error={errors.itemStatus}>
             <SelectBox id="edit-storage" value={form.itemStatus} onChange={handleChange('itemStatus')} error={errors.itemStatus}>
@@ -288,6 +328,10 @@ export default function StudentMyPostEdit() {
             </SelectBox>
           </Field>
 
+          </section>
+
+          {/* ---------- 落とし物の情報（カード） ---------- */}
+          <section className="my-post-edit-card" aria-label="落とし物の情報">
           <h2 className="my-post-edit-section-title">落とし物の情報</h2>
 
           <Field
@@ -340,7 +384,10 @@ export default function StudentMyPostEdit() {
                     onClick={() => handleRemovePhoto(photo.key)}
                     aria-label={`写真${index + 1}を外す`}
                   >
-                    ×
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
               ))}
@@ -351,17 +398,15 @@ export default function StudentMyPostEdit() {
                   className={`my-post-edit-add-photo ${errors.postImages ? 'has-error' : ''}`}
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
                   </svg>
-                  <span>
-                    写真を追加する
-                    <br />
-                    （最大{MAX_PHOTOS}枚まで）
-                  </span>
+                  <span>追加</span>
                 </button>
               )}
             </div>
+            <p className="my-post-edit-note">写真は1〜{MAX_PHOTOS}枚まで添付できます。</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -371,6 +416,8 @@ export default function StudentMyPostEdit() {
               onChange={handleAddPhotos}
             />
           </Field>
+
+          </section>
 
           <button type="submit" className="my-post-edit-submit-btn">
             確認画面へ

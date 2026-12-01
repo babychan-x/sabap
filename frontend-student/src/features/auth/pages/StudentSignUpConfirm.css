@@ -1,10 +1,8 @@
 /* G005 情報確認画面だけの見た目（配置）。 */
 
-.signup-confirm__title {
-  margin: 0 0 16px;
-  font-size: var(--font-size-title);
-  text-align: center;
-  color: var(--color-primary);
+/* 画面名はヘッダー（左上）に出すので、本文の上の余白を詰める（12/1） */
+.page.signup-confirm-page {
+  padding-top: 16px;
 }
 
 .signup-confirm__list {

@@ -73,7 +73,7 @@ export default function StudentApprovalDetail() {
   // 読み込み中・見つからないときは、別の落とし物を代わりに出さず、文言だけを表示する
   if (!application || !post) {
     return (
-      <ScreenLayout
+      <ScreenLayout softBackground
         title="申請結果の詳細"
         onBack={() => navigate(-1)}
         background="gray"
@@ -105,7 +105,7 @@ export default function StudentApprovalDetail() {
   };
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="申請結果の詳細"
       onBack={() => navigate(-1)}
       background="gray"

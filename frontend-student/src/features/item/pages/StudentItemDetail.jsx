@@ -79,7 +79,7 @@ export default function StudentItemDetail() {
   const deadlineSoon = deadlineDays !== null && deadlineDays <= DEADLINE_WARNING_DAYS
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="落とし物の詳細"
       onBack={handleBack}
       background="gray"

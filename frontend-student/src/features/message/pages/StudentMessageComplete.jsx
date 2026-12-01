@@ -21,7 +21,7 @@ export default function StudentMessageComplete() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="送信完了"
       steps={2}
       stepsLabel="送信の手順"

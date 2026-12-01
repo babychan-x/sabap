@@ -1,21 +1,17 @@
 import './StudentPostItem.css'
 
 // G021 落とし物投稿（入力）画面（studentPostItem）
+// 12/1: 見た目を、ホーム・マイページと同じ雰囲気にした（薄めの動く背景＋少し透けた白いカード）。
+//       アイコンを lucide-react からインラインの svg に変えた。入力項目・チェック・遷移先は前と同じ。
 
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Camera, X } from 'lucide-react'
 import ScreenLayout from '../../../components/ScreenLayout'
+import SoftBackground from '../../../components/SoftBackground'
+import { BUILDING_FLOORS, CATEGORY_OPTIONS, joinLocation } from '../../../utils/postOptions'
 
-// 仮の階数設定。実際の階数が決まったら号館ごとに変更する。
-const buildingFloors = {
-  '1号館': ['1階', '2階', '3階', '4階', '5階'],
-  '2号館': ['1階', '2階', '3階', '4階', '5階'],
-  '3号館': ['1階', '2階', '3階', '4階', '5階'],
-  '4号館': ['1階', '2階', '3階', '4階', '5階'],
-  '5号館': ['1階', '2階', '3階', '4階', '5階'],
-  'その他': ['屋外', 'その他'],
-}
+// 号館と階数の選択肢（共通の一覧 utils/postOptions.js。G029 と同じもの。12/1）
+const buildingFloors = BUILDING_FLOORS
 
 const foundPlaceDetailMaxLength = 100
 
@@ -23,7 +19,19 @@ export default function StudentPostItem() {
   
 const navigate = useNavigate()
 const location = useLocation()
+// 「投稿」タブから来たときだけ、画面が下からスライドして出てくる（12/1 追加）。
+// ふつうは BottomNav.jsx が View Transitions で動かす。それが使えないブラウザのときだけ、BottomNav が state に slideUp を入れる。
+// 最初に開いたときの値を覚えておく（下で目印を消しても、動きが途中で止まらないように）
+const [slideUp] = useState(() => Boolean(location.state?.slideUp))
+// 目印は読んだらすぐ消す（確認画面から「戻る」で来たときなどに、もう一度動かないように）
+useEffect(() => {
+  if (location.state?.slideUp) {
+    navigate(location.pathname, { replace: true, state: null })
+  }
+}, [location.state, location.pathname, navigate])
 const fileInputRef = useRef(null)
+// スクロールする中身（エラーのときに一番上へ戻すため。12/1）
+const contentRef = useRef(null)
 
 // G022から戻ってきた場合の入力内容
 // 渡す項目名は、DB の列が分かる名前にそろえた（11/27。mock/items.js と同じ名前）:
@@ -131,32 +139,32 @@ const [images, setImages] = useState(
       images.length === 0
     ) {
       setErrorMessage('必須項目をすべて入力してください。')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
 
     if (!floorOptions.includes(foundFloor)) {
       setErrorMessage('選択した号館に対応する階数を選択してください。')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
 
     // 文字数チェック
     if (foundPlaceDetail.length > foundPlaceDetailMaxLength) {
       setErrorMessage(`発見場所の詳細は${foundPlaceDetailMaxLength}文字以内で入力してください。`)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
 
     if (itemName.length > 50) {
       setErrorMessage('タイトルは50文字以内で入力してください。')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
 
     if (feature.length > 200) {
       setErrorMessage('特徴の説明は200文字以内で入力してください。')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
 
@@ -167,7 +175,7 @@ const [images, setImages] = useState(
       state: {
         itemCategory: category,
         foundAt: foundDateTime,
-        foundLocation: `${foundBuilding}　${foundFloor}`,
+        foundLocation: joinLocation(foundBuilding, foundFloor),
         foundBuilding,
         foundFloor,
         foundPlaceDetail,
@@ -182,230 +190,257 @@ const [images, setImages] = useState(
 
   return (
     <ScreenLayout
+      // post-item-layout: 下のタブの「投稿」から来たときの動き（BottomNav.jsx）が、この画面の表示を待つための目印
+      className={`post-item-layout post-flow-layout ${slideUp ? 'slide-up-enter' : ''}`}
       title="落とし物を投稿する"
       onBack={back}
       steps={0}
       stepsLabel="投稿の手順"
-      contentClassName="page post-item"
+      background="gray"
+      contentClassName="post-item"
+      contentRef={contentRef}
+      // 背景のやわらかい色の丸（ホーム・マイページと同じ薄め。12/1）
+      overlay={<SoftBackground light />}
     >
+      <form className="post-item-form" onSubmit={confirm} noValidate>
 
-
-      <form className="post-item__form" onSubmit={confirm} noValidate>
-
-        {/* 基本情報 */}
-        <div className="post-item__section-heading">
-          <h2>基本情報</h2>
-          {errorMessage && (
-            <p className="form-error post-item__error" role="alert">
-              {errorMessage}
-            </p>
-          )}
-        </div>
-
-
-        {/* カテゴリー */}
-        <label htmlFor="category" className="post-item__label">
-          <span className="post-item__required">必須</span>
-          カテゴリー
-        </label>
-        <select
-          id="category"
-          className="form-input post-item__select"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">選択してください</option>
-          <option value="かばん・小物入れ">かばん・小物入れ</option>
-          <option value="衣類">衣類</option>
-          <option value="装飾品">装飾品</option>
-          <option value="文具・書籍">文具・書籍</option>
-          <option value="電子書籍">電子機器</option>
-          <option value="生活用品">生活用品</option>
-          <option value="貴重品">貴重品（鍵、財布、学生証など）</option>
-          <option value="その他">その他</option>
-        </select>
-
-        {/* 発見日時 */}
-        <label htmlFor="foundDateTime" className="post-item__label">
-          <span className="post-item__required">必須</span>
-          発見日時
-        </label>
-        <input
-          id="foundDateTime"
-          type="datetime-local"
-          className="form-input"
-          value={foundDateTime}
-          onChange={(e) => setFoundDateTime(e.target.value)}
-        />
-
-        {/* 発見場所 */}
-        <label htmlFor="foundBuilding" className="post-item__label">
-          <span className="post-item__required">必須</span>
-          発見場所（号館）
-        </label>
-        <select
-          id="foundBuilding"
-          className="form-input post-item__select"
-          required
-          value={foundBuilding}
-          onChange={(e) => {
-            setFoundBuilding(e.target.value)
-            setFoundFloor('')
-          }}
-        >
-          <option value="">選択してください</option>
-          {Object.keys(buildingFloors).map((building) => (
-            <option key={building} value={building}>{building}</option>
-          ))}
-        </select>
-
-        <label htmlFor="foundFloor" className="post-item__label">
-          <span className="post-item__required">必須</span>
-          発見場所（階数）
-        </label>
-        <select
-          id="foundFloor"
-          className="form-input post-item__select"
-          required
-          disabled={floorOptions.length === 0}
-          value={foundFloor}
-          onChange={(e) => setFoundFloor(e.target.value)}
-        >
-          <option value="">
-            {floorOptions.length > 0 ? '選択してください' : '先に号館を選択してください'}
-          </option>
-          {floorOptions.map((floor) => (
-            <option key={floor} value={floor}>{floor}</option>
-          ))}
-        </select>
-
-        <label htmlFor="foundPlaceDetail" className="post-item__label">
-          <span className="post-item__optional">任意</span>
-          発見場所の詳細
-        </label>
-        <textarea
-          id="foundPlaceDetail"
-          className="post-item__textarea post-item__place-detail"
-          placeholder="例：1304教室の窓側の机の下"
-          value={foundPlaceDetail}
-          maxLength={foundPlaceDetailMaxLength}
-          aria-describedby="foundPlaceDetailCount foundPlaceDetailNote"
-          onChange={(e) => setFoundPlaceDetail(e.target.value)}
-        />
-        <p id="foundPlaceDetailCount" className="post-item__place-detail-count">
-          {foundPlaceDetail.length} / {foundPlaceDetailMaxLength}文字
-        </p>
-        <p id="foundPlaceDetailNote" className="post-item__place-detail-note">
-          発見場所の詳細は他の学生には公開されません。管理者が受け取り申請の確認に使用します。
-        </p>
-
-        {/* 現在の保管場所 */}
-        <label htmlFor="storageStatus" className="post-item__label">
-          <span className="post-item__required">必須</span>
-          現在の保管場所
-        </label>
-        <select
-          id="storageStatus"
-          className="form-input post-item__select"
-          value={storageStatus}
-          onChange={(e) => setStorageStatus(e.target.value)}
-        >
-          <option value="">選択してください</option>
-          <option value="学生厚生未到着">学生厚生未到着</option>
-          <option value="学生厚生到着済み">学生厚生到着済み</option>
-        </select>
-
-        {/* 落とし物の情報 */}
-        <h2 className="post-item__section-title">
-          落とし物の情報
-        </h2>
-
-        {/* タイトル */}
-        <label htmlFor="itemName" className="post-item__label">
-          <span className="post-item__required">必須</span>
-          タイトル
-        </label>
-        <input
-          id="itemName"
-          type="text"
-          className="form-input"
-          placeholder="例：黒い長財布"
-          value={itemName}
-          maxLength={50}
-          onChange={(e) => setItemName(e.target.value)}
-        />
-
-        {/* 特徴の説明 */}
-        <label htmlFor="feature" className="post-item__label">
-          <span className="post-item__optional">任意</span>
-          特徴の説明
-        </label>
-        <textarea
-          id="feature"
-          className="post-item__textarea"
-          placeholder="落とし物の特徴や状態などを記入してください"
-          value={feature}
-          maxLength={200}
-          onChange={(e) => setFeature(e.target.value)}
-        />
-
-        {/* 写真 */}
-        <label className="post-item__label">
-          <span className="post-item__required">必須</span>
-          写真
-        </label>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="post-item__file-input"
-          onChange={handleImageChange}
-        />
-
-        <button
-          type="button"
-          className="post-item__upload"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={images.length >= 4}
-        >
-          <Camera size={42} />
-          <span>
-            写真を追加する<br />
-            （最大4枚まで）
-          </span>
-        </button>
-
-        {/* 選択した画像のプレビュー */}
-        {previewUrls.length > 0 && (
-          <div className="post-item__preview-list">
-            {previewUrls.map((url, index) => (
-              <div className="post-item__preview" key={url}>
-                <img
-                  src={url}
-                  alt={`添付画像${index + 1}`}
-                />
-                <button
-                  type="button"
-                  className="post-item__remove-image"
-                  onClick={() => removeImage(index)}
-                  aria-label={`画像${index + 1}を削除`}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
+        {/* エラーメッセージ（まとめて1つ） */}
+        {errorMessage && (
+          <p className="post-item-error" role="alert">
+            {errorMessage}
+          </p>
         )}
 
-        {/* 確認画面へ */}
-        <div className="post-item__footer">
-          <button type="submit" className="btn btn--primary">
-            確認画面へ
-          </button>
-        </div>
+        {/* ---------- 基本情報 ---------- */}
+        <section className="post-item-card" aria-labelledby="post-item-basic">
+          <h2 id="post-item-basic" className="post-item-card-title">基本情報</h2>
 
+          {/* カテゴリー */}
+          <div className="post-item-field">
+            <label htmlFor="category" className="post-item-label">
+              <span className="post-item-badge required">必須</span>
+              カテゴリー
+            </label>
+            <select
+              id="category"
+              className="post-item-input post-item-select"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">選択してください</option>
+              {/* 選択肢は共通の一覧（utils/postOptions.js。G029 と同じ）。12/1 */}
+              {CATEGORY_OPTIONS.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* 発見日時 */}
+          <div className="post-item-field">
+            <label htmlFor="foundDateTime" className="post-item-label">
+              <span className="post-item-badge required">必須</span>
+              発見日時
+            </label>
+            <input
+              id="foundDateTime"
+              type="datetime-local"
+              className="post-item-input"
+              value={foundDateTime}
+              onChange={(e) => setFoundDateTime(e.target.value)}
+            />
+          </div>
+
+          {/* 発見場所（号館・階数は横に並べる） */}
+          <div className="post-item-row">
+            <div className="post-item-field">
+              <label htmlFor="foundBuilding" className="post-item-label">
+                <span className="post-item-badge required">必須</span>
+                号館
+              </label>
+              <select
+                id="foundBuilding"
+                className="post-item-input post-item-select"
+                required
+                value={foundBuilding}
+                onChange={(e) => {
+                  setFoundBuilding(e.target.value)
+                  setFoundFloor('')
+                }}
+              >
+                <option value="">選択</option>
+                {Object.keys(buildingFloors).map((building) => (
+                  <option key={building} value={building}>{building}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="post-item-field">
+              <label htmlFor="foundFloor" className="post-item-label">
+                <span className="post-item-badge required">必須</span>
+                階数
+              </label>
+              <select
+                id="foundFloor"
+                className="post-item-input post-item-select"
+                required
+                disabled={floorOptions.length === 0}
+                value={foundFloor}
+                onChange={(e) => setFoundFloor(e.target.value)}
+              >
+                <option value="">
+                  {floorOptions.length > 0 ? '選択' : '号館を先に'}
+                </option>
+                {floorOptions.map((floor) => (
+                  <option key={floor} value={floor}>{floor}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* 発見場所の詳細 */}
+          <div className="post-item-field">
+            <label htmlFor="foundPlaceDetail" className="post-item-label">
+              <span className="post-item-badge optional">任意</span>
+              発見場所の詳細
+              <span id="foundPlaceDetailCount" className="post-item-count">
+                {foundPlaceDetail.length} / {foundPlaceDetailMaxLength}
+              </span>
+            </label>
+            <textarea
+              id="foundPlaceDetail"
+              className="post-item-input post-item-textarea post-item-textarea-short"
+              placeholder="例：1304教室の窓側の机の下"
+              value={foundPlaceDetail}
+              maxLength={foundPlaceDetailMaxLength}
+              aria-describedby="foundPlaceDetailCount foundPlaceDetailNote"
+              onChange={(e) => setFoundPlaceDetail(e.target.value)}
+            />
+            <p id="foundPlaceDetailNote" className="post-item-note">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+              発見場所の詳細は他の学生には公開されません。管理者が受け取り申請の確認に使用します。
+            </p>
+          </div>
+
+          {/* 現在の保管場所 */}
+          <div className="post-item-field">
+            <label htmlFor="storageStatus" className="post-item-label">
+              <span className="post-item-badge required">必須</span>
+              現在の保管場所
+            </label>
+            <select
+              id="storageStatus"
+              className="post-item-input post-item-select"
+              value={storageStatus}
+              onChange={(e) => setStorageStatus(e.target.value)}
+            >
+              <option value="">選択してください</option>
+              <option value="学生厚生未到着">学生厚生未到着</option>
+              <option value="学生厚生到着済み">学生厚生到着済み</option>
+            </select>
+          </div>
+        </section>
+
+        {/* ---------- 落とし物の情報 ---------- */}
+        <section className="post-item-card" aria-labelledby="post-item-info">
+          <h2 id="post-item-info" className="post-item-card-title">落とし物の情報</h2>
+
+          {/* タイトル */}
+          <div className="post-item-field">
+            <label htmlFor="itemName" className="post-item-label">
+              <span className="post-item-badge required">必須</span>
+              タイトル
+              <span className="post-item-count">{itemName.length} / 50</span>
+            </label>
+            <input
+              id="itemName"
+              type="text"
+              className="post-item-input"
+              placeholder="例：黒い長財布"
+              value={itemName}
+              maxLength={50}
+              onChange={(e) => setItemName(e.target.value)}
+            />
+          </div>
+
+          {/* 特徴の説明 */}
+          <div className="post-item-field">
+            <label htmlFor="feature" className="post-item-label">
+              <span className="post-item-badge optional">任意</span>
+              特徴の説明
+              <span className="post-item-count">{feature.length} / 200</span>
+            </label>
+            <textarea
+              id="feature"
+              className="post-item-input post-item-textarea"
+              placeholder="落とし物の特徴や状態などを記入してください"
+              value={feature}
+              maxLength={200}
+              onChange={(e) => setFeature(e.target.value)}
+            />
+          </div>
+
+          {/* 写真 */}
+          <div className="post-item-field">
+            <p className="post-item-label">
+              <span className="post-item-badge required">必須</span>
+              写真
+              <span className="post-item-count">{images.length} / 4枚</span>
+            </p>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="post-item-file-input"
+              onChange={handleImageChange}
+              aria-label="写真を選ぶ"
+            />
+
+            {/* 選んだ写真と「追加」の枠を、横に並べる */}
+            <div className="post-item-photos">
+              {previewUrls.map((url, index) => (
+                <div className="post-item-photo" key={url}>
+                  <img src={url} alt={`添付画像${index + 1}`} />
+                  <button
+                    type="button"
+                    className="post-item-photo-remove"
+                    onClick={() => removeImage(index)}
+                    aria-label={`画像${index + 1}を削除`}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+
+              {images.length < 4 && (
+                <button
+                  type="button"
+                  className="post-item-photo-add"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>追加</span>
+                </button>
+              )}
+            </div>
+            <p className="post-item-note">写真は1〜4枚まで添付できます。</p>
+          </div>
+        </section>
+
+        {/* 確認画面へ */}
+        <button type="submit" className="post-item-submit">
+          確認画面へ
+        </button>
       </form>
     </ScreenLayout>
   )

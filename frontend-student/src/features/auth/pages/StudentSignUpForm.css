@@ -1,10 +1,8 @@
 /* G004 情報登録画面だけの見た目（配置）。 */
 
-.signup-form__title {
-  margin: 0 0 8px;
-  font-size: var(--font-size-title);
-  text-align: center;
-  color: var(--color-primary);
+/* 画面名はヘッダー（左上）に出すので、本文の上の余白を詰める（12/1） */
+.page.signup-form-page {
+  padding-top: 16px;
 }
 
 .signup-form__checking {

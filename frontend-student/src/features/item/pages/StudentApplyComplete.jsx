@@ -18,7 +18,7 @@ export default function StudentApplyComplete() {
   const navigate = useNavigate()
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="申請完了"
       steps={2}
       stepsLabel="申請の手順"

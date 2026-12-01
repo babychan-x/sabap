@@ -8,6 +8,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { deleteMyPost, getMyPost } from '../../../api/myPosts';
 import ScreenLayout from '../../../components/ScreenLayout';
+import { TrashDoneIllust, TrashIllust } from '../../../components/AuthIllust';
+import '../../../components/AuthLayout.css'; // チェックマークがぽんと出る動き（auth-pop）を使う
 import { formatDateTime } from '../../../utils/date';
 import './StudentMyPostDetail.css';
 
@@ -77,7 +79,7 @@ export default function StudentMyPostDetail() {
   // 読み込み中・見つからないときは、別の投稿を代わりに出さず、文言だけを表示する
   if (!post) {
     return (
-      <ScreenLayout title="投稿の詳細" onBack={() => navigate(ROUTES.myPostList)} background="gray">
+      <ScreenLayout softBackground title="投稿の詳細" onBack={() => navigate(ROUTES.myPostList)} background="gray">
         <p className="my-post-detail-empty" role={loading ? undefined : 'alert'}>
           {loading ? '読み込み中…' : result.error}
         </p>
@@ -153,6 +155,8 @@ export default function StudentMyPostDetail() {
   };
 
   // 削除の確認（D001）・完了（D002）ダイアログ（画面全体に重ねる。ScreenLayout の overlay に渡す）
+  // 12/1: ログイン画面の雰囲気に作り直した（後ろをぼかす、少し透けた白いカードがぽんと出る、イラスト、丸いボタン）。
+  //       文言・ボタン・動き（設計書 D001・D002）は前と同じ。
   const dialogOverlay = dialog && (
     <div
       className="my-post-detail-overlay"
@@ -160,9 +164,14 @@ export default function StudentMyPostDetail() {
       aria-modal="true"
       aria-labelledby="my-post-detail-dialog-message"
     >
-      <div className="my-post-detail-dialog">
+      {/* key: 確認→完了に切り替わったとき、カードがもう一度ぽんと出るようにする */}
+      <div className={`my-post-detail-dialog ${dialog}`} key={dialog}>
         {dialog === 'confirm' ? (
           <>
+            <div className="my-post-detail-dialog-illust">
+              <TrashIllust />
+            </div>
+            {/* D001 項目1: 削除確認メッセージ */}
             <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
               投稿を削除しますか？
             </p>
@@ -172,14 +181,18 @@ export default function StudentMyPostDetail() {
               </p>
             )}
             <div className="my-post-detail-dialog-actions">
+              {/* D001 イベント2: 戻る */}
               <button
+                type="button"
                 className="my-post-detail-dialog-btn secondary"
                 onClick={handleCancelDelete}
                 disabled={deleting}
               >
                 戻る
               </button>
+              {/* D001 イベント1: 確認（削除する） */}
               <button
+                type="button"
                 className="my-post-detail-dialog-btn danger"
                 onClick={handleConfirmDelete}
                 disabled={deleting}
@@ -190,17 +203,18 @@ export default function StudentMyPostDetail() {
           </>
         ) : (
           <>
-            {/* 完了のチェックマーク（表示するときに一度だけ、ぽんと出る。G026と同じ動き） */}
-            <div className="my-post-detail-dialog-icon" aria-hidden="true">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="5 12.5 10 17.5 19 7.5"></polyline>
-              </svg>
+            {/* ゴミ箱＋青いチェック（チェックは一度だけぽんと出る） */}
+            <div className="my-post-detail-dialog-illust">
+              <TrashDoneIllust />
             </div>
+            {/* D002 項目1: 削除完了メッセージ */}
             <p id="my-post-detail-dialog-message" className="my-post-detail-dialog-message">
               投稿の削除が完了しました
             </p>
             <div className="my-post-detail-dialog-actions">
+              {/* D002 イベント1: 一覧に戻る */}
               <button
+                type="button"
                 className="my-post-detail-dialog-btn primary"
                 onClick={handleBackToList}
               >
@@ -214,7 +228,7 @@ export default function StudentMyPostDetail() {
   );
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="投稿の詳細"
       onBack={() => navigate(ROUTES.myPostList)}
       background="gray"

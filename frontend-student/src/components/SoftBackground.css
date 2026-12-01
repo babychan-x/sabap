@@ -1,0 +1,70 @@
+/* やわらかい色の背景（ぼかした色の丸がゆっくり動く）。値は G001 ログイン画面（StudentLogin.css の .login__blob）と同じ。 */
+
+.soft-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* 親に isolation: isolate を付けると、中身の後ろ・親の背景色の前に出る */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 少し薄くした背景（ホーム・マイページ。12/1） */
+.soft-bg.light {
+  opacity: 0.65;
+}
+
+.soft-bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(44px);
+  will-change: transform;
+}
+
+.soft-bg-blob--a {
+  width: 280px;
+  height: 280px;
+  top: -70px;
+  left: -80px;
+  background-color: rgba(59, 130, 246, 0.09); /* 標準の青 */
+  animation: soft-bg-drift-a 22s ease-in-out infinite alternate;
+}
+
+.soft-bg-blob--b {
+  width: 240px;
+  height: 240px;
+  top: 38%;
+  right: -90px;
+  background-color: rgba(96, 165, 250, 0.1); /* 少し明るくてうすい青 */
+  animation: soft-bg-drift-b 26s ease-in-out infinite alternate;
+}
+
+.soft-bg-blob--c {
+  width: 300px;
+  height: 300px;
+  bottom: -100px;
+  left: 6%;
+  background-color: rgba(37, 99, 235, 0.09); /* 少し落ち着いた青 */
+  animation: soft-bg-drift-c 24s ease-in-out infinite alternate;
+}
+
+@keyframes soft-bg-drift-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(60px, 80px) scale(1.15); }
+}
+
+@keyframes soft-bg-drift-b {
+  from { transform: translate(0, 0) scale(1.05); }
+  to { transform: translate(-70px, -60px) scale(0.9); }
+}
+
+@keyframes soft-bg-drift-c {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(80px, -50px) scale(1.12); }
+}
+
+/* 動きを減らす設定の端末では止める（色の丸は止まったまま表示） */
+@media (prefers-reduced-motion: reduce) {
+  .soft-bg-blob {
+    animation: none;
+  }
+}

@@ -21,13 +21,15 @@
 
 const glassesImage = 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80'
 
+// 12/1: カテゴリーと発見場所（号館＋階数）を、投稿画面（G021）と同じ選択肢の形にした（utils/postOptions.js）。
+//       「体育館」「食堂」「図書館」は選択肢にないので、そのまま（編集画面では号館を選び直す）。
 export const mockMyPosts = [
   {
     postId: 1,
     itemName: '眼鏡',
-    itemCategory: 'メガネ',
+    itemCategory: '生活用品',
     foundAt: '2026-10-12T18:00:00',
-    foundLocation: '4号館',
+    foundLocation: '4号館　3階',
     itemStatus: 'NOT_ARRIVED',
     itemDescription: '',
     storageDeadline: '2027-10-12T23:59:00',
@@ -41,7 +43,7 @@ export const mockMyPosts = [
     itemName: 'ボールペン三本',
     itemCategory: 'その他',
     foundAt: '2026-10-12T15:00:00',
-    foundLocation: '2号館',
+    foundLocation: '2号館　1階',
     itemStatus: 'NOT_ARRIVED',
     itemDescription: 'ピンク・水色・黄色のペンが1本ずつ',
     storageDeadline: '2027-10-12T23:59:00',
@@ -52,7 +54,7 @@ export const mockMyPosts = [
   {
     postId: 3,
     itemName: '折りたたみ傘(白)',
-    itemCategory: '傘',
+    itemCategory: '生活用品',
     foundAt: '2026-09-12T13:00:00',
     foundLocation: '体育館',
     itemStatus: 'ARRIVED',
@@ -80,7 +82,7 @@ export const mockMyPosts = [
     itemName: 'キーホルダーと鍵',
     itemCategory: 'その他',
     foundAt: '2026-03-11T13:00:00',
-    foundLocation: '1号館',
+    foundLocation: '1号館　2階',
     itemStatus: 'ARRIVED',
     itemDescription: 'クマのキーホルダーと鍵2本',
     storageDeadline: '2027-03-11T23:59:00',
@@ -121,7 +123,7 @@ export const mockMyPosts = [
     itemName: 'ワイヤレスイヤホン（白）',
     itemCategory: 'その他',
     foundAt: '2026-09-08T12:00:00',
-    foundLocation: '5号館',
+    foundLocation: '5号館　1階',
     itemStatus: 'RETURNED',
     itemDescription: '充電ケースに入っている',
     storageDeadline: '2027-09-08T23:59:00',

@@ -30,8 +30,8 @@ export async function loginStudent(email, password) {
 export async function sendSignUpMail(email) {
   if (USE_MOCK) {
     await wait(300)
-    // モック用の仮ルール（本物の判定はサーバー側）。大学のドメインは未確認なので example.ac.jp を仮に使う。
-    if (!email.endsWith('@example.ac.jp')) throw new Error('INVALID_DOMAIN')
+    // モック用のルール（本物の判定はサーバー側）。大学のドメインは ms.dendai.ac.jp（12/1 ユーザーの指示）
+    if (!email.toLowerCase().endsWith('@ms.dendai.ac.jp')) throw new Error('INVALID_DOMAIN')
     return
   }
 
@@ -45,7 +45,7 @@ export async function verifySignUpToken(token) {
     await wait(300)
     // モック: token が空、または "invalid" なら無効
     if (!token || token === 'invalid') throw new Error('LINK_INVALID')
-    return { email: 's1234567@example.ac.jp' }
+    return { email: 's1234567@ms.dendai.ac.jp' }
   }
 
   return apiFetch('/api/student/signup/verify', { query: { token } })
@@ -106,8 +106,10 @@ export async function resetPassword(token, password) {
 export async function changePassword(currentPassword, newPassword) {
   if (USE_MOCK) {
     await wait(300)
-    // モック: 今のパスワードは、ログイン（A-1）のモックと同じ password1
-    if (currentPassword !== 'password1') throw new Error('WRONG_PASSWORD')
+    // 【確認用・仮】12/1: 画面の確認のため、今のパスワードは何を入れても通す。
+    // 本来の動き（ログイン（A-1）のモックと同じ password1 のときだけ通す）に戻すときは、下の行のコメントを外す
+    // if (currentPassword !== 'password1') throw new Error('WRONG_PASSWORD')
+    void currentPassword // 上の行をコメントにしている間、「使っていない」と言われないようにする
     return
   }
 

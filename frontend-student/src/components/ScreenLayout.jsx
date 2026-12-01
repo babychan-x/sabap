@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import BottomNav from './BottomNav'
 import ProgressSteps from './ProgressSteps'
+import SoftBackground from './SoftBackground'
 import './ScreenLayout.css'
 
 // 画面の外枠（全画面で共通。2026/11/27 作成）。
@@ -27,6 +28,8 @@ import './ScreenLayout.css'
 //   contentClassName 中身（スクロールする所）に付ける、画面ごとのクラス名（余白など）
 //   contentRef      中身（スクロールする所）を、画面から動かしたいときに使う（エラーのときに一番上へ戻す、など）
 //   overlay         画面全体に重ねるもの（確認ダイアログなど。中身と一緒にスクロールしないように、中身の外に置く）
+//   className       スマホ枠（.screen-layout）に足すクラス名（画面に入ってくるときの動きなど。12/1 追加）
+//   softBackground  true のとき、背景に、ゆっくり動く薄い青の色の丸（SoftBackground）を入れる（ホームと同じ薄め。12/1 追加）
 export default function ScreenLayout({
   title,
   onBack,
@@ -42,6 +45,8 @@ export default function ScreenLayout({
   contentClassName = '',
   contentRef,
   overlay,
+  className = '',
+  softBackground = false,
   children,
 }) {
   // 中身を少しでも下にスクロールしたら true（進行状況の下に影を出す）
@@ -57,7 +62,10 @@ export default function ScreenLayout({
   return (
     // PC で見たとき、灰色の背景の真ん中にスマホ枠を置く
     <div className="screen-layout-wrapper">
-      <div className={`screen-layout ${background === 'gray' ? 'gray' : ''}`}>
+      <div className={`screen-layout ${background === 'gray' ? 'gray' : ''} ${softBackground ? 'soft' : ''} ${className}`}>
+        {/* 背景の色の丸（softBackground のときだけ。中身の後ろに出る） */}
+        {softBackground && <SoftBackground light />}
+
         {/* ヘッダー（画面名）。上に固定 */}
         {header ??
           (title && (

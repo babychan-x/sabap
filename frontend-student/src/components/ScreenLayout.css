@@ -36,6 +36,18 @@
   overflow: hidden;
 }
 
+/* 背景に色の丸（SoftBackground）を入れる画面（softBackground。12/1）。
+   isolation で、色の丸を「スマホ枠の背景色の前・中身の後ろ」に出す */
+.screen-layout.soft {
+  isolation: isolate;
+}
+
+/* 進行状況の帯と、古い形の画面の中身（.page。白で塗っている）は、色の丸が見えるように透明にする */
+.screen-layout.soft .screen-layout-steps,
+.screen-layout.soft .page {
+  background-color: transparent;
+}
+
 /* 白いカードを浮かせる画面は、背景を薄い灰色にする */
 .screen-layout.gray {
   background-color: #f7f8fa;
@@ -44,6 +56,51 @@
 @media (min-width: 450px) {
   .screen-layout {
     border: 4px solid #ffffff;
+  }
+}
+
+/* ---------- 下からスライドして出てくる動き（12/1） ----------
+   「投稿」タブから投稿画面（G021）を開いたときに使う。BottomNav.jsx が切り替えを行う。
+
+   (1) ふつうのとき（View Transitions が使えるブラウザ）:
+       切り替え前の画面を写真のように残し（old）、その上に新しい画面（new）を下から重ねてスライドさせる。
+       切り替えの間だけ <html> に vt-slide-up が付き、スマホ枠に名前（app-screen）が付く。 */
+html.vt-slide-up .screen-layout {
+  view-transition-name: app-screen;
+}
+
+/* 前の画面は動かさず、そのまま下に残す */
+html.vt-slide-up::view-transition-old(app-screen) {
+  animation: none;
+}
+
+/* 新しい画面を、下から重ねてスライドさせる */
+html.vt-slide-up::view-transition-new(app-screen) {
+  animation: screen-layout-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* スマホ枠の外に、はみ出して見えないようにする */
+html.vt-slide-up::view-transition-group(app-screen) {
+  overflow: hidden;
+}
+
+/* (2) View Transitions が使えないブラウザ: 画面の className に slide-up-enter を渡すと、スマホ枠ごと下から出る */
+.screen-layout.slide-up-enter {
+  animation: screen-layout-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes screen-layout-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-layout.slide-up-enter {
+    animation: none;
   }
 }
 
@@ -63,21 +120,38 @@
   padding-left: 32px;
 }
 
+/* 戻るボタン。12/1: ログイン前の画面（AuthLayout の .auth-layout-back-btn）と同じ、
+   白くて少し透けた丸に、薄い枠と影を付けた形にした（前は、背景なしの「＜」だけだった） */
 .screen-layout-back-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #4b5563;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 8px;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin-right: 4px;
+  border: 1px solid #eef0f3;
   border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #4b5563;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-.screen-layout-back-btn:active {
-  transform: scale(0.85);
+.screen-layout-back-btn:active:not(:disabled) {
+  transform: scale(0.88);
   background-color: #eceef1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-layout-back-btn {
+    transition: none;
+  }
 }
 
 .screen-layout-back-btn:disabled {
@@ -96,10 +170,12 @@
   min-width: 0;
   margin: 0;
   font-size: 18px;
-  font-weight: 800;
+  /* 12/1: 真っ黒・極太だと、やわらかい背景の中で浮いて見えたので、青みのある濃い色・一段細い太さにした
+     （前は 800 / #111827 / -0.02em。カードの見出しの色 #1e293b と同じ） */
+  font-weight: 700;
   line-height: 1.4;
-  color: #111827;
-  letter-spacing: -0.02em;
+  color: #2b4163; /* 12/1: ログイン画面のロゴの「投稿システム」と同じ、青みのある紺色 */
+  letter-spacing: -0.005em;
 }
 
 .screen-layout-header-actions {
@@ -157,6 +233,7 @@
 
 /* ---------- 下タブ。いちばん下に固定（中身に重ならないように、枠の中に並べる） ---------- */
 .screen-layout > .bottom-nav {
-  position: static;
+  position: relative; /* static だと z-index が効かず、影が中身の下に隠れることがある（12/1） */
+  bottom: auto;
   flex-shrink: 0;
 }

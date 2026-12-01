@@ -13,7 +13,9 @@
   justify-content: space-around;
   align-items: center;
   box-sizing: border-box;
-  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.04);
+  /* 上向きの影（12/1 に少し濃くした。前は 0 -4px 15px rgba(0,0,0,0.04) で、グレーの背景の画面ではほとんど見えなかった） */
+  box-shadow: 0 -6px 20px rgba(17, 24, 39, 0.08);
+  z-index: 2; /* 影が中身の上に出るようにする */
 }
 
 .bottom-nav-item {
@@ -24,16 +26,54 @@
   color: #9ca3af;
   font-size: 11px;
   font-weight: 500;
-  gap: 3px;
+  gap: 2px;
+  min-width: 72px; /* 押せる範囲を広めにする */
+  -webkit-tap-highlight-color: transparent; /* スマホで押したときの、ブラウザの灰色の四角を出さない */
+  transition: color 0.2s ease;
+}
+
+/* アイコンの入れ物 */
+.bottom-nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
   transition: transform 0.15s ease;
 }
 
-.bottom-nav-item:active {
+.bottom-nav-icon svg {
+  filter: drop-shadow(0 0 0 rgba(59, 130, 246, 0));
+  transition: filter 0.3s ease, color 0.2s ease;
+}
+
+/* 押している間：アイコンが少しだけ縮む */
+.bottom-nav-item:active .bottom-nav-icon {
   transform: scale(0.9);
 }
 
-/* 選択中のタブ（青） */
+.bottom-nav-item:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+/* 選択中のタブ（青）。アイコンのふちが、ぼんやり青く光る（12/1） */
 .bottom-nav-item.active {
   color: #3b82f6;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.bottom-nav-item.active .bottom-nav-icon svg {
+  filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.6)) drop-shadow(0 0 8px rgba(59, 130, 246, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-item,
+  .bottom-nav-icon,
+  .bottom-nav-icon svg {
+    transition: none;
+  }
+  .bottom-nav-item:active .bottom-nav-icon {
+    transform: none;
+  }
 }

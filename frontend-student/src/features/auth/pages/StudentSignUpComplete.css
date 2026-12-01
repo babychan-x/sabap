@@ -8,17 +8,11 @@
   flex-direction: column;
 }
 
-/* 画面タイトル */
-.signup-complete__header {
-  margin: 0 0 32px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-text);
-}
+/* 画面名は、ヘッダー（左上）に移した（12/1） */
 
 /* 登録完了メッセージ */
 .signup-complete__message {
-  margin-top: 100px;
+  margin-top: 72px;
   text-align: center;
 }
 

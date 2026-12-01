@@ -1,62 +1,83 @@
-/* G024 マイページ */
+/* G024 マイページ
+   12/1: ログイン画面・ホームと同じ雰囲気にした（ゆっくり動く色の背景＋少し透けた白いカード）。 */
 
-.mypage {
-  /* 高さ・はみ出しは、外枠（components/ScreenLayout）が決める（2026/11/27。ここではスクロールする中身の配置だけ） */
-  position: relative;
+/* 画面全体：背景の色の丸（SoftBackground）を、中身の後ろに出す */
+.mypage-layout {
+  isolation: isolate;
+}
+
+/* スクロールする中身 */
+.mypage-content {
+  padding: 4px 20px 24px;
   display: flex;
   flex-direction: column;
-  padding: 0;
+  gap: 16px;
 }
 
-/* スクロール可能なコンテンツ部分 */
-.mypage__content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 4px 32px 24px; /* 画面名はヘッダー（ScreenLayout）に移った。下タブも重ならない（11/27） */
+/* ---------- カード（少し透けた白。ホームのカードと同じ） ---------- */
+.mypage-profile,
+.mypage-menu {
+  border: 1px solid rgba(219, 234, 254, 0.9);
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.05), 0 6px 16px rgba(59, 130, 246, 0.07);
 }
 
-/* ユーザー情報 */
-.mypage__profile {
+/* ---------- ユーザー情報 ---------- */
+.mypage-profile {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 32px;
+  padding: 18px 20px;
+  animation: mypage-fade-in 0.35s ease-out both;
 }
 
-/* ユーザーアイコン */
-.mypage__user-icon {
+/* ユーザーアイコン（うすい青の丸） */
+.mypage-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 88px;
-  height: 88px;
-  border: 1px solid var(--color-border);
-  border-radius: 24px;
-  background: var(--color-page-bg);
-  color: var(--color-text-muted);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #eef5ff 0%, #dbe8fd 100%);
+  color: #6b9be6;
   overflow: hidden;
 }
 
-.mypage__user-icon img {
+.mypage-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* ニックネーム */
-.mypage__nickname {
+.mypage-profile-text {
   min-width: 0;
-  margin: 0;
-  font-size: var(--font-size-base);
+}
+
+.mypage-profile-label {
+  margin: 0 0 2px;
+  font-size: 11.5px;
   font-weight: 600;
+  color: #94a3b8;
+}
+
+.mypage-nickname {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #2b4163;
   overflow-wrap: anywhere;
 }
 
-/* 読み込めなかったとき（エラーをまとめて出す形。G025〜G029 と同じ色） */
-.mypage__error {
-  margin: -16px 0 24px;
+/* 読み込めなかったとき（G025〜G029 と同じ色） */
+.mypage-error {
+  margin: 0;
   padding: 10px 14px;
   border: 1px solid #fecaca;
   border-radius: 12px;
@@ -65,75 +86,117 @@
   font-size: 13px;
 }
 
-/* メニュー一覧 */
-.mypage__menu {
+/* ---------- メニュー ---------- */
+.mypage-menu {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  padding: 6px;
+  animation: mypage-fade-in 0.35s ease-out 0.05s both;
 }
 
-/* メニューボタン */
-.mypage__menu-button {
+.mypage-menu + .mypage-menu {
+  animation-delay: 0.1s;
+}
+
+.mypage-menu-row {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 68px;
-  padding: 16px 12px;
-
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-surface);
-
-  color: var(--color-text);
+  min-height: 56px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: #1e293b;
   font-family: inherit;
-  font-size: var(--font-size-base);
+  font-size: 15px;
   font-weight: 600;
   text-align: left;
-
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-/* ボタン押下時 */
-.mypage__menu-button:active {
-  background: var(--color-page-bg);
+/* 行と行のあいだの細い線（アイコンの右から、右端の少し手前まで） */
+.mypage-menu-row {
+  position: relative;
 }
 
-/* キーボード操作時 */
-.mypage__menu-button:focus-visible {
-  outline: 2px solid var(--color-focus);
+.mypage-menu-row + .mypage-menu-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 60px;
+  right: 10px;
+  height: 1px;
+  background-color: #eef2f7;
+}
+
+.mypage-menu-row:active {
+  transform: scale(0.98);
+  background-color: rgba(59, 130, 246, 0.06);
+}
+
+.mypage-menu-row:focus-visible {
+  outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }
 
-/* メニュー左側のアイコン */
-.mypage__menu-icon {
+/* 左の、色つきの四角いアイコン（ホームのバッジと同じ、やわらかい色） */
+.mypage-menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  color: var(--color-text-muted);
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
 }
 
-/* メニュー名 */
-.mypage__menu-label {
+.mypage-menu-icon.blue { background-color: #eaf2ff; color: #3b82f6; }
+.mypage-menu-icon.mint { background-color: #e3f7f1; color: #0f9f80; }
+.mypage-menu-icon.rose { background-color: #ffe8ee; color: #e5487a; }
+.mypage-menu-icon.amber { background-color: #fff1e0; color: #e07b16; }
+.mypage-menu-icon.gray { background-color: #eef2f7; color: #7c8aa0; }
+
+.mypage-menu-label {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* 新着件数 */
-.mypage__new-count {
+/* 新着〇件 */
+.mypage-new-badge {
   flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-muted);
+  padding: 4px 9px;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
   white-space: nowrap;
 }
 
-/* 右側の矢印 */
-.mypage__arrow {
+/* 右の「>」 */
+.mypage-chevron {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  color: var(--color-text-muted);
+  color: #bfd3f2;
+}
+
+/* 表示したときに、下からふわっと出す */
+@keyframes mypage-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mypage-profile,
+  .mypage-menu {
+    animation: none;
+  }
+  .mypage-menu-row {
+    transition: none;
+  }
 }

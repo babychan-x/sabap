@@ -53,12 +53,13 @@ export default function StudentSignUpConfirm() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
+      // 画面名は、ほかの画面と同じく左上のヘッダーに出す（12/1。前は本文の真ん中に大きな青い見出しだった）
+      title="入力内容の確認"
       steps={1}
       stepsLabel="登録の手順"
-      contentClassName="page"
+      contentClassName="page signup-confirm-page"
     >
-      <h1 className="signup-confirm__title">入力内容の確認</h1>
 
       <dl className="signup-confirm__list">
         <div className="signup-confirm__row">

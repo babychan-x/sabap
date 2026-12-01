@@ -72,7 +72,7 @@ export default function StudentMessageDetail() {
   const item = message?.post; // 対象の落とし物
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="感謝メッセージ詳細"
       onBack={() => navigate(-1)}
       bottomNav="mypage"

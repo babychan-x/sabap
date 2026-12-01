@@ -163,7 +163,7 @@ export default function StudentNotification() {
   };
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="通知"
       onBack={() => navigate(ROUTES.home)} // イベント1: 戻る → G011
       bottomNav="home"

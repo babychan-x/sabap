@@ -108,7 +108,7 @@
 .my-post-detail-item-name {
   font-size: 20px;
   font-weight: 800;
-  color: #111827;
+  color: #2b4163;
   margin: 0 0 8px 0;
   letter-spacing: -0.02em;
 }
@@ -127,7 +127,8 @@
 }
 
 .my-post-detail-row dt {
-  width: 64px;
+  width: 76px; /* 12/1: 「カテゴリー」が2行に折り返さない幅にした（4画面で同じ値） */
+  white-space: nowrap;
   flex-shrink: 0;
   color: #374151;
   font-weight: 700;
@@ -197,7 +198,9 @@
   text-align: center;
 }
 
-/* ダイアログの背景（画面全体を少し暗くする） */
+/* ---------- 削除の確認（D001）・完了（D002）のダイアログ ----------
+   12/1: ログイン画面の雰囲気に作り直した。
+   後ろの画面は、暗くするだけでなく、少しぼかす。ダイアログは少し透けた白い角丸カードで、ぽんと出る。 */
 .my-post-detail-overlay {
   position: absolute;
   inset: 0;
@@ -205,47 +208,79 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 32px;
-  background-color: rgba(17, 24, 39, 0.45);
+  padding: 24px; /* カードを広げた分、画面の端との間を少し詰めた（32px → 24px） */
+  background-color: rgba(30, 41, 59, 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   animation: my-post-detail-overlay-in 0.2s ease-out both;
 }
 
 @keyframes my-post-detail-overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .my-post-detail-overlay {
-    animation: none;
-  }
-}
-
-/* ダイアログ本体 */
+/* ダイアログ本体（ログイン画面のカードと同じ、少し透けた白） */
 .my-post-detail-dialog {
   width: 100%;
-  max-width: 300px;
-  padding: 28px 24px 20px 24px;
-  background-color: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  max-width: 330px; /* 12/1: 窮屈に見えたので 300px → 330px、余白も広げた */
+  padding: 30px 26px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 24px;
+  background-color: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px rgba(30, 41, 59, 0.18);
   text-align: center;
+  animation: my-post-detail-dialog-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* ぽんと出る（少し小さい所から、ほんの少し大きくなって戻る） */
+@keyframes my-post-detail-dialog-in {
+  from { opacity: 0; transform: scale(0.9) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* イラスト（ゆっくり上下に浮く。ログイン画面のロゴと同じ動き） */
+.my-post-detail-dialog-illust {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.my-post-detail-dialog-illust svg {
+  width: 100px; /* 12/1: 88px → 100px */
+  height: 100px;
+  animation: my-post-detail-float 4.5s ease-in-out infinite;
+}
+
+.my-post-detail-dialog.confirm .my-post-detail-dialog-illust svg {
+  filter: drop-shadow(0 8px 12px rgba(229, 72, 122, 0.2));
+}
+
+.my-post-detail-dialog.complete .my-post-detail-dialog-illust svg {
+  filter: drop-shadow(0 8px 12px rgba(59, 130, 246, 0.2));
+}
+
+@keyframes my-post-detail-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 .my-post-detail-dialog-message {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.6;
-  color: #111827;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: #2b4163;
 }
 
 .my-post-detail-dialog-error {
-  margin: 10px 0 0 0;
+  margin: 12px 0 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: #fef2f2;
   font-size: 12px;
   line-height: 1.5;
   color: #dc2626;
@@ -253,71 +288,79 @@
 
 .my-post-detail-dialog-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 12px;
+  margin-top: 26px;
 }
 
+/* ボタン（ログイン画面と同じ、丸い形） */
 .my-post-detail-dialog-btn {
   flex: 1;
-  height: 44px;
+  height: 46px;
   border: none;
-  border-radius: 12px;
-  font-size: 14px;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.my-post-detail-dialog-btn:active {
-  transform: scale(0.97);
+.my-post-detail-dialog-btn:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
-/* 戻る（灰色） */
+.my-post-detail-dialog-btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+.my-post-detail-dialog-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 戻る（グレー） */
 .my-post-detail-dialog-btn.secondary {
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: #eef2f7;
+  color: #475569;
 }
 
-/* 確認（赤。削除は取り消せないので目立たせる） */
+.my-post-detail-dialog-btn.secondary:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+/* 確認（ピンクがかった赤。削除は取り消せないので目立たせる） */
 .my-post-detail-dialog-btn.danger {
-  background-color: #ef4444;
+  background-color: #ef4f73;
   color: #ffffff;
+  box-shadow: 0 6px 14px rgba(239, 79, 115, 0.28);
+}
+
+.my-post-detail-dialog-btn.danger:hover:not(:disabled) {
+  background-color: #e23b62;
 }
 
 /* 一覧に戻る（青） */
 .my-post-detail-dialog-btn.primary {
   background-color: #3b82f6;
   color: #ffffff;
+  box-shadow: 0 6px 14px rgba(59, 130, 246, 0.28);
 }
 
-/* 削除完了ダイアログのチェックマーク（表示するときに一度だけ、ぽんと出る） */
-.my-post-detail-dialog-icon {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 14px auto;
-  border-radius: 50%;
-  background-color: #e8f1ff;
-  color: #3b82f6;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.18);
-  animation: my-post-detail-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.1s both;
+.my-post-detail-dialog-btn.primary:hover {
+  background-color: #2563eb;
 }
 
-@keyframes my-post-detail-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
+/* 動きを減らす設定の端末では、動きを止める */
 @media (prefers-reduced-motion: reduce) {
-  .my-post-detail-dialog-icon {
+  .my-post-detail-overlay,
+  .my-post-detail-dialog,
+  .my-post-detail-dialog-illust svg {
     animation: none;
+  }
+  .my-post-detail-dialog-btn {
+    transition: none;
   }
 }

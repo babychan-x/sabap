@@ -137,7 +137,7 @@ export default function StudentMessageConfirm() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="メッセージ内容の確認"
       onBack={backToMessageWrite}
       backDisabled={sending}

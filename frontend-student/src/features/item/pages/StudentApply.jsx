@@ -88,7 +88,7 @@ export default function StudentApply() {
   }
 
   return (
-    <ScreenLayout
+    <ScreenLayout softBackground
       title="受け取り申請をする"
       onBack={handleBack}
       steps={0}
