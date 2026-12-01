@@ -157,8 +157,10 @@
 }
 
 /* 送信者のアイコンは、人の写真に見えるよう少し丸くする */
+/* 送った人のアイコンは「まる」（全画面で人のアイコンは「まる」にそろえた。12/1。前は角の丸い四角） */
 .message-list-thumb.avatar {
-  border-radius: 18px;
+  border-radius: 50%;
+  background-color: transparent;
 }
 
 .message-list-thumb-img {

@@ -15,6 +15,7 @@ import { getMessages } from '../../../api/messages'
 import { formatDateTime } from '../../../utils/date'
 import './StudentMessageList.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import UserAvatar from '../../../components/UserAvatar'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -36,34 +37,6 @@ const TABS = [
 const EMPTY_TEXTS = {
   received: '受け取ったメッセージはありません。',
   sent: '送ったメッセージはありません。',
-}
-
-// 送信者のアイコン（アイコンの仕様が決まるまでの仮。G013 の仮アイコンと同じ形）
-// 色はニックネームから決める（同じ人はいつも同じ色）
-const AVATAR_COLORS = [
-  { bg: '#ffe4e6', fg: '#fda4af' }, // ピンク（G013 と同じ）
-  { bg: '#dbeafe', fg: '#93c5fd' }, // 青
-  { bg: '#dcfce7', fg: '#86efac' }, // 緑
-  { bg: '#ffedd5', fg: '#fdba74' }, // オレンジ
-  { bg: '#ede9fe', fg: '#c4b5fd' }, // むらさき
-]
-
-function Avatar({ name, src }) {
-  const [failed, setFailed] = useState(false)
-
-  if (src && !failed) {
-    return <img src={src} alt="" className="message-list-thumb-img" onError={() => setFailed(true)} />
-  }
-
-  const sum = [...name].reduce((total, char) => total + char.charCodeAt(0), 0)
-  const color = AVATAR_COLORS[sum % AVATAR_COLORS.length]
-  return (
-    <svg width="64" height="64" viewBox="0 0 56 56" aria-hidden="true">
-      <rect width="56" height="56" fill={color.bg} />
-      <circle cx="28" cy="22" r="10" fill={color.fg} />
-      <path d="M6 56 C6 44 16 38 28 38 C40 38 50 44 50 56 Z" fill={color.fg} />
-    </svg>
-  )
 }
 
 // 落とし物の写真（写真がないとき／読み込めないときは、灰色の枠にアイコン。G027 と同じ）
@@ -112,7 +85,8 @@ function MessagePanel({ box, active, result, onOpen }) {
             >
               <div className={`message-list-thumb ${isReceived ? 'avatar' : ''}`}>
                 {isReceived ? (
-                  <Avatar name={message.senderNickname} />
+                  // 送った人のアイコン（新規登録で選んだ人型。全画面で「まる」にそろえた。12/1）
+                  <UserAvatar iconNumber={message.senderIconNumber} size={64} />
                 ) : (
                   <ItemImage src={message.post?.postImageUrls[0]} alt={name} />
                 )}

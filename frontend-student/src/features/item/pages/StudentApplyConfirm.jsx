@@ -4,7 +4,8 @@
 // 見た目は G028（StudentMyPostDetail）のカードに合わせている。
 //
 // 【G018 との受け渡し】
-//   G018 から router の state で form = { applicationReason, applicationImages } を受け取る。
+//   G018 から router の state で form = { lostDetail, itemFeatures, applicationReason, applicationImages } を受け取る。
+//   画面には「落としたときの詳細」「落としたものの特徴」を分けて出し、送るのは2つをまとめた applicationReason（12/1）。
 //   「戻る」では、同じ form を state で G018 に返す（replace: true。G018 の説明を参照）。
 
 import { useEffect, useState } from 'react'
@@ -132,10 +133,14 @@ export default function StudentApplyConfirm() {
               <h2 className="apply-confirm-item-name">{item.itemName}</h2>
 
               <dl className="apply-confirm-list">
-                {/* 入出力項目5: 申請理由（G018 で入力した理由。改行もそのまま表示） */}
-                <div className="apply-confirm-row">
-                  <dt>理由</dt>
-                  <dd className="apply-confirm-reason">{form.applicationReason}</dd>
+                {/* 入出力項目5: 申請理由（G018 で入力した2つの欄。改行もそのまま表示。12/1 に2つに分けた） */}
+                <div className="apply-confirm-row stacked">
+                  <dt>落としたときの詳細</dt>
+                  <dd className="apply-confirm-reason">{form.lostDetail}</dd>
+                </div>
+                <div className="apply-confirm-row stacked">
+                  <dt>落としたものの特徴</dt>
+                  <dd className="apply-confirm-reason">{form.itemFeatures}</dd>
                 </div>
               </dl>
             </div>

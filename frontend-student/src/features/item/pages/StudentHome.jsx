@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getItems } from '../../../api/items';
+import { getNotifications } from '../../../api/notifications';
 import { daysUntil, formatDateTime } from '../../../utils/date';
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels';
 import ScreenLayout from '../../../components/ScreenLayout';
@@ -95,6 +96,23 @@ export default function StudentHome() {
     };
   }, []);
 
+  // ベルの数字 = まだ読んでいない通知の数（12/1。前は「3」と固定で書いていたので、通知を読んでも減らなかった）。
+  // ホームを開くたびに読み込み直すので、通知画面（G012）で既読にした分は、戻ってきたときに減る
+  const [unreadCount, setUnreadCount] = useState(0);
+  useEffect(() => {
+    let ignore = false;
+    getNotifications()
+      .then((list) => {
+        if (!ignore) setUnreadCount(list.filter((n) => !n.isRead).length);
+      })
+      .catch(() => {
+        // 読めなくても、ホームは使えるので、数字を出さないだけにする（仮）
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   const categories = ['すべて', 'かばん・小物入れ', '衣類', '装飾品', '文具・書籍','電子機器','生活用品','貴重品','その他'];
 
   // ヘッダー（ホームだけ形が違う: TDU のマーク＋システム名＋通知のベル）。ScreenLayout の header に渡して、上に固定する
@@ -107,13 +125,18 @@ export default function StudentHome() {
       <button
         className="home-notification-btn"
         onClick={() => navigate('/notifications')}
-        aria-label="通知"
+        aria-label={unreadCount > 0 ? `通知（未読${unreadCount}件）` : '通知'}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
-        <span className="home-notification-badge">3</span>
+        {/* 未読があるときだけ、数字を出す（10件以上は「9+」） */}
+        {unreadCount > 0 && (
+          <span className="home-notification-badge" aria-hidden="true">
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
       </button>
     </header>
   );

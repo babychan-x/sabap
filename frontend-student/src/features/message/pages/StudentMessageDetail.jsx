@@ -14,17 +14,7 @@ import { getMessage } from '../../../api/messages';
 import { formatDateTime } from '../../../utils/date';
 import './StudentMessageDetail.css';
 import ScreenLayout from '../../../components/ScreenLayout';
-
-// 送信者のアイコン（アイコン画像が決まるまでの仮。ニックネームの横に表示する）
-function AvatarIcon() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
-      <rect width="56" height="56" fill="#ffe4e6" />
-      <circle cx="28" cy="22" r="10" fill="#fda4af" />
-      <path d="M6 56 C6 44 16 38 28 38 C40 38 50 44 50 56 Z" fill="#fda4af" />
-    </svg>
-  );
-}
+import UserAvatar from '../../../components/UserAvatar';
 
 // 写真がないとき／読み込めないときの表示
 function ImagePlaceholder() {
@@ -92,9 +82,8 @@ export default function StudentMessageDetail() {
             {/* 感謝メッセージ */}
             <section className="message-detail-card">
               <div className="message-detail-sender">
-                <div className="message-detail-avatar">
-                  <AvatarIcon />
-                </div>
+                {/* 送った人のアイコン（新規登録で選んだ人型。全画面で「まる」にそろえた。12/1） */}
+                <UserAvatar iconNumber={message.senderIconNumber} size={52} className="message-detail-avatar" />
                 <div className="message-detail-sender-info">
                   <p className="message-detail-sender-name">{message.senderNickname}</p>
                   <p className="message-detail-sent-at">{formatDateTime(message.sentAt)}</p>

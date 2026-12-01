@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './StudentNotification.css';
 import ScreenLayout from '../../../components/ScreenLayout';
+import { EnvelopeIllust } from '../../../components/AuthIllust';
 import { getNotifications, markNotificationRead } from '../../../api/notifications';
 import { formatDateTime } from '../../../utils/date';
 
@@ -73,6 +74,8 @@ const NOTIFICATION_TYPES = {
     icon: 'envelope',
     text: 'の受け渡しが完了しました。感謝メッセージを送信しましょう。',
     to: (n) => ROUTES.handedOverDetail(n.applicationId), // G034
+    // 通知から来たことを G034 → G035 に伝える（戻るボタンで通知に戻れるようにする。12/1）
+    fromNotifications: true,
   },
   THANKS_RECEIVED: {
     icon: 'envelope',
@@ -81,37 +84,6 @@ const NOTIFICATION_TYPES = {
   },
 };
 
-// 封筒アイコン（メッセージ系の通知用）
-function EnvelopeIcon() {
-  return (
-    <svg
-      className="notification-envelope"
-      width="56"
-      height="56"
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-    >
-      <path
-        d="M6 27 L32 6 L58 27 V54 a3 3 0 0 1 -3 3 H9 a3 3 0 0 1 -3 -3 Z"
-        fill="#8b8b8b"
-      />
-      <rect x="16" y="14" width="32" height="26" rx="2" fill="#ffffff" />
-      <path
-        d="M22 22 H42 M22 28 H42 M22 34 H36"
-        stroke="#8b8b8b"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6 54 L28 36 H36 L58 54"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 // 写真がない落とし物のときに出す、画像アイコン（G027 の Thumbnail と同じ形）
 function NoImageIcon() {
@@ -159,7 +131,7 @@ export default function StudentNotification() {
       );
     }
     const config = NOTIFICATION_TYPES[notification.notificationType];
-    navigate(config.to(notification));
+    navigate(config.to(notification), config.fromNotifications ? { state: { from: 'notifications' } } : undefined);
   };
 
   return (
@@ -187,7 +159,8 @@ export default function StudentNotification() {
           return (
             <div
               key={n.notificationId}
-              className="notification-item"
+              // 未読の通知は、行をうすい青にして、右端に青い丸を付ける（12/1。前は写真の左上に「NEW」の帯）
+              className={`notification-item ${n.isRead ? '' : 'unread'}`}
               role="button"
               tabIndex={0}
               onClick={() => handleSelect(n)}
@@ -196,19 +169,14 @@ export default function StudentNotification() {
               }}
             >
               {/* 落とし物の写真 または 封筒アイコン（写真がない落とし物は、画像アイコン） */}
-              <div className="notification-img-wrapper">
+              <div className={`notification-img-wrapper ${config.icon === 'envelope' ? 'envelope' : ''}`}>
                 {config.icon === 'envelope' ? (
-                  <EnvelopeIcon />
+                  // 封筒の絵（新規登録などと同じ青い封筒。12/1。前は灰色の封筒）
+                  <EnvelopeIllust />
                 ) : imageUrl ? (
                   <img src={imageUrl} alt={itemName} className="notification-img" />
                 ) : (
                   <NoImageIcon />
-                )}
-                {/* 未読の通知にだけNEWマークを表示 */}
-                {!n.isRead && (
-                  <span className="notification-new-badge">
-                    <span>NEW</span>
-                  </span>
                 )}
               </div>
 
@@ -218,6 +186,13 @@ export default function StudentNotification() {
                 </p>
                 <p className="notification-date">{formatDateTime(n.createdAt)}</p>
               </div>
+
+              {/* 未読の印（青い丸）。読み上げでは「未読」と読む */}
+              {!n.isRead && (
+                <span className="notification-unread-dot">
+                  <span className="notification-sr-only">未読</span>
+                </span>
+              )}
             </div>
           );
         })}

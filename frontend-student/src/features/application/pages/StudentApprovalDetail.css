@@ -70,7 +70,7 @@
 
 .approval-detail-slide {
   flex: 0 0 100%;
-  height: 190px;
+  aspect-ratio: 4 / 3; /* 12/1: 前は高さ 190px で横長すぎ、正方形だと縦長すぎたので、スマホの写真と同じ 4:3 にした */
   scroll-snap-align: start;
   display: flex;
   justify-content: center;

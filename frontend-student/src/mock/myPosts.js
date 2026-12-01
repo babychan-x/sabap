@@ -19,10 +19,14 @@
 // ※ 投稿日時（postedAt）は、前の G027 の仮データに表示していた日時をそのまま使った。
 // ※ この配列は、api/myPosts.js の削除・編集（モック）で書き換わる（ページを再読み込みすると元に戻る）。
 
-const glassesImage = 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80'
-
 // 12/1: カテゴリーと発見場所（号館＋階数）を、投稿画面（G021）と同じ選択肢の形にした（utils/postOptions.js）。
 //       「体育館」「食堂」「図書館」は選択肢にないので、そのまま（編集画面では号館を選び直す）。
+// 写真は、名前・特徴に合う写真を Unsplash（無料で使ってよい写真サービス。Unsplash ライセンス）から選んだもの（12/1）。
+// 商品写真のようなものではなく、机・床・ベンチなどに置いてある物をそのまま撮ったような写真を選んだ。
+// ほかの物（パソコン・時計・花など）が一緒に写っていない、その落とし物だけの写真にした。
+// 本物の落とし物の写真ではない。表示にはインターネットへの接続が必要。
+const unsplash = (photoId) => `https://images.unsplash.com/photo-${photoId}?auto=format&fit=crop&w=800&q=80`
+
 export const mockMyPosts = [
   {
     postId: 1,
@@ -34,8 +38,7 @@ export const mockMyPosts = [
     itemDescription: '',
     storageDeadline: '2027-10-12T23:59:00',
     hasApplication: true,
-    // 写真が複数枚あるときの動作確認用に、同じ写真を3枚入れている
-    postImageUrls: [glassesImage, glassesImage, glassesImage],
+    postImageUrls: [unsplash('1648364210384-1d843fe77c29')],
     postedAt: '2026-10-12T18:00:00',
   },
   {
@@ -45,15 +48,15 @@ export const mockMyPosts = [
     foundAt: '2026-10-12T15:00:00',
     foundLocation: '2号館　1階',
     itemStatus: 'NOT_ARRIVED',
-    itemDescription: 'ピンク・水色・黄色のペンが1本ずつ',
+    itemDescription: 'ピンク・水色・緑のペンが1本ずつ', // 12/1: 写真に合わせて黄色→緑
     storageDeadline: '2027-10-12T23:59:00',
     hasApplication: false,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1601311911926-dbdae16e54c9')],
     postedAt: '2026-10-12T15:00:00',
   },
   {
     postId: 3,
-    itemName: '折りたたみ傘(白)',
+    itemName: '折りたたみ傘(黒)', // 12/1: 写真に合わせて(白)→(黒)
     itemCategory: '生活用品',
     foundAt: '2026-09-12T13:00:00',
     foundLocation: '体育館',
@@ -61,7 +64,7 @@ export const mockMyPosts = [
     itemDescription: '',
     storageDeadline: '2027-09-12T23:59:00',
     hasApplication: false,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1514882651048-f09572b0233e')],
     postedAt: '2026-09-12T13:00:00',
   },
   {
@@ -74,7 +77,7 @@ export const mockMyPosts = [
     itemDescription: '蓋にコルクが付いている',
     storageDeadline: '2027-06-12T23:59:00',
     hasApplication: true,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1773319295520-29d8a856e6e1')],
     postedAt: '2026-06-12T13:00:00',
   },
   {
@@ -87,7 +90,7 @@ export const mockMyPosts = [
     itemDescription: 'クマのキーホルダーと鍵2本',
     storageDeadline: '2027-03-11T23:59:00',
     hasApplication: true,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1643804926339-e94f0a655185')],
     postedAt: '2026-03-11T13:00:00',
   },
   {
@@ -100,7 +103,7 @@ export const mockMyPosts = [
     itemDescription: 'ケーブルは白色',
     storageDeadline: '2027-06-12T23:59:00',
     hasApplication: false,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1603539444875-76e7684265f6')],
     postedAt: '2026-06-12T13:00:00',
   },
   // ---- 7〜9: 受け取ったメッセージ（mock/messages.js の 202〜204）の落とし物（11/27 に足した。受け渡し済み） ----
@@ -115,7 +118,7 @@ export const mockMyPosts = [
     itemDescription: '表紙に付箋がたくさん貼ってある',
     storageDeadline: '2027-10-10T23:59:00',
     hasApplication: true,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1510936470381-68e4c0a5e24b')],
     postedAt: '2026-10-10T16:30:00',
   },
   {
@@ -128,7 +131,7 @@ export const mockMyPosts = [
     itemDescription: '充電ケースに入っている',
     storageDeadline: '2027-09-08T23:59:00',
     hasApplication: true,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1600365966065-703b4c4441c6')],
     postedAt: '2026-09-08T12:00:00',
   },
   {
@@ -141,7 +144,7 @@ export const mockMyPosts = [
     itemDescription: '手のひらくらいの大きさ',
     storageDeadline: '2027-06-05T23:59:00',
     hasApplication: true,
-    postImageUrls: [],
+    postImageUrls: [unsplash('1725221330595-af50615c1677')],
     postedAt: '2026-06-05T17:00:00',
   },
 ]

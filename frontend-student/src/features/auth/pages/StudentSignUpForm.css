@@ -22,44 +22,97 @@
   padding: 0;
 }
 
-.signup-form__icon-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+/* ---------- アイコン選び（形と色。12/1 に作り直した） ---------- */
+
+/* 選んだアイコンを大きく見せる */
+.signup-form__avatar-preview {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 14px;
 }
 
-.signup-form__icon {
+.signup-form__avatar-preview .user-avatar {
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.16);
+}
+
+.signup-form__avatar-heading {
+  margin: 0 0 8px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+/* 形の選択肢（4つ横に並べる） */
+.signup-form__shape-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* 色の選択肢（6つ横に並べる） */
+.signup-form__color-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.signup-form__shape,
+.signup-form__color {
+  position: relative;
   display: flex;
   justify-content: center;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ラジオボタン本体は隠して、丸い画像を選択肢に見せる（キーボード操作は残す） */
-.signup-form__icon input {
+/* ラジオボタン本体は隠して、アイコン・色の丸を選択肢に見せる（キーボード操作は残す） */
+.signup-form__shape input,
+.signup-form__color input {
   position: absolute;
   opacity: 0;
+  pointer-events: none;
 }
 
-.signup-form__icon-image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  border: 3px solid transparent;
+.signup-form__shape-image,
+.signup-form__color-dot {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.signup-form__shape:active .signup-form__shape-image,
+.signup-form__color:active .signup-form__color-dot {
+  transform: scale(0.92);
+}
+
+/* 選んでいる形：青い輪 */
+.signup-form__shape input:checked + .signup-form__shape-image {
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #3b82f6;
+}
+
+.signup-form__color-dot {
+  display: block;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  font-weight: 600;
-  color: #fff;
 }
 
-.signup-form__icon input:checked + .signup-form__icon-image {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-surface) inset;
+/* 選んでいる色：青い輪（中の色の丸はそのまま） */
+.signup-form__color input:checked + .signup-form__color-dot {
+  outline: 2.5px solid #3b82f6;
+  outline-offset: 2.5px;
 }
 
-.signup-form__icon input:focus-visible + .signup-form__icon-image {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+.signup-form__shape input:focus-visible + .signup-form__shape-image,
+.signup-form__color input:focus-visible + .signup-form__color-dot {
+  outline: 2px solid #3b82f6;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-form__shape-image,
+  .signup-form__color-dot {
+    transition: none;
+  }
 }
 
 .signup-form__submit {

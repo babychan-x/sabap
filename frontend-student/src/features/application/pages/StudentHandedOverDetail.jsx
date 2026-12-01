@@ -4,7 +4,7 @@
 // 見た目は G014（StudentApprovalDetail）と G019（StudentApplyConfirm）のカードに合わせている。
 
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getApplication } from '../../../api/applications'
 import PhotoSlider from '../../../components/PhotoSlider'
 import { formatDateTime } from '../../../utils/date'
@@ -28,7 +28,10 @@ const DEFAULT_LOAD_ERROR = '読み込めませんでした。時間をおいて�
 
 export default function StudentHandedOverDetail() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { id } = useParams() // /mypage/applications/:id/handed-over の申請ID
+  // 通知（G012）から来たか（12/1）。そのときは、戻るボタンで通知に戻り、G035 にも同じ目印を渡す
+  const fromNotifications = location.state?.from === 'notifications'
 
   // 取得結果。「どのIDの結果か」と一緒に持つ（別の申請を開いた直後は「読み込み中」になる）
   const [result, setResult] = useState({ id: null, application: null, error: '' })
@@ -62,7 +65,8 @@ export default function StudentHandedOverDetail() {
   return (
     <ScreenLayout softBackground
       title="申請結果の詳細"
-      onBack={() => navigate(ROUTES.applyList)}
+      // 戻る → G033 受け取り申請一覧。通知から来たときは G012 通知（12/1）
+      onBack={() => navigate(fromNotifications ? '/notifications' : ROUTES.applyList)}
       background="gray"
       footer={
         application && (
@@ -70,7 +74,12 @@ export default function StudentHandedOverDetail() {
             <button
               type="button"
               className="handed-over-message-btn"
-              onClick={() => navigate(ROUTES.messageWrite(application.applicationId))}
+              onClick={() =>
+                navigate(
+                  ROUTES.messageWrite(application.applicationId),
+                  fromNotifications ? { state: { from: 'notifications' } } : undefined
+                )
+              }
               // 感謝メッセージを送信済みなら押せない（設計書に記載なし。仮）
               disabled={application.isMessageSent}
             >

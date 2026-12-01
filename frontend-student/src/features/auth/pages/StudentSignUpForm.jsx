@@ -3,18 +3,13 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { verifySignUpToken } from '../../../api/auth'
 import './StudentSignUpForm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import UserAvatar from '../../../components/UserAvatar'
+import { AVATAR_COLORS, AVATAR_SHAPES, fromIconNumber, toIconNumber } from '../../../utils/avatar'
 
-// アイコンの選択肢（仮）。
+// アイコンの選び方（12/1 に作り直した。仮）。
 // 外部設計書には「複数のアイコン画像から1つを選択」とあるだけで、画像と個数は未定。
-// 本物の画像が決まったら、ここだけ差し替える。
-const ICONS = [
-  { id: 'icon1', label: '1', color: '#f4a261' },
-  { id: 'icon2', label: '2', color: '#e9c46a' },
-  { id: 'icon3', label: '3', color: '#8ab17d' },
-  { id: 'icon4', label: '4', color: '#5fa8d3' },
-  { id: 'icon5', label: '5', color: '#9b8ac4' },
-  { id: 'icon6', label: '6', color: '#d98fa7' },
-]
+// 人型のアイコン（共通部品 UserAvatar）の「形（髪型）4種類」と「色6種類」を選び、組み合わせを1つの番号（1〜24）にして保存する。
+// 前は、色の付いた丸に「1〜6」の数字を書いたものだった。
 
 // G004 情報登録画面（studentSignUpForm）
 // 外部設計書 第2.0版 G004 に対応。メールのリンク（?token=...）から開く画面。
@@ -28,7 +23,8 @@ export default function StudentSignUpForm() {
   const [nickname, setNickname] = useState(state?.nickname ?? '')
   const [password, setPassword] = useState(state?.password ?? '')
   const [passwordConfirm, setPasswordConfirm] = useState(state?.password ?? '')
-  const [icon, setIcon] = useState(state?.icon?.id ?? '')
+  // アイコンの形と色（G005 から戻ってきたときは、選んでいた組み合わせ。最初は 形0・色0 を選んだ状態にする）
+  const [avatar, setAvatar] = useState(() => fromIconNumber(state?.icon?.iconNumber))
   const [errorMessage, setErrorMessage] = useState('')
   const [checking, setChecking] = useState(true)
 
@@ -55,7 +51,6 @@ export default function StudentSignUpForm() {
     }
     if (passwordConfirm === '') return '確認用パスワードを入力してください。'
     if (password !== passwordConfirm) return 'パスワードが一致しません。'
-    if (icon === '') return 'アイコンを選択してください。'
     return ''
   }
 
@@ -74,7 +69,7 @@ export default function StudentSignUpForm() {
         email,
         nickname: nickname.trim(),
         password,
-        icon: ICONS.find((item) => item.id === icon),
+        icon: { iconNumber: toIconNumber(avatar.shape, avatar.color) },
       },
     })
   }
@@ -140,22 +135,42 @@ export default function StudentSignUpForm() {
 
         <fieldset className="signup-form__icons">
           <legend className="form-label">アイコン</legend>
-          <div className="signup-form__icon-list">
-            {ICONS.map((item) => (
-              <label key={item.id} className="signup-form__icon">
+
+          {/* 選んだアイコンを大きく見せる */}
+          <div className="signup-form__avatar-preview">
+            <UserAvatar shape={avatar.shape} color={avatar.color} size={88} />
+          </div>
+
+          {/* 形（髪型）を選ぶ。いま選んでいる色で見せる */}
+          <p className="signup-form__avatar-heading" id="avatar-shape-label">形</p>
+          <div className="signup-form__shape-list" role="radiogroup" aria-labelledby="avatar-shape-label">
+            {AVATAR_SHAPES.map((s, index) => (
+              <label key={s.key} className="signup-form__shape">
                 <input
                   type="radio"
-                  name="icon"
-                  value={item.id}
-                  checked={icon === item.id}
-                  onChange={() => setIcon(item.id)}
+                  name="avatar-shape"
+                  checked={avatar.shape === index}
+                  onChange={() => setAvatar((prev) => ({ ...prev, shape: index }))}
+                  aria-label={s.label}
                 />
-                <span
-                  className="signup-form__icon-image"
-                  style={{ background: item.color }}
-                >
-                  {item.label}
-                </span>
+                <UserAvatar shape={index} color={avatar.color} size={52} className="signup-form__shape-image" />
+              </label>
+            ))}
+          </div>
+
+          {/* 色を選ぶ */}
+          <p className="signup-form__avatar-heading" id="avatar-color-label">色</p>
+          <div className="signup-form__color-list" role="radiogroup" aria-labelledby="avatar-color-label">
+            {AVATAR_COLORS.map((c, index) => (
+              <label key={c.key} className="signup-form__color">
+                <input
+                  type="radio"
+                  name="avatar-color"
+                  checked={avatar.color === index}
+                  onChange={() => setAvatar((prev) => ({ ...prev, color: index }))}
+                  aria-label={c.label}
+                />
+                <span className="signup-form__color-dot" style={{ background: c.fg, boxShadow: `inset 0 0 0 4px ${c.bg}` }} />
               </label>
             ))}
           </div>

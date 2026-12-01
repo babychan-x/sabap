@@ -94,6 +94,16 @@
   white-space: pre-wrap;
 }
 
+/* 項目名が長い行（落としたときの詳細・特徴）は、項目名を上、内容を下に並べる（12/1） */
+.apply-confirm-row.stacked {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.apply-confirm-row.stacked dt {
+  width: auto;
+}
+
 /* ボタンエリア（下に固定） */
 .apply-confirm-footer {
   padding: 8px 32px 40px 32px;

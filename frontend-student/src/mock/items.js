@@ -14,6 +14,12 @@
 //   itemDescription  特徴（未入力は空文字）        ← lost_item_posts.description
 //   storageDeadline  保管期限（ISO形式の文字列）   ← ※ DB に列が無い（要確認）
 //   postImageUrls    写真のURLの配列（0〜3枚）。写真がないときは空の配列 ← post_images.image_path
+// 写真は、名前・特徴に合う写真を Unsplash（無料で使ってよい写真サービス。Unsplash ライセンス）から選んだもの（12/1）。
+// 商品写真のようなものではなく、机・床・ベンチなどに置いてある物をそのまま撮ったような写真を選んだ。
+// ほかの物（パソコン・時計・花など）が一緒に写っていない、その落とし物だけの写真にした。
+// 本物の落とし物の写真ではない。表示にはインターネットへの接続が必要。
+const unsplash = (photoId) => `https://images.unsplash.com/photo-${photoId}?auto=format&fit=crop&w=800&q=80`
+
 export const mockItems = [
   {
     postId: 1,
@@ -26,51 +32,46 @@ export const mockItems = [
     hasMyApplication: false,
     itemDescription: '',
     storageDeadline: '2027-10-12T23:59:00',
-    // 写真が複数枚あるときの動作確認用に、同じ写真を3枚入れている
-    postImageUrls: [
-      'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
-    ],
+    postImageUrls: [unsplash('1579014134953-1580d7f123f3')],
   },
   {
     postId: 2,
-    itemName: '長財布（水色）',
+    itemName: '二つ折り財布（こげ茶）', // 12/1: 写真に合わせて「長財布（水色）」から変えた
     itemCategory: '貴重品',
     foundAt: '2026-10-13T15:00:00',
     foundLocation: '2号館',
     itemStatus: 'ARRIVED',
     storageLocation: '',
     hasMyApplication: true, // 申請済み（「受け取り申請する」ボタンが出ないことの確認用）
-    itemDescription: 'ファスナーが少し壊れている',
+    itemDescription: 'カードが数枚入っている',
     storageDeadline: '2027-10-12T23:59:00',
-    postImageUrls: [],
+    postImageUrls: [unsplash('1531190260877-c8d11eb5afaf')],
   },
   {
     postId: 3,
     itemName: 'ピンクの財布',
     itemCategory: '貴重品',
-    foundAt: '2026-10-13T14:00:00',
+    foundAt: '2025-12-11T14:00:00', // 12/1: 保管期限（1年後）が近いことに合わせて、約1年前の拾得にした
     foundLocation: '体育館',
     itemStatus: 'ARRIVED',
     storageLocation: '',
     hasMyApplication: false,
     itemDescription: '小さいキーホルダー付き',
     storageDeadline: '2026-12-10T23:59:00', // 期限まで30日以内（強調表示の確認用）
-    postImageUrls: [],
+    postImageUrls: [unsplash('1634474588488-9107cd14e9f5')],
   },
   {
     postId: 4,
-    itemName: '白財布',
+    itemName: '茶色の財布', // 12/1: 写真に合わせて「白財布」から変えた
     itemCategory: '貴重品',
-    foundAt: '2026-10-13T13:00:00',
+    foundAt: '2026-10-09T13:00:00', // 12/1: 申請日（10/10）より前にした
     foundLocation: '食堂',
     itemStatus: 'RETURNED',
     storageLocation: '',
     hasMyApplication: false,
     itemDescription: '',
-    storageDeadline: '2027-10-12T23:59:00',
-    postImageUrls: [],
+    storageDeadline: '2027-10-08T23:59:00',
+    postImageUrls: [unsplash('1624538000860-24716b9050f2')],
   },
   {
     postId: 5,
@@ -83,36 +84,111 @@ export const mockItems = [
     hasMyApplication: false,
     itemDescription: '透明のケース',
     storageDeadline: '2027-10-11T23:59:00',
-    postImageUrls: [
-      'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80',
-    ],
+    postImageUrls: [unsplash('1736173155811-e8142fd553ee')],
   },
   {
     postId: 6,
     itemName: '青の水筒',
     itemCategory: '生活用品',
-    foundAt: '2026-10-11T14:00:00',
+    foundAt: '2026-06-11T14:00:00', // 12/1: 申請日（6/12）より前にした
     foundLocation: '体育館',
-    itemStatus: 'ARRIVED',
+    itemStatus: 'RETURNED', // 12/1: 受け渡し済みの申請（105）があるので、到着済み → 受け渡し済み
     storageLocation: '',
     hasMyApplication: false,
     itemDescription: '',
-    storageDeadline: '2027-10-10T23:59:00',
-    postImageUrls: [
-      'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
-    ],
+    storageDeadline: '2027-06-10T23:59:00',
+    postImageUrls: [unsplash('1568395216634-ab1b1e848751')],
   },
   {
     postId: 7,
     itemName: 'グレーのマフラー',
     itemCategory: '衣類',
-    foundAt: '2026-10-05T18:00:00',
+    foundAt: '2025-10-05T18:00:00', // 12/1: 処分済み（保管期限切れ）に合うように、1年以上前の拾得にした
     foundLocation: '学生食堂',
     itemStatus: 'DISPOSED',
     storageLocation: '',
     hasMyApplication: false,
     itemDescription: '',
-    storageDeadline: '2026-11-04T23:59:00',
-    postImageUrls: [],
+    storageDeadline: '2026-10-04T23:59:00',
+    postImageUrls: [unsplash('1706960784129-82c983b6d8e5')],
+  },
+  // ---------- 12/1 に足した、最近（11月下旬）の投稿 ----------
+  {
+    postId: 11,
+    itemName: '腕時計（シルバー）',
+    itemCategory: '装飾品',
+    foundAt: '2026-11-30T10:20:00',
+    foundLocation: '4号館　3階',
+    itemStatus: 'NOT_ARRIVED',
+    storageLocation: '',
+    hasMyApplication: false,
+    itemDescription: '文字盤が白い、金属ベルトの腕時計',
+    storageDeadline: '2027-11-29T23:59:00',
+    postImageUrls: [unsplash('1761078523947-29a103884945')],
+  },
+  {
+    postId: 12,
+    itemName: 'USBメモリ（青）',
+    itemCategory: '電子機器',
+    foundAt: '2026-11-29T17:40:00',
+    foundLocation: '5号館　2階',
+    itemStatus: 'NOT_ARRIVED',
+    storageLocation: '',
+    hasMyApplication: false,
+    itemDescription: '',
+    storageDeadline: '2027-11-28T23:59:00',
+    postImageUrls: [unsplash('1691318531721-5603e3c3a8a9')],
+  },
+  {
+    postId: 13,
+    itemName: 'ペンケース（花柄）',
+    itemCategory: '文具・書籍',
+    foundAt: '2026-11-27T12:10:00',
+    foundLocation: '2号館　1階',
+    itemStatus: 'ARRIVED',
+    storageLocation: '',
+    hasMyApplication: false,
+    itemDescription: '中にペンとはさみが入っている',
+    storageDeadline: '2027-11-26T23:59:00',
+    postImageUrls: [unsplash('1606417465691-cd430ee3f624')],
+  },
+  {
+    postId: 14,
+    itemName: 'ニット帽（からし色）',
+    itemCategory: '衣類',
+    foundAt: '2026-11-25T08:50:00',
+    foundLocation: 'その他　屋外',
+    itemStatus: 'ARRIVED',
+    storageLocation: '',
+    hasMyApplication: false,
+    itemDescription: '中庭のベンチに置いてあった',
+    storageDeadline: '2027-11-24T23:59:00',
+    postImageUrls: [unsplash('1775354067433-fd1f0720accd')],
+  },
+  {
+    postId: 15,
+    itemName: 'キャップ（ベージュ）',
+    itemCategory: '衣類',
+    foundAt: '2026-11-22T19:00:00',
+    foundLocation: 'その他　屋外',
+    itemStatus: 'ARRIVED',
+    storageLocation: '',
+    hasMyApplication: false,
+    itemDescription: '前に白い文字の刺しゅうがある',
+    storageDeadline: '2027-11-21T23:59:00',
+    postImageUrls: [unsplash('1759012036404-975090ca1f9a')],
+  },
+  {
+    postId: 16,
+    itemName: '黒いジャケット',
+    itemCategory: '衣類',
+    foundAt: '2026-11-19T18:30:00',
+    foundLocation: 'その他　屋外',
+    itemStatus: 'ARRIVED',
+    storageLocation: '',
+    hasMyApplication: false,
+    itemDescription: '',
+    storageDeadline: '2027-11-18T23:59:00',
+    postImageUrls: [unsplash('1773259592395-144b30949978')],
   },
 ]
