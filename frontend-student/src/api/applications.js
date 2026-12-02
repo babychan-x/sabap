@@ -60,11 +60,11 @@ export async function markApplicationRead(applicationId) {
 
 // E-3 受け取り申請（G019 → G020）
 // POST /api/student/items/{id}/applications（multipart。パスは内部設計書 第7章の仮）
-// form: G018 の入力内容 { applicationReason（申請理由）, applicationImages: [{ key, url, file }]（写真。0〜4枚） }
+// form: G018 の入力内容 { lostDetail（落としたときの詳細）, itemFeatures（落とし物の特徴）, applicationImages: [{ key, url, file }]（写真。0〜4枚） }
 //   applicationImages → application_images テーブル（送る項目名は仮）
 // サーバー側で、申請状況「承認待ち（PENDING）」で登録する（G019 イベント2）
 // 失敗時の code（仮）: NOT_FOUND（落とし物がない）/ ALREADY_APPLIED（申請済み）/ NOT_APPLICABLE（受け渡し済み・処分済み）
-export async function createApplication(postId, { applicationReason, applicationImages }) {
+export async function createApplication(postId, { lostDetail, itemFeatures, applicationImages }) {
   if (USE_MOCK) {
     await wait(500)
     const item = mockItems.find((it) => String(it.postId) === String(postId))
@@ -83,7 +83,8 @@ export async function createApplication(postId, { applicationReason, application
       isResultRead: false,
       isMessageSent: false,
       appliedAt: new Date().toISOString(),
-      applicationReason,
+      lostDetail,
+      itemFeatures,
       pickupDeadline: null,
       pickupLocation: '',
     })
@@ -91,7 +92,10 @@ export async function createApplication(postId, { applicationReason, application
   }
 
   const body = new FormData()
-  body.append('applicationReason', applicationReason)
+  // 2つの欄を、そのまま別々に送る（12/02。DB は applications.reason の1列だけなので、2つの列に分けるか、
+  //   サーバーでつなげて入れるかはバックエンドと相談。項目名は仮）
+  body.append('lostDetail', lostDetail)
+  body.append('itemFeatures', itemFeatures)
   applicationImages.forEach((image) => body.append('applicationImages', image.file))
   return apiFetch(`/api/student/items/${encodeURIComponent(postId)}/applications`, { method: 'POST', body })
 }

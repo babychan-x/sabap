@@ -154,8 +154,13 @@ export default function StudentNotification() {
 
         {!loading && !error && notifications.map((n) => {
           const config = NOTIFICATION_TYPES[n.notificationType];
-          const itemName = n.post?.itemName ?? '';
-          const imageUrl = n.post?.postImageUrls?.[0];
+          // 管理者に非表示にされた投稿は、投稿内容（写真・落とし物名）の代わりに、非表示にされている旨を出す（12/02）
+          //   要件定義書 第4.0版「通知画面…において、対象の投稿が非表示状態である場合、投稿内容に代えて非表示である旨を表示する」。
+          //   外部設計書も、12/02 に要件定義書に合わせて直された（前は「落とし物名」だけを代える書き方だった）。
+          //   写真の代わりに、灰色の枠に画像アイコンを出す
+          const hidden = Boolean(n.post?.isHidden);
+          const itemName = hidden ? '管理者によって非表示にされた投稿' : n.post?.itemName ?? '';
+          const imageUrl = hidden ? null : n.post?.postImageUrls?.[0];
           return (
             <div
               key={n.notificationId}

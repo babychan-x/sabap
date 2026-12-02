@@ -170,7 +170,7 @@ export default function StudentChangePassword() {
 
   return (
     <AuthLayout
-      label="パスワード再設定"
+      label="パスワード変更"
       light
       // 戻る → G024 マイページ
       onBack={() => navigate(ROUTES.mypage)}
@@ -179,7 +179,8 @@ export default function StudentChangePassword() {
       <div className="auth-icon">
         <LockIllust />
       </div>
-      <h1 className="auth-title">パスワード再設定</h1>
+      {/* 画面名は第3.0版の「パスワード変更」（12/02。前は「パスワード再設定」。変更履歴 No.37） */}
+      <h1 className="auth-title">パスワード変更</h1>
       <p className="auth-lead change-password-lead">
         新しいパスワードを設定してください。
         <br />

@@ -20,7 +20,7 @@ const ROUTES = {
   messageList: '/messages', // G051 メッセージ一覧
   invite: '/invite', // G055 招待
   deactivate: '/deactivate', // G057 無効化先入力
-  changePassword: '/password', // G062 パスワード再設定
+  changePassword: '/password', // G062 パスワード変更
   logout: '/logout', // G064 ログアウト確認
 }
 
@@ -88,7 +88,7 @@ const ICONS = {
       <line x1="23" y1="8" x2="18" y2="13"></line>
     </svg>
   ),
-  // 鍵（パスワード再設定）
+  // 鍵（パスワード変更）
   key: (
     <svg {...ICON_PROPS}>
       <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
@@ -115,7 +115,7 @@ const MENUS = [
   { id: 'goMessageList', label: '感謝メッセージ一覧', description: '送られたメッセージを確認する', icon: 'mail', to: ROUTES.messageList }, // イベント4 → G051
   { id: 'goInviteAdmin', label: '管理者アカウントの招待', description: '新しい管理者に登録用のメールを送る', icon: 'userPlus', to: ROUTES.invite }, // イベント5 → G055
   { id: 'goDeactivateAdmin', label: '管理者アカウントの無効化', description: '管理者がログインできないようにする', icon: 'userX', to: ROUTES.deactivate }, // イベント6 → G057
-  { id: 'goChangePassword', label: 'パスワード再設定', description: '自分のパスワードを変更する', icon: 'key', to: ROUTES.changePassword }, // イベント7 → G062
+  { id: 'goChangePassword', label: 'パスワード変更', description: '自分のパスワードを変更する', icon: 'key', to: ROUTES.changePassword }, // イベント7 → G062
   { id: 'logoutButton', label: 'ログアウト', description: 'この端末からログアウトする', icon: 'logout', to: ROUTES.logout, muted: true }, // イベント8 → G064
 ]
 

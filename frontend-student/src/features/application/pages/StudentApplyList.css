@@ -142,7 +142,8 @@
   color: #15803d;
 }
 
-.apply-list-badge.withdrawn {
+/* 期限切れ（12/02。前の「取り下げ済み」と同じ薄い灰色） */
+.apply-list-badge.expired {
   background-color: #f3f4f6;
   color: #9ca3af;
 }
@@ -169,4 +170,12 @@
 .apply-list-chevron {
   flex-shrink: 0;
   color: #9ca3af;
+}
+
+/* 管理者に非表示にされた投稿（落とし物名の代わりの文。薄い灰色・折り返す。12/02） */
+.apply-list-name.hidden-post {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  white-space: normal;
 }

@@ -5,25 +5,31 @@
 // 項目名は、DB の列（database/schema.sql）が分かる名前にそろえた（11/27。名前は仮）:
 //   applicationId      申請ID（G014・G034 の URL に使う）       ← applications.application_id
 //   postId             申請した落とし物の投稿ID                  ← applications.post_id
-//   applicationStatus  申請状況 PENDING（承認待ち）/ APPROVED（承認済み）/ REJECTED（却下済み）/ WITHDRAWN（取り下げ済み）
+//   applicationStatus  申請状況 PENDING（承認待ち）/ APPROVED（承認済み）/ REJECTED（却下済み）/ EXPIRED（期限切れ）
 //                                                                ← applications.application_status
-//                      ※ WITHDRAWN は設計書 G033 のバッジ「取り下げ済み」に合わせた仮の値（DB には無い。取り下げ機能は削除済み。第12章 9）
+//                      ※ 第3.0版（要件定義書 第4.0版）で4種類。EXPIRED は値の名前が案（DB設計書にはまだ無い。要確認）
+//                        12/02: 前の WITHDRAWN（取り下げ済み）は第3.0版で無くなったので、107 を EXPIRED にした
 //   isHandedOver       受け渡し済みか                            ← handovers.handed_over_at に値があるか
 //   isResultRead       結果を確認したか（false で、結果が出ている申請には NEW マーク） ← ※ DB に列が無い（要確認）
 //   isMessageSent      感謝メッセージを送ったか                  ← messages に、この受け渡しの行があるか
 //   appliedAt          申請日時                                  ← applications.created_at
-//   applicationReason  申請理由（G018 で入力した内容。G014・G034 で表示する） ← applications.reason
+//   lostDetail         落としたときの詳細（G018 の1つ目の欄。200字以下。G014・G019・G034 で表示する）
+//   itemFeatures       落とし物の特徴（G018 の2つ目の欄。400字以下。G014・G019・G034 で表示する）
+//                      ← DB は applications.reason の1列だけ（2つの列に分けるか、つなげて入れるかはバックエンドと相談。仮）
+//                      12/02: 前の applicationReason（1つの申請理由）をやめて、G018 の2つの欄と同じ形にした。文章は仮のもの
 //   pickupDeadline     受け取り期限（承認のとき。G014 で表示する） ← handovers.pickup_end_at（この列で合っているか要確認）
 //   pickupLocation     受け取り場所（承認のとき。G014 で表示する） ← ※ DB に列が無い（いつも「学生厚生」なら固定の文字でよい。要確認）
 //
 // ※ 101〜103 の受け取り期限・受け取り場所は、前の G014（承認詳細。他のメンバーの画面）の仮データの値を使った。
 //   落とし物の中身は mock/items.js のものになる（前の G014 の仮データとは、名前などが少し違う）。
 export const mockApplications = [
-  { applicationId: 101, postId: 1, applicationStatus: 'APPROVED', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-13T16:00:00', applicationReason: '今日の15:30頃に、1号館の演習室で講義を受けていました。休憩時間に財布を出し入れしたので、置きっぱなしにしてしまった可能性があるから。\n中に学生証が入っていると思います。', pickupDeadline: '2026-10-27T16:00:00', pickupLocation: '学生厚生' },
-  { applicationId: 102, postId: 5, applicationStatus: 'REJECTED', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-13T15:00:00', applicationReason: '2号館の教室で、白いケースのiPhoneを置き忘れたかもしれません。', pickupDeadline: null, pickupLocation: '' },
-  { applicationId: 103, postId: 3, applicationStatus: 'APPROVED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-10-12T13:00:00', applicationReason: '昼休みに食堂でピンクの財布を使い、そのまま置いてきてしまったと思います。', pickupDeadline: '2026-10-27T13:00:00', pickupLocation: '学生厚生' },
-  { applicationId: 104, postId: 4, applicationStatus: 'APPROVED', isHandedOver: true, isResultRead: true, isMessageSent: false, appliedAt: '2026-10-10T13:00:00', applicationReason: '今日のお昼に図書館で財布を使い、置いたまま講義に向かってしまったから。\n中には白いレースのハンカチと目薬が入っています。', pickupDeadline: null, pickupLocation: '' },
-  { applicationId: 105, postId: 6, applicationStatus: 'APPROVED', isHandedOver: true, isResultRead: true, isMessageSent: true, appliedAt: '2026-06-12T13:00:00', applicationReason: '体育館で部活の練習をしたあと、青い水筒を置き忘れました。', pickupDeadline: null, pickupLocation: '' },
-  { applicationId: 106, postId: 2, applicationStatus: 'PENDING', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-14T10:00:00', applicationReason: 'こげ茶の二つ折り財布を、3号館のラウンジで落としたかもしれません。', pickupDeadline: null, pickupLocation: '' },
-  { applicationId: 107, postId: 7, applicationStatus: 'WITHDRAWN', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-03-11T13:00:00', applicationReason: 'グレーのマフラーを講義室に置き忘れたと思います。', pickupDeadline: null, pickupLocation: '' },
+  { applicationId: 101, postId: 1, applicationStatus: 'APPROVED', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-13T16:00:00', lostDetail: '10月13日の15時半ごろ、1号館の演習室で講義を受けていました。休憩時間に財布を出し入れしたので、そのまま机に置き忘れたと思います。', itemFeatures: '黒い革の二つ折り財布です。中に学生証と、駅の名前が書いた定期券が入っています。角が少しすり切れています。', pickupDeadline: '2026-10-27T16:00:00', pickupLocation: '学生厚生' },
+  { applicationId: 102, postId: 5, applicationStatus: 'REJECTED', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-13T15:00:00', lostDetail: '10月12日の3限のあと、2号館3階の教室で充電していて、そのまま置き忘れたかもしれません。', itemFeatures: '白いiPhoneで、透明のケースに入っています。ケースの裏に、星のシールが1枚貼ってあります。', pickupDeadline: null, pickupLocation: '' },
+  { applicationId: 103, postId: 3, applicationStatus: 'APPROVED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-10-12T13:00:00', lostDetail: '体育館で授業があった日の14時ごろ、更衣室の近くのベンチで財布を出しました。そのあと見当たらなくなりました。', itemFeatures: 'ピンクの長財布で、留め具はボタンです。中に学生証と、図書館の利用カードが入っています。', pickupDeadline: '2026-10-27T13:00:00', pickupLocation: '学生厚生' },
+  { applicationId: 104, postId: 4, applicationStatus: 'APPROVED', isHandedOver: true, isResultRead: true, isMessageSent: false, appliedAt: '2026-10-10T13:00:00', lostDetail: '10月9日の13時ごろ、食堂で昼ごはんを食べたあと、席に財布を置いたまま講義に向かってしまいました。', itemFeatures: '茶色の革の財布です。中に白いレースのハンカチと目薬が入っています。', pickupDeadline: null, pickupLocation: '' },
+  { applicationId: 105, postId: 6, applicationStatus: 'APPROVED', isHandedOver: true, isResultRead: true, isMessageSent: true, appliedAt: '2026-06-12T13:00:00', lostDetail: '6月11日の14時ごろ、体育館で部活の練習をしたあと、壁ぎわに置いたまま帰ってしまいました。', itemFeatures: '青いステンレスの水筒で、500mlくらいです。ふたに名前の頭文字「K」のシールが貼ってあります。', pickupDeadline: null, pickupLocation: '' },
+  { applicationId: 106, postId: 2, applicationStatus: 'PENDING', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-14T10:00:00', lostDetail: '10月13日の15時ごろ、2号館の自習スペースで勉強していて、帰るときに財布が無いことに気づきました。', itemFeatures: 'こげ茶の二つ折り財布です。中にポイントカードが3枚と、千円札が2枚くらい入っています。', pickupDeadline: null, pickupLocation: '' },
+  { applicationId: 107, postId: 13, applicationStatus: 'EXPIRED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-11-27T18:00:00', lostDetail: '11月27日のお昼ごろ、2号館1階の教室で授業を受けたあと、机の上に置き忘れたと思います。', itemFeatures: '花柄の布のペンケースです。中に青いシャープペンと、名前を書いた消しゴムが入っています。', pickupDeadline: null, pickupLocation: '' },
+  // 12/02 追加: 管理者に非表示にされた投稿（16）への申請。G033・G014 では、落とし物の代わりに「非表示にされている」と出る
+  { applicationId: 108, postId: 16, applicationStatus: 'REJECTED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-11-20T10:00:00', lostDetail: '11月19日の18時ごろ、屋外のベンチで休んでいたときに、脱いで横に置いたまま帰ってしまいました。', itemFeatures: '黒いナイロンのジャケットで、胸に白い小さなロゴがあります。ポケットに自転車の鍵が入っています。', pickupDeadline: null, pickupLocation: '' },
 ]

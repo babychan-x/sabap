@@ -170,3 +170,25 @@
   box-shadow: none;
   cursor: not-allowed;
 }
+
+/* 管理者に非表示にされた投稿のときの文（落とし物名の代わり。12/02） */
+.handed-over-hidden-notice {
+  margin: 0 0 16px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* 項目名が長い行（落としたときの詳細・落とし物の特徴）は、項目名の下に文章を置く（G019 と同じ。12/02） */
+.handed-over-row.stacked {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.handed-over-row.stacked dt {
+  width: auto;
+}

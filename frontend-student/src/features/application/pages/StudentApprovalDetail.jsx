@@ -16,11 +16,11 @@ import ScreenLayout from '../../../components/ScreenLayout';
 // ---------------------------------------------------------------
 // 写真にかさねるスタンプの設定
 //   申請の結果ごとに、文字と色（className）を決める。
-//   ※ 承認待ち・期限切れ・受け渡し済みの扱いは、設計書で決まったらここに足す。
+//   外部設計書 第3.0版 G014 項番4: 「承認済み」「却下済み」（12/02 に「承認」「却下」から合わせた）。承認待ち・期限切れは G015（= G017）で見る
 // ---------------------------------------------------------------
 const STAMPS = {
-  APPROVED: { label: '承認', className: 'approved' },
-  REJECTED: { label: '却下', className: 'rejected' },
+  APPROVED: { label: '承認済み', className: 'approved' },
+  REJECTED: { label: '却下済み', className: 'rejected' },
 };
 
 // 写真がないとき／読み込めないときの表示
@@ -42,7 +42,7 @@ export default function StudentApprovalDetail() {
   const [failedImages, setFailedImages] = useState([]); // 読み込みに失敗した写真の番号
 
   // 取得した申請（どの ID の結果かも一緒に持つ。ID が変わったら「読み込み中」に戻る）
-  //   application: 申請（applicationStatus・applicationReason・pickupDeadline・pickupLocation など）
+  //   application: 申請（applicationStatus・lostDetail・itemFeatures・pickupDeadline・pickupLocation など）
   //   application.post: 申請した落とし物（itemName・itemCategory など。mock/items.js の形）
   //   項目名と DB の列の対応は mock/applications.js・mock/items.js の先頭に書いてある
   const [result, setResult] = useState(null); // { applicationId, application, error }
@@ -87,8 +87,12 @@ export default function StudentApprovalDetail() {
 
   const stamp = STAMPS[application.applicationStatus];
 
-  // 写真がない落とし物は、灰色の枠を1枚出す（G028 と同じ）
-  const images = post.postImageUrls.length > 0 ? post.postImageUrls : [null];
+  // 管理者に非表示にされた投稿は、投稿内容（画像・落とし物名など）の代わりに、非表示にされている旨を出す。
+  //   申請内容と申請状況（スタンプ・期限など）は、いつもどおり出す（第3.0版 G014 項番5。12/02）
+  const hidden = Boolean(post.isHidden);
+
+  // 写真がない落とし物（と、非表示の投稿）は、灰色の枠を1枚出す（G028 と同じ）
+  const images = !hidden && post.postImageUrls.length > 0 ? post.postImageUrls : [null];
 
   // 写真をスワイプしたとき、何枚目かを調べて「●○○」の点を切り替える
   const handleScroll = () => {
@@ -157,28 +161,42 @@ export default function StudentApprovalDetail() {
           )}
 
           <div className="approval-detail-body">
-            <h2 className="approval-detail-item-name">{post.itemName}</h2>
+            {hidden ? (
+              <p className="approval-detail-hidden-notice">この投稿は、管理者によって非表示にされています。</p>
+            ) : (
+              <h2 className="approval-detail-item-name">{post.itemName}</h2>
+            )}
 
             <dl className="approval-detail-list">
-              <div className="approval-detail-row">
-                <dt>カテゴリー</dt>
-                <dd>{post.itemCategory}</dd>
+              {/* 投稿内容（カテゴリー〜特徴）。非表示の投稿では出さない */}
+              {!hidden && (
+                <>
+                  <div className="approval-detail-row">
+                    <dt>カテゴリー</dt>
+                    <dd>{post.itemCategory}</dd>
+                  </div>
+                  <div className="approval-detail-row">
+                    <dt>拾得日時</dt>
+                    <dd>{formatDateTime(post.foundAt)}</dd>
+                  </div>
+                  <div className="approval-detail-row">
+                    <dt>拾得場所</dt>
+                    <dd>{post.foundLocation}</dd>
+                  </div>
+                  <div className="approval-detail-row">
+                    <dt>特徴</dt>
+                    <dd>{post.itemDescription || '特になし'}</dd>
+                  </div>
+                </>
+              )}
+              {/* 入出力項目11・12: 申請時に入力した、落としたときの詳細・落とし物の特徴（第3.0版。12/02 に「申請理由」から変えた） */}
+              <div className="approval-detail-row stacked">
+                <dt>落としたときの詳細</dt>
+                <dd className="approval-detail-reason">{application.lostDetail}</dd>
               </div>
-              <div className="approval-detail-row">
-                <dt>発見日時</dt>
-                <dd>{formatDateTime(post.foundAt)}</dd>
-              </div>
-              <div className="approval-detail-row">
-                <dt>発見場所</dt>
-                <dd>{post.foundLocation}</dd>
-              </div>
-              <div className="approval-detail-row">
-                <dt>特徴</dt>
-                <dd>{post.itemDescription || '特になし'}</dd>
-              </div>
-              <div className="approval-detail-row">
-                <dt>申請理由</dt>
-                <dd className="approval-detail-reason">{application.applicationReason}</dd>
+              <div className="approval-detail-row stacked">
+                <dt>落とし物の特徴</dt>
+                <dd className="approval-detail-reason">{application.itemFeatures}</dd>
               </div>
             </dl>
 
