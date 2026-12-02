@@ -3,7 +3,7 @@
 // バックエンドが出来たら、パスとJSONの形を、バックエンドと合わせて直す。
 // 申請の項目名（applicationId・applicationStatus など）と、DB の列との対応は mock/applications.js の先頭に書いてある。
 import { apiFetch, USE_MOCK, wait } from './client'
-import { findMockItem } from './items'
+import { findMockItem, findMyApplicationStatus } from './items'
 import { mockApplications } from '../mock/applications'
 import { mockItems } from '../mock/items'
 
@@ -69,10 +69,10 @@ export async function createApplication(postId, { applicationReason, application
     await wait(500)
     const item = mockItems.find((it) => String(it.postId) === String(postId))
     if (!item) throw new Error('NOT_FOUND')
-    if (item.itemStatus === 'RETURNED' || item.itemStatus === 'DISPOSED') throw new Error('NOT_APPLICABLE')
-    if (item.hasMyApplication) throw new Error('ALREADY_APPLIED')
-    // モック: 申請済みにする（ページを再読み込みすると元に戻る）。G017 でボタンが消えることを確認できる
-    item.hasMyApplication = true
+    // 申請できない: 受け渡し済み・処分済み・管理者に非表示にされた投稿（第3.0版 G017 イベント3）
+    if (item.itemStatus === 'RETURNED' || item.itemStatus === 'DISPOSED' || item.isHidden) throw new Error('NOT_APPLICABLE')
+    // 申請できない: 自分の申請が、承認待ち・承認済み・却下済み（期限切れなら、もう一度申請できる）
+    if (['PENDING', 'APPROVED', 'REJECTED'].includes(findMyApplicationStatus(postId))) throw new Error('ALREADY_APPLIED')
     // モック: G033（受け取り申請一覧）に「承認待ち」で出るように、申請の仮データにも足す
     const applicationId = Math.max(0, ...mockApplications.map((a) => a.applicationId)) + 1
     mockApplications.push({

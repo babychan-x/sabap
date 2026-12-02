@@ -10,7 +10,9 @@
 //   foundLocation    拾得場所                      ← lost_item_posts.location
 //   itemStatus       保管場所ステータス            ← lost_item_posts.item_status（NOT_ARRIVED / ARRIVED / RETURNED / DISPOSED）
 //   storageLocation  保管場所の補足欄。空文字なら補足なし ← lost_item_posts.storage_location（第12章 16）
-//   hasMyApplication ログイン中の学生が、すでに受け取り申請したか ← applications に自分の行があるか（詳細APIで返してもらう想定。仮）
+//   isHidden         管理者に非表示にされた投稿か（true なら一覧 G011・G016 に出さず、G017 の申請ボタンも出さない。第3.0版） ← ※ DB の列は未確認（案）
+//   ※ 12/02: 前の hasMyApplication（申請したか）はやめた。第3.0版では「自分の申請の状況」でボタンを決めるので、
+//     api/items.js の getItem が、mock/applications.js から自分の申請の状況（myApplicationStatus）を求めて付ける
 //   itemDescription  特徴（未入力は空文字）        ← lost_item_posts.description
 //   storageDeadline  保管期限（ISO形式の文字列）   ← ※ DB に列が無い（要確認）
 //   postImageUrls    写真のURLの配列（0〜3枚）。写真がないときは空の配列 ← post_images.image_path
@@ -29,7 +31,7 @@ export const mockItems = [
     foundLocation: '1号館',
     itemStatus: 'NOT_ARRIVED',
     storageLocation: '1号館の事務室で一時保管中',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '',
     storageDeadline: '2027-10-12T23:59:00',
     postImageUrls: [unsplash('1579014134953-1580d7f123f3')],
@@ -42,7 +44,7 @@ export const mockItems = [
     foundLocation: '2号館',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: true, // 申請済み（「受け取り申請する」ボタンが出ないことの確認用）
+    isHidden: false,
     itemDescription: 'カードが数枚入っている',
     storageDeadline: '2027-10-12T23:59:00',
     postImageUrls: [unsplash('1531190260877-c8d11eb5afaf')],
@@ -55,7 +57,7 @@ export const mockItems = [
     foundLocation: '体育館',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '小さいキーホルダー付き',
     storageDeadline: '2026-12-10T23:59:00', // 期限まで30日以内（強調表示の確認用）
     postImageUrls: [unsplash('1634474588488-9107cd14e9f5')],
@@ -68,7 +70,7 @@ export const mockItems = [
     foundLocation: '食堂',
     itemStatus: 'RETURNED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '',
     storageDeadline: '2027-10-08T23:59:00',
     postImageUrls: [unsplash('1624538000860-24716b9050f2')],
@@ -81,7 +83,7 @@ export const mockItems = [
     foundLocation: '2号館 3階',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '透明のケース',
     storageDeadline: '2027-10-11T23:59:00',
     postImageUrls: [unsplash('1736173155811-e8142fd553ee')],
@@ -94,7 +96,7 @@ export const mockItems = [
     foundLocation: '体育館',
     itemStatus: 'RETURNED', // 12/1: 受け渡し済みの申請（105）があるので、到着済み → 受け渡し済み
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '',
     storageDeadline: '2027-06-10T23:59:00',
     postImageUrls: [unsplash('1568395216634-ab1b1e848751')],
@@ -107,7 +109,7 @@ export const mockItems = [
     foundLocation: '学生食堂',
     itemStatus: 'DISPOSED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '',
     storageDeadline: '2026-10-04T23:59:00',
     postImageUrls: [unsplash('1706960784129-82c983b6d8e5')],
@@ -121,7 +123,7 @@ export const mockItems = [
     foundLocation: '4号館　3階',
     itemStatus: 'NOT_ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '文字盤が白い、金属ベルトの腕時計',
     storageDeadline: '2027-11-29T23:59:00',
     postImageUrls: [unsplash('1761078523947-29a103884945')],
@@ -134,7 +136,7 @@ export const mockItems = [
     foundLocation: '5号館　2階',
     itemStatus: 'NOT_ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '',
     storageDeadline: '2027-11-28T23:59:00',
     postImageUrls: [unsplash('1691318531721-5603e3c3a8a9')],
@@ -147,7 +149,7 @@ export const mockItems = [
     foundLocation: '2号館　1階',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '中にペンとはさみが入っている',
     storageDeadline: '2027-11-26T23:59:00',
     postImageUrls: [unsplash('1606417465691-cd430ee3f624')],
@@ -160,7 +162,7 @@ export const mockItems = [
     foundLocation: 'その他　屋外',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '中庭のベンチに置いてあった',
     storageDeadline: '2027-11-24T23:59:00',
     postImageUrls: [unsplash('1775354067433-fd1f0720accd')],
@@ -173,7 +175,7 @@ export const mockItems = [
     foundLocation: 'その他　屋外',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: false,
     itemDescription: '前に白い文字の刺しゅうがある',
     storageDeadline: '2027-11-21T23:59:00',
     postImageUrls: [unsplash('1759012036404-975090ca1f9a')],
@@ -186,7 +188,7 @@ export const mockItems = [
     foundLocation: 'その他　屋外',
     itemStatus: 'ARRIVED',
     storageLocation: '',
-    hasMyApplication: false,
+    isHidden: true, // 12/02: 管理者に非表示にされた投稿（一覧に出ないこと・G017 で申請ボタンが出ないことの確認用。仮のデータ）
     itemDescription: '',
     storageDeadline: '2027-11-18T23:59:00',
     postImageUrls: [unsplash('1773259592395-144b30949978')],

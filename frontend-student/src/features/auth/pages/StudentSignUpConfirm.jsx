@@ -5,15 +5,11 @@ import './StudentSignUpConfirm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
 import UserAvatar from '../../../components/UserAvatar'
 
-// 学籍番号の取り出し（仮）。
-// 設計書は「入力内容から学籍番号を取り出して表示」とあるが、取り出し方は書いていない。
-// 仮に「メールアドレスの @ より前」とする。本当のルールが分かったら、ここだけ直す。
-function extractStudentNumber(email) {
-  return email.split('@')[0]
-}
-
 // G005 情報確認画面（studentSignUpConfirm）
-// 外部設計書 第2.0版 G005 に対応。表示するだけ。確定ボタンでAPIを呼ぶ。
+// 外部設計書 第3.0版 G005 に対応。表示するだけ。確定ボタンでAPIを呼ぶ。
+// 12/02: 第3.0版に合わせて、学籍番号の行をなくした（変更履歴 No.44「学籍番号を取得しない」）。
+//   表示するのは、ニックネーム・メールアドレス（G002 で入力した送信先）・パスワード（伏せ字）・アイコン（原文 項番3〜6）。
+//   メールアドレスは、G004 が招待リンクの検証（verifySignUpToken）で受け取ったもの（= G002 で入力した送信先、という理解。要確認）。
 export default function StudentSignUpConfirm() {
   const navigate = useNavigate()
   // G004 から渡された入力内容（token, email, nickname, password, icon）
@@ -68,10 +64,6 @@ export default function StudentSignUpConfirm() {
         <div className="signup-confirm__row">
           <dt>メールアドレス</dt>
           <dd>{data.email}</dd>
-        </div>
-        <div className="signup-confirm__row">
-          <dt>学籍番号</dt>
-          <dd>{extractStudentNumber(data.email)}</dd>
         </div>
         <div className="signup-confirm__row">
           <dt>パスワード</dt>

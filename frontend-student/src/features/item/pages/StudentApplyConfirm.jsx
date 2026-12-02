@@ -5,7 +5,7 @@
 //
 // 【G018 との受け渡し】
 //   G018 から router の state で form = { lostDetail, itemFeatures, applicationReason, applicationImages } を受け取る。
-//   画面には「落としたときの詳細」「落としたものの特徴」を分けて出し、送るのは2つをまとめた applicationReason（12/1）。
+//   画面には「落としたときの詳細」「落とし物の特徴」を分けて出し、送るのは2つをまとめた applicationReason（12/1）。
 //   「戻る」では、同じ form を state で G018 に返す（replace: true。G018 の説明を参照）。
 
 import { useEffect, useState } from 'react'
@@ -139,7 +139,7 @@ export default function StudentApplyConfirm() {
                   <dd className="apply-confirm-reason">{form.lostDetail}</dd>
                 </div>
                 <div className="apply-confirm-row stacked">
-                  <dt>落としたものの特徴</dt>
+                  <dt>落とし物の特徴</dt>
                   <dd className="apply-confirm-reason">{form.itemFeatures}</dd>
                 </div>
               </dl>
