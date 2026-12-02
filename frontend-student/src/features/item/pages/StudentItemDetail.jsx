@@ -66,12 +66,18 @@ export default function StudentItemDetail() {
 
   const item = loading ? null : result.item
 
-  // イベント3の非表示条件: 受け渡し済み・処分済み・申請済みのときは「受け取り申請する」を出さない
+  // イベント3の非表示条件（外部設計書 第3.0版。12/02 に合わせた）: 次のときは「受け取り申請する」を出さない
+  //   受け渡し済み・処分済みの落とし物／自分の申請が「承認待ち」「承認済み」「却下済み」／管理者に非表示にされた投稿
+  //   自分の申請が「期限切れ」（EXPIRED。値の名前は案）なら、もう一度申請できるので、ボタンを出す
+  //   ボタンの代わりに出す文（hideReason）は、設計書に記載なし（仮）
   let hideReason = ''
   if (item) {
-    if (item.itemStatus === 'RETURNED') hideReason = 'この落とし物は、すでに受け渡し済みです。'
+    if (item.isHidden) hideReason = 'この投稿は、管理者によって非表示にされています。'
+    else if (item.itemStatus === 'RETURNED') hideReason = 'この落とし物は、すでに受け渡し済みです。'
     else if (item.itemStatus === 'DISPOSED') hideReason = 'この落とし物は、すでに処分済みです。'
-    else if (item.hasMyApplication) hideReason = 'この落とし物には、すでに受け取り申請をしています。'
+    else if (item.myApplicationStatus === 'PENDING') hideReason = 'この落とし物には、すでに受け取り申請をしています（承認待ち）。'
+    else if (item.myApplicationStatus === 'APPROVED') hideReason = 'この落とし物への受け取り申請は、承認されています。'
+    else if (item.myApplicationStatus === 'REJECTED') hideReason = 'この落とし物への受け取り申請は、却下されました。'
   }
 
   // 入出力項目10: 期限まで30日以内なら強調する（期限を過ぎていても強調）
@@ -84,7 +90,7 @@ export default function StudentItemDetail() {
       onBack={handleBack}
       background="gray"
       footer={
-        !hideReason && (
+        item && !hideReason && (
           <div className="item-detail-footer">
             <button type="button" className="item-detail-apply-btn" onClick={() => navigate(ROUTES.apply(item.postId))}>
               受け取り申請する

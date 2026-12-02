@@ -4,11 +4,23 @@
 // 落とし物の項目名（postId・itemName など）と、DB の列との対応は mock/items.js の先頭に書いてある。
 import { apiFetch, USE_MOCK, wait } from './client'
 import { mockItems } from '../mock/items'
+import { mockApplications } from '../mock/applications'
 import { STORAGE_STATUS_LABELS } from '../utils/labels'
 
 // モック用: 画面が仮データを書き換えてしまわないように、コピーを返す
 function copyItem(item) {
   return { ...item, postImageUrls: [...item.postImageUrls] }
+}
+
+// モック用: ログイン中の学生の、この落とし物への申請の状況（いちばん新しい申請）。申請がなければ null。
+//   'PENDING'（承認待ち）/ 'APPROVED'（承認済み）/ 'REJECTED'（却下済み）/ 'EXPIRED'（期限切れ。値の名前は案）。
+//   ※ mock/applications.js にまだ残っている 'WITHDRAWN'（取り下げ済み。第3.0版で無くなった）は、申請なしと同じに扱う（仮）
+//   本物の API では、詳細（B-2）の返事に入れてもらう想定（項目名 myApplicationStatus は案。12/02）
+export function findMyApplicationStatus(postId) {
+  const mine = mockApplications
+    .filter((a) => String(a.postId) === String(postId) && a.applicationStatus !== 'WITHDRAWN')
+    .sort((a, b) => b.appliedAt.localeCompare(a.appliedAt))
+  return mine.length > 0 ? mine[0].applicationStatus : null
 }
 
 // モック用: 投稿ID で落とし物を探す（URL の :id は文字なので、文字にそろえて比べる）。申請・メッセージからも使う
@@ -27,6 +39,7 @@ export async function getItems({ keyword = '', category = '' } = {}) {
     // 本物の検索条件（どの項目を探すか）は設計書に書いていない（仮）。
     const word = keyword.trim().toLowerCase()
     return mockItems
+      .filter((item) => !item.isHidden) // 管理者に非表示にされた投稿は出さない（第3.0版 G011・G016。本物ではサーバー側で外す想定。案）
       .filter((item) => !category || item.itemCategory === category)
       .filter((item) => {
         if (!word) return true // キーワードが空なら全件（仮）
@@ -49,7 +62,8 @@ export async function getItem(postId) {
     await wait(300)
     const item = findMockItem(postId)
     if (!item) throw new Error('NOT_FOUND')
-    return item
+    // 自分の申請の状況を付ける（G017 の「受け取り申請する」ボタンの条件。第3.0版）
+    return { ...item, myApplicationStatus: findMyApplicationStatus(postId) }
   }
 
   return apiFetch(`/api/student/items/${encodeURIComponent(postId)}`)
