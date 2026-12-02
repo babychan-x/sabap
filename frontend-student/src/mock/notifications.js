@@ -72,4 +72,14 @@ export const mockNotifications = [
     applicationId: null,
     messageId: 202,
   },
+  {
+    // 12/02 追加: 管理者に非表示にされた投稿（16）への申請 108 の却下。G012 では、落とし物名の代わりに非表示の旨を出す
+    notificationId: 7,
+    notificationType: 'APPLY_REJECTED',
+    isRead: true,
+    createdAt: '2026-11-21T10:00:00',
+    postId: 16, // 黒いジャケット（mock/items.js。isHidden: true）
+    applicationId: 108,
+    messageId: null,
+  },
 ]

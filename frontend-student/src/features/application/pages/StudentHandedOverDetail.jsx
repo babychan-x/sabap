@@ -61,6 +61,8 @@ export default function StudentHandedOverDetail() {
 
   const application = loading ? null : result.application
   const item = application?.post // 申請した落とし物（mock/items.js の形）
+  // 管理者に非表示にされた投稿は、投稿内容の代わりに、非表示にされている旨を出す（第3.0版 G034 項番5。申請内容はそのまま。12/02）
+  const hidden = Boolean(item?.isHidden)
 
   return (
     <ScreenLayout softBackground
@@ -100,40 +102,53 @@ export default function StudentHandedOverDetail() {
         {application && (
           <section className="handed-over-card">
             {/* 入出力項目2・3: 画像（スワイプで切り替え。イベント2）と画像位置表示 */}
-            <PhotoSlider key={application.applicationId} images={item?.postImageUrls ?? []} alt={item?.itemName ?? ''}>
+            <PhotoSlider key={application.applicationId} images={hidden ? [] : item?.postImageUrls ?? []} alt={hidden ? '' : item?.itemName ?? ''}>
               {/* 入出力項目4: 申請結果スタンプ（「受け渡し済」） */}
               <span className="handed-over-stamp">受け渡し済</span>
             </PhotoSlider>
 
             <div className="handed-over-body">
               {/* 入出力項目5: 落とし物名 */}
-              <h2 className="handed-over-item-name">{item?.itemName}</h2>
+              {hidden ? (
+                <p className="handed-over-hidden-notice">この投稿は、管理者によって非表示にされています。</p>
+              ) : (
+                <h2 className="handed-over-item-name">{item?.itemName}</h2>
+              )}
 
               <dl className="handed-over-list">
-                {/* 入出力項目6: カテゴリー */}
-                <div className="handed-over-row">
-                  <dt>カテゴリー</dt>
-                  <dd>{item?.itemCategory}</dd>
+                {/* 投稿内容（カテゴリー〜特徴）。非表示の投稿では出さない */}
+                {!hidden && (
+                  <>
+                    {/* 入出力項目6: カテゴリー */}
+                    <div className="handed-over-row">
+                      <dt>カテゴリー</dt>
+                      <dd>{item?.itemCategory}</dd>
+                    </div>
+                    {/* 入出力項目7: 拾得日時 */}
+                    <div className="handed-over-row">
+                      <dt>拾得日時</dt>
+                      <dd>{item ? formatDateTime(item.foundAt) : ''}</dd>
+                    </div>
+                    {/* 入出力項目8: 拾得場所 */}
+                    <div className="handed-over-row">
+                      <dt>拾得場所</dt>
+                      <dd>{item?.foundLocation}</dd>
+                    </div>
+                    {/* 入出力項目9: 特徴（未入力なら「特になし」） */}
+                    <div className="handed-over-row">
+                      <dt>特徴</dt>
+                      <dd>{item?.itemDescription || '特になし'}</dd>
+                    </div>
+                  </>
+                )}
+                {/* 入出力項目10・11: 申請時に入力した、落としたときの詳細・落とし物の特徴（第3.0版。12/02 に「申請理由」から変えた） */}
+                <div className="handed-over-row stacked">
+                  <dt>落としたときの詳細</dt>
+                  <dd className="handed-over-reason">{application.lostDetail}</dd>
                 </div>
-                {/* 入出力項目7: 拾得日時 */}
-                <div className="handed-over-row">
-                  <dt>拾得日時</dt>
-                  <dd>{item ? formatDateTime(item.foundAt) : ''}</dd>
-                </div>
-                {/* 入出力項目8: 拾得場所 */}
-                <div className="handed-over-row">
-                  <dt>拾得場所</dt>
-                  <dd>{item?.foundLocation}</dd>
-                </div>
-                {/* 入出力項目9: 特徴（未入力なら「特になし」） */}
-                <div className="handed-over-row">
-                  <dt>特徴</dt>
-                  <dd>{item?.itemDescription || '特になし'}</dd>
-                </div>
-                {/* 入出力項目10: 申請理由（申請時に入力した内容。改行もそのまま表示） */}
-                <div className="handed-over-row">
-                  <dt>申請理由</dt>
-                  <dd className="handed-over-reason">{application.applicationReason}</dd>
+                <div className="handed-over-row stacked">
+                  <dt>落とし物の特徴</dt>
+                  <dd className="handed-over-reason">{application.itemFeatures}</dd>
                 </div>
               </dl>
             </div>

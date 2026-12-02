@@ -14,11 +14,10 @@ function copyItem(item) {
 
 // モック用: ログイン中の学生の、この落とし物への申請の状況（いちばん新しい申請）。申請がなければ null。
 //   'PENDING'（承認待ち）/ 'APPROVED'（承認済み）/ 'REJECTED'（却下済み）/ 'EXPIRED'（期限切れ。値の名前は案）。
-//   ※ mock/applications.js にまだ残っている 'WITHDRAWN'（取り下げ済み。第3.0版で無くなった）は、申請なしと同じに扱う（仮）
 //   本物の API では、詳細（B-2）の返事に入れてもらう想定（項目名 myApplicationStatus は案。12/02）
 export function findMyApplicationStatus(postId) {
   const mine = mockApplications
-    .filter((a) => String(a.postId) === String(postId) && a.applicationStatus !== 'WITHDRAWN')
+    .filter((a) => String(a.postId) === String(postId))
     .sort((a, b) => b.appliedAt.localeCompare(a.appliedAt))
   return mine.length > 0 ? mine[0].applicationStatus : null
 }

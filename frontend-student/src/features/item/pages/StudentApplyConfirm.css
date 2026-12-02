@@ -105,6 +105,30 @@
 }
 
 /* ボタンエリア（下に固定） */
+/* 申請写真（G018 で追加した写真を並べる。G018 の写真の一覧と同じ大きさ・角丸。12/02） */
+.apply-confirm-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apply-confirm-photo {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: #f3f4f6;
+}
+
+.apply-confirm-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .apply-confirm-footer {
   padding: 8px 32px 40px 32px;
 }

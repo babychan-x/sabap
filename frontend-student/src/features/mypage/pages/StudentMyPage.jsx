@@ -58,7 +58,7 @@ function MailIcon() {
   )
 }
 
-// パスワード再設定（鍵）
+// パスワード変更（鍵）
 function KeyIcon() {
   return (
     <svg {...svgProps}>
@@ -148,7 +148,7 @@ export default function StudentMyPage() {
     navigate('/mypage/messages')
   }
 
-  // パスワード再設定（G025）
+  // パスワード変更（G025。第3.0版で「パスワード再設定」から名前が変わった。12/02）
   const resetPassword = () => {
     navigate('/mypage/password')
   }
@@ -201,7 +201,7 @@ export default function StudentMyPage() {
           badge={newRequestCount > 0 && <span className="mypage-new-badge">新着{newRequestCount}件</span>}
         />
         <MenuRow icon={<MailIcon />} color="rose" label="感謝メッセージボックス" onClick={thankYouMessages} />
-        <MenuRow icon={<KeyIcon />} color="amber" label="パスワード再設定" onClick={resetPassword} />
+        <MenuRow icon={<KeyIcon />} color="amber" label="パスワード変更" onClick={resetPassword} />
       </nav>
 
       {/* ログアウト（ほかのメニューと離して置く） */}

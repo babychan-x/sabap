@@ -16,18 +16,18 @@ import ScreenLayout from '../../../components/ScreenLayout'
 const ROUTES = {
   mypage: '/mypage', // G024 マイページ
   approvalDetail: (applicationId) => `/applications/${applicationId}/approval`, // G014 承認詳細
+  applyResultDetail: (postId) => `/items/${postId}`, // G015 申請結果詳細（= G017 と同じ画面。12/02 ユーザーが決定）
   handedOverDetail: (applicationId) => `/mypage/applications/${applicationId}/handed-over`, // G034 受け渡し済み詳細
 }
 
-// 申請状況のバッジ（ピル型）。設計書 G033 の5種類
-//   「取り下げ済み」は、取り下げ機能が削除済みだが、設計書の文言どおり残している（2026/11/24 ユーザーが決定。第12章 9）
-//   色は設計書に記載なし（仮）
+// 申請状況のバッジ（ピル型）。外部設計書 第3.0版 G033 項番3: 「承認待ち」「承認済み」「却下済み」「期限切れ」、受け渡し済みなら「受け渡し済み」
+//   12/02: 第3.0版に合わせた（前は「承認」「却下」「済」「取り下げ済み」）。色は設計書に記載なし（仮）
 const BADGES = {
   PENDING: { label: '承認待ち', className: 'pending' },
-  APPROVED: { label: '承認', className: 'approved' },
-  REJECTED: { label: '却下', className: 'rejected' },
-  HANDED_OVER: { label: '済', className: 'handed-over' },
-  WITHDRAWN: { label: '取り下げ済み', className: 'withdrawn' },
+  APPROVED: { label: '承認済み', className: 'approved' },
+  REJECTED: { label: '却下済み', className: 'rejected' },
+  EXPIRED: { label: '期限切れ', className: 'expired' },
+  HANDED_OVER: { label: '受け渡し済み', className: 'handed-over' },
 }
 
 // バッジの種類を決める（受け渡し済みなら「済」、それ以外は申請状況のまま）
@@ -45,10 +45,15 @@ const guideText = (application) => {
   return ''
 }
 
-// イベント2の遷移先: 受け渡し済み → G034、それ以外（承認済み・却下済み・承認待ち・取り下げ済み） → G014
-//   承認待ちは設計書に記載なし。2026/11/24 ユーザーが G014 に決定（仮）。取り下げ済みも G014（仮）
-const detailPath = (application) =>
-  application.isHandedOver ? ROUTES.handedOverDetail(application.applicationId) : ROUTES.approvalDetail(application.applicationId)
+// イベント2の遷移先（外部設計書 第3.0版）: 受け渡し済み → G034、承認済み・却下済み → G014、承認待ち・期限切れ → G015
+//   G015 は G017（落とし物詳細）と同じ画面（12/02 ユーザーが決定）。落とし物の ID で開く
+const detailPath = (application) => {
+  if (application.isHandedOver) return ROUTES.handedOverDetail(application.applicationId)
+  if (application.applicationStatus === 'APPROVED' || application.applicationStatus === 'REJECTED') {
+    return ROUTES.approvalDetail(application.applicationId)
+  }
+  return ROUTES.applyResultDetail(application.postId)
+}
 
 // 落とし物の写真（写真がないとき／読み込めないときは、灰色の枠にアイコン。G027 と同じ）
 function Thumbnail({ src, alt }) {
@@ -123,7 +128,9 @@ export default function StudentApplyList() {
           applications.map((application) => {
             const badge = BADGES[badgeKey(application)]
             const guide = guideText(application)
-            const name = application.post?.itemName ?? ''
+            // 管理者に非表示にされた投稿は、写真・落とし物名の代わりに、非表示にされている旨を出す（第3.0版 項番3。申請状況はそのまま）
+            const hidden = Boolean(application.post?.isHidden)
+            const name = hidden ? 'この投稿は、管理者によって非表示にされています。' : application.post?.itemName ?? ''
             return (
               // 入出力項目3: 申請カード（イベント2）
               <button
@@ -134,7 +141,7 @@ export default function StudentApplyList() {
               >
                 {/* 落とし物の画像（結果を未確認なら、左上に NEW マーク） */}
                 <div className="apply-list-img-wrapper">
-                  <Thumbnail src={application.post?.postImageUrls[0]} alt={name} />
+                  <Thumbnail src={hidden ? null : application.post?.postImageUrls[0]} alt={hidden ? '' : name} />
                   {isNew(application) && <span className="apply-list-new">NEW</span>}
                 </div>
 
@@ -142,7 +149,7 @@ export default function StudentApplyList() {
                   <div className="apply-list-name-row">
                     {/* 申請状況のバッジ */}
                     {badge && <span className={`apply-list-badge ${badge.className}`}>{badge.label}</span>}
-                    <p className="apply-list-name">{name}</p>
+                    <p className={`apply-list-name ${hidden ? 'hidden-post' : ''}`}>{name}</p>
                   </div>
                   {/* 案内文（承認済み／受け渡し済みで感謝メッセージ未送信のときだけ） */}
                   {guide && <p className="apply-list-guide">{guide}</p>}

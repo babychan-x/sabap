@@ -22,17 +22,18 @@ export default function StudentChangePasswordComplete() {
   const navigate = useNavigate()
 
   return (
-    <AuthLayout label="再設定完了" light>
+    <AuthLayout label="パスワード変更完了" light>
       <div className="auth-icon">
         <LockDoneIllust />
       </div>
+      {/* 第3.0版の画面名「パスワード変更完了画面」に合わせて、「再設定」→「変更」にした（12/02。文言は設計書に記載なし・仮） */}
       <h1 className="auth-title">
-        再設定が
+        変更が
         <br />
         完了しました
       </h1>
       <p className="auth-lead change-password-complete-lead">
-        パスワードの再設定が正常に完了しました。
+        パスワードの変更が正常に完了しました。
         <br />
         引き続きシステムをご利用いただけます。
       </p>

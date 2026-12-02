@@ -4,8 +4,8 @@
 // 見た目は G028（StudentMyPostDetail）のカードに合わせている。
 //
 // 【G018 との受け渡し】
-//   G018 から router の state で form = { lostDetail, itemFeatures, applicationReason, applicationImages } を受け取る。
-//   画面には「落としたときの詳細」「落とし物の特徴」を分けて出し、送るのは2つをまとめた applicationReason（12/1）。
+//   G018 から router の state で form = { lostDetail, itemFeatures, applicationImages } を受け取る。
+//   画面には「落としたときの詳細」「落とし物の特徴」「申請写真」を出し、送るときも2つの欄は別々のまま（12/02）。
 //   「戻る」では、同じ form を state で G018 に返す（replace: true。G018 の説明を参照）。
 
 import { useEffect, useState } from 'react'
@@ -133,7 +133,7 @@ export default function StudentApplyConfirm() {
               <h2 className="apply-confirm-item-name">{item.itemName}</h2>
 
               <dl className="apply-confirm-list">
-                {/* 入出力項目5: 申請理由（G018 で入力した2つの欄。改行もそのまま表示。12/1 に2つに分けた） */}
+                {/* 入出力項目5・6: 落としたときの詳細・落とし物の特徴（G018 で入力した内容。改行もそのまま表示） */}
                 <div className="apply-confirm-row stacked">
                   <dt>落としたときの詳細</dt>
                   <dd className="apply-confirm-reason">{form.lostDetail}</dd>
@@ -142,6 +142,21 @@ export default function StudentApplyConfirm() {
                   <dt>落とし物の特徴</dt>
                   <dd className="apply-confirm-reason">{form.itemFeatures}</dd>
                 </div>
+                {/* 入出力項目7: 申請写真（G018 で追加した写真を並べる。追加していないときは出さない。第3.0版で追加。12/02） */}
+                {form.applicationImages?.length > 0 && (
+                  <div className="apply-confirm-row stacked">
+                    <dt>申請写真</dt>
+                    <dd>
+                      <ul className="apply-confirm-photos">
+                        {form.applicationImages.map((photo, index) => (
+                          <li key={photo.key} className="apply-confirm-photo">
+                            <img src={photo.url} alt={`申請写真${index + 1}`} />
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
           </section>
