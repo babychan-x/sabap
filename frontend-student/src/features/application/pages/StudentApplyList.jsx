@@ -16,7 +16,7 @@ import ScreenLayout from '../../../components/ScreenLayout'
 const ROUTES = {
   mypage: '/mypage', // G024 マイページ
   approvalDetail: (applicationId) => `/applications/${applicationId}/approval`, // G014 承認詳細
-  applyResultDetail: (postId) => `/items/${postId}`, // G015 申請結果詳細（= G017 と同じ画面。12/02 ユーザーが決定）
+  applyResultDetail: (applicationId) => `/mypage/applications/${applicationId}/result`, // G015 申請結果詳細（12/4 に別の画面にした）
   handedOverDetail: (applicationId) => `/mypage/applications/${applicationId}/handed-over`, // G034 受け渡し済み詳細
 }
 
@@ -46,13 +46,13 @@ const guideText = (application) => {
 }
 
 // イベント2の遷移先（外部設計書 第3.0版）: 受け渡し済み → G034、承認済み・却下済み → G014、承認待ち・期限切れ → G015
-//   G015 は G017（落とし物詳細）と同じ画面（12/02 ユーザーが決定）。落とし物の ID で開く
+//   G015 は、申請の ID で開く（12/4。前は G017 と同じ画面で、落とし物の ID で開いていた）
 const detailPath = (application) => {
   if (application.isHandedOver) return ROUTES.handedOverDetail(application.applicationId)
   if (application.applicationStatus === 'APPROVED' || application.applicationStatus === 'REJECTED') {
     return ROUTES.approvalDetail(application.applicationId)
   }
-  return ROUTES.applyResultDetail(application.postId)
+  return ROUTES.applyResultDetail(application.applicationId)
 }
 
 // 落とし物の写真（写真がないとき／読み込めないときは、灰色の枠にアイコン。G027 と同じ）
@@ -136,13 +136,13 @@ export default function StudentApplyList() {
               <button
                 key={application.applicationId}
                 type="button"
-                className="apply-list-item"
+                // 結果を未確認の申請は、通知画面（G012）と同じく、行をうすい青にして右端に青い丸を付ける（12/4。前は写真の左上に「NEW」の帯）
+                className={`apply-list-item ${isNew(application) ? 'unread' : ''}`}
                 onClick={() => handleSelect(application)}
               >
-                {/* 落とし物の画像（結果を未確認なら、左上に NEW マーク） */}
+                {/* 落とし物の画像 */}
                 <div className="apply-list-img-wrapper">
                   <Thumbnail src={hidden ? null : application.post?.postImageUrls[0]} alt={hidden ? '' : name} />
-                  {isNew(application) && <span className="apply-list-new">NEW</span>}
                 </div>
 
                 <div className="apply-list-info">
@@ -156,6 +156,13 @@ export default function StudentApplyList() {
                   {/* 申請日時 */}
                   <p className="apply-list-date">{formatDateTime(application.appliedAt)}</p>
                 </div>
+
+                {/* 未読の印（青い丸）。読み上げでは「未読」と読む */}
+                {isNew(application) && (
+                  <span className="apply-list-unread-dot">
+                    <span className="apply-list-sr-only">未読</span>
+                  </span>
+                )}
 
                 <svg className="apply-list-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="9 6 15 12 9 18"></polyline>

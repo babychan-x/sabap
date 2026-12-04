@@ -11,6 +11,8 @@
 //                    送ったメッセージ（sent）は、自分が受け取った落とし物なので mock/items.js からつなぐ
 //   messageBody      本文（1〜140文字）                             ← messages.message
 //   sentAt           送信日時（受信メッセージでは受信日時）         ← messages.sent_at
+//   isRead           受け取ったメッセージを読んだか（false で、G032 の一覧で未読の表示。受信だけに付ける）
+//                    ← ※ 【追加・仮】設計書・DB に列が無い（12/4 追加。要確認）
 //
 // ※ 受信の 201・202 は、前の G013（メッセージ詳細。他のメンバーの画面）の仮データと同じ内容。
 //   201 の落とし物は mock/myPosts.js の「眼鏡」、202〜204 の落とし物は mock/myPosts.js に足した 7〜9（11/27）。
@@ -19,6 +21,7 @@ export const mockMessages = [
   {
     messageId: 201,
     messageBox: 'received',
+    isRead: false, // 【仮】確認用に未読にした
     senderNickname: 'こなん',
     senderIconNumber: 8,
     postId: 1,
@@ -28,6 +31,7 @@ export const mockMessages = [
   {
     messageId: 202,
     messageBox: 'received',
+    isRead: false, // 【仮】確認用に未読にした
     senderNickname: 'ゆうき',
     senderIconNumber: 3,
     postId: 7,
@@ -37,6 +41,7 @@ export const mockMessages = [
   {
     messageId: 203,
     messageBox: 'received',
+    isRead: true,
     senderNickname: 'レモンティー',
     senderIconNumber: 15,
     postId: 8,
@@ -46,6 +51,7 @@ export const mockMessages = [
   {
     messageId: 204,
     messageBox: 'received',
+    isRead: true,
     senderNickname: 'うたろう',
     senderIconNumber: 22,
     postId: 9,

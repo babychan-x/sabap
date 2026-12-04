@@ -35,8 +35,9 @@ import StudentMessageWrite from './features/message/pages/StudentMessageWrite'
 import StudentMessageConfirm from './features/message/pages/StudentMessageConfirm'
 import StudentMessageComplete from './features/message/pages/StudentMessageComplete'
 
-// application（G014、G033、G034）
+// application（G014、G015、G033、G034）
 import StudentApprovalDetail from './features/application/pages/StudentApprovalDetail'
+import StudentApplyResultDetail from './features/application/pages/StudentApplyResultDetail'
 import StudentApplyList from './features/application/pages/StudentApplyList'
 import StudentHandedOverDetail from './features/application/pages/StudentHandedOverDetail'
 
@@ -75,8 +76,8 @@ export default function App() {
         {/* ---------- item ---------- */}
         <Route path="/home" element={<StudentHome />} />                                     {/* G011 */}
         <Route path="/search" element={<StudentSearchResult />} />                           {/* G016 ?keyword= */}
-        {/* G015 申請結果詳細と G017 落とし物詳細は、同じ画面（studentItemDetail）。2026/11/24 確定（第12章 5） */}
-        <Route path="/items/:id" element={<StudentItemDetail />} />                          {/* G015・G017 */}
+        {/* G015 申請結果詳細は、第3版で別の画面（studentApplyResultDetail）になったので、application に分けた（12/4） */}
+        <Route path="/items/:id" element={<StudentItemDetail />} />                          {/* G017 */}
         <Route path="/items/:id/apply" element={<StudentApply />} />                         {/* G018 */}
         <Route path="/items/:id/apply/confirm" element={<StudentApplyConfirm />} />          {/* G019 */}
         <Route path="/items/:id/apply/complete" element={<StudentApplyComplete />} />        {/* G020 */}
@@ -97,6 +98,7 @@ export default function App() {
         {/* ---------- application ---------- */}
         <Route path="/applications/:id/approval" element={<StudentApprovalDetail />} />      {/* G014 */}
         <Route path="/mypage/applications" element={<StudentApplyList />} />                 {/* G033 */}
+        <Route path="/mypage/applications/:id/result" element={<StudentApplyResultDetail />} /> {/* G015（パスは仮） */}
         <Route path="/mypage/applications/:id/handed-over" element={<StudentHandedOverDetail />} /> {/* G034 */}
 
         {/* ---------- mypage ---------- */}

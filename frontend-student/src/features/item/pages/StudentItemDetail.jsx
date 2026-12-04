@@ -1,4 +1,5 @@
-// G015 申請結果詳細画面・G017 落とし物詳細画面（studentItemDetail）。G015 と G017 は同じ画面（2026/11/24 確定）
+// G017 落とし物詳細画面（studentItemDetail）
+// ※ 前は G015（申請結果詳細）と同じ画面だった。第3版で別の画面になったので、12/4 に G015 を StudentApplyResultDetail に分けた
 // 主なAPI（仮）: B-2 落とし物詳細（src/api/items.js の getItem）
 // 置き場所: src/features/item/pages/StudentItemDetail.jsx（App.jsx: /items/:id）
 // 見た目は G028（StudentMyPostDetail）に合わせている。
