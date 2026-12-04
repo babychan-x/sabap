@@ -13,13 +13,15 @@ import { formatDateTime } from '../../../utils/date';
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
-// ※ G015 と G017 は同じ画面（2026/11/24 確定。StudentItemDetail、/items/:id）。G015 に行く通知も /items/:id へ。
+// ※ G015（申請結果詳細）は、12/4 に G017 と別の画面にした（第3版。/mypage/applications/:id/result）。申請の ID で開く。
 // ---------------------------------------------------------------
 const ROUTES = {
   home: '/home', // G011 投稿一覧
   post: '/post', // G021 落とし物投稿
   mypage: '/mypage', // G024 マイページ
-  itemDetail: (postId) => `/items/${postId}`, // G015・G017 落とし物詳細
+  itemDetail: (postId) => `/items/${postId}`, // G017 落とし物詳細
+  // G015 申請結果詳細。申請の ID が無い通知（仮データの不足など）は、G017 を開く（仮）
+  applyResultDetail: (n) => (n.applicationId ? `/mypage/applications/${n.applicationId}/result` : `/items/${n.postId}`),
   approvalDetail: (applicationId) => `/applications/${applicationId}/approval`, // G014 承認詳細
   handedOverDetail: (applicationId) => `/mypage/applications/${applicationId}/handed-over`, // G034 受け渡し済み詳細
   message: (messageId) => `/messages/${messageId}`, // G013 メッセージ画面
@@ -48,17 +50,17 @@ const NOTIFICATION_TYPES = {
   APPROVAL_CANCELLED: {
     icon: 'item',
     text: 'の受け取り承認が取り消されました。',
-    to: (n) => ROUTES.itemDetail(n.postId), // G015（= G017 と同じ画面）
+    to: ROUTES.applyResultDetail, // G015
   },
   APPROVAL_EXPIRED: {
     icon: 'item',
     text: 'の受け取り承認が期限切れで取り消されました。',
-    to: (n) => ROUTES.itemDetail(n.postId), // G015（= G017 と同じ画面）
+    to: ROUTES.applyResultDetail, // G015
   },
   HANDOVER_CANCELLED: {
     icon: 'item',
     text: 'の受け渡しが解除されました。',
-    to: (n) => ROUTES.itemDetail(n.postId), // G015（= G017 と同じ画面）
+    to: ROUTES.applyResultDetail, // G015
   },
   STATUS_UPDATED: {
     icon: 'item',

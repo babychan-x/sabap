@@ -41,6 +41,19 @@ export async function getMessages(messageBox) {
   return apiFetch('/api/student/messages', { query: { box: messageBox } })
 }
 
+// 受け取ったメッセージを「読んだ（既読）」にする（G032 でカードを押したとき。未読の表示を消す）
+// 【追加・仮】設計書・内部設計書 第7章に、このAPIは無い。DB にも列が無い（12/4 追加。要確認）
+// PATCH /api/student/messages/{id}/read（仮のパス。G033 の markApplicationRead と同じ形）
+export async function markMessageRead(messageId) {
+  if (USE_MOCK) {
+    const message = mockMessages.find((m) => String(m.messageId) === String(messageId))
+    if (message) message.isRead = true
+    return
+  }
+
+  await apiFetch(`/api/student/messages/${encodeURIComponent(messageId)}/read`, { method: 'PATCH' })
+}
+
 // D-2 メッセージ詳細（G013）
 // GET /api/student/messages/{id}（パスは内部設計書 第7章の仮）
 // 返す値: メッセージに、対象の落とし物（post）を付けたもの（仮の形）

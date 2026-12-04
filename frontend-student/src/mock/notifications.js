@@ -73,6 +73,16 @@ export const mockNotifications = [
     messageId: 202,
   },
   {
+    // 12/4 追加: 申請 107（ペンケース）の承認が、期限切れで取り消された通知。押すと G015 申請結果詳細へ（仮のデータ）
+    notificationId: 8,
+    notificationType: 'APPROVAL_EXPIRED',
+    isRead: false,
+    createdAt: '2026-11-30T00:00:00',
+    postId: 13, // ペンケース（花柄）
+    applicationId: 107,
+    messageId: null,
+  },
+  {
     // 12/02 追加: 管理者に非表示にされた投稿（16）への申請 108 の却下。G012 では、落とし物名の代わりに非表示の旨を出す
     notificationId: 7,
     notificationType: 'APPLY_REJECTED',

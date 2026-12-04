@@ -12,9 +12,27 @@ function findMockApplication(applicationId) {
   return mockApplications.find((a) => String(a.applicationId) === String(applicationId))
 }
 
-// モック用: 申請に、申請した落とし物（post。mock/items.js の形）を付けて返す（仮の形）
+// モック用: 期限切れの申請に対して、もう一度申請できるか（G015。12/4）
+//   受け取り申請の禁止条件（要件定義書 第4.0版 4.1 受け取り申請機能）に1つでも当たれば、できない:
+//   ・落とし物が「受け渡し済み」「処分済み」／管理者に非表示にされた投稿
+//   ・同じ投稿に、自分の「承認待ち」「承認済み」「却下済み」の申請がほかにある
+//   バックエンドが出来たら、サーバーが同じ条件で計算して canReapply を返す想定（項目名は仮）
+function canReapplyMock(application, post) {
+  if (application.applicationStatus !== 'EXPIRED') return false
+  if (!post || post.isHidden) return false
+  if (post.itemStatus === 'RETURNED' || post.itemStatus === 'DISPOSED') return false
+  return !mockApplications.some(
+    (a) =>
+      String(a.postId) === String(application.postId) &&
+      a.applicationId !== application.applicationId &&
+      ['PENDING', 'APPROVED', 'REJECTED'].includes(a.applicationStatus),
+  )
+}
+
+// モック用: 申請に、申請した落とし物（post。mock/items.js の形）と、もう一度申請できるか（canReapply）を付けて返す（仮の形）
 function withPost(application) {
-  return { ...application, post: findMockItem(application.postId) }
+  const post = findMockItem(application.postId)
+  return { ...application, post, canReapply: canReapplyMock(application, post) }
 }
 
 // E-1 受け取り申請一覧（G033）
@@ -31,7 +49,7 @@ export async function getApplications() {
   return apiFetch('/api/student/applications')
 }
 
-// E-2 申請の詳細（G014, G034）
+// E-2 申請の詳細（G014, G015, G034）
 // GET /api/student/applications/{id}（パスは内部設計書 第7章の仮）
 // 返す値: 申請（申請状況・申請理由・受け取り期限など）に、申請した落とし物（post）を付けたもの（仮の形）
 // 失敗時の code（仮）: NOT_FOUND（申請がない）

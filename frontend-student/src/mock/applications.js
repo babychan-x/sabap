@@ -18,6 +18,8 @@
 //                      ← DB は applications.reason の1列だけ（2つの列に分けるか、つなげて入れるかはバックエンドと相談。仮）
 //                      12/02: 前の applicationReason（1つの申請理由）をやめて、G018 の2つの欄と同じ形にした。文章は仮のもの
 //   pickupDeadline     受け取り期限（承認のとき。G014 で表示する） ← handovers.pickup_end_at（この列で合っているか要確認）
+//   canReapply         もう一度申請できるか（G015。期限切れで、受け取り申請の禁止条件に当たらないときだけ true）
+//                      ← ※ 【仮】列ではない。サーバーが計算して返す想定（モックでは api/applications.js の withPost で計算する。12/4）
 //   pickupLocation     受け取り場所（承認のとき。G014 で表示する） ← ※ DB に列が無い（いつも「学生厚生」なら固定の文字でよい。要確認）
 //
 // ※ 101〜103 の受け取り期限・受け取り場所は、前の G014（承認詳細。他のメンバーの画面）の仮データの値を使った。
@@ -31,5 +33,7 @@ export const mockApplications = [
   { applicationId: 106, postId: 2, applicationStatus: 'PENDING', isHandedOver: false, isResultRead: false, isMessageSent: false, appliedAt: '2026-10-14T10:00:00', lostDetail: '10月13日の15時ごろ、2号館の自習スペースで勉強していて、帰るときに財布が無いことに気づきました。', itemFeatures: 'こげ茶の二つ折り財布です。中にポイントカードが3枚と、千円札が2枚くらい入っています。', pickupDeadline: null, pickupLocation: '' },
   { applicationId: 107, postId: 13, applicationStatus: 'EXPIRED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-11-27T18:00:00', lostDetail: '11月27日のお昼ごろ、2号館1階の教室で授業を受けたあと、机の上に置き忘れたと思います。', itemFeatures: '花柄の布のペンケースです。中に青いシャープペンと、名前を書いた消しゴムが入っています。', pickupDeadline: null, pickupLocation: '' },
   // 12/02 追加: 管理者に非表示にされた投稿（16）への申請。G033・G014 では、落とし物の代わりに「非表示にされている」と出る
+  // 12/4 追加: 期限切れで、再申請できない申請（落とし物 7 が処分済み）。G015 で「再申請できない」案内が出ることの確認用（仮のデータ）
+  { applicationId: 109, postId: 7, applicationStatus: 'EXPIRED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2025-10-06T12:00:00', lostDetail: '10月5日の夕方、学生食堂でかばんから出したときに、いすの上に置き忘れたと思います。', itemFeatures: 'グレーのウールのマフラーで、端に白い線が2本入っています。', pickupDeadline: null, pickupLocation: '' },
   { applicationId: 108, postId: 16, applicationStatus: 'REJECTED', isHandedOver: false, isResultRead: true, isMessageSent: false, appliedAt: '2026-11-20T10:00:00', lostDetail: '11月19日の18時ごろ、屋外のベンチで休んでいたときに、脱いで横に置いたまま帰ってしまいました。', itemFeatures: '黒いナイロンのジャケットで、胸に白い小さなロゴがあります。ポケットに自転車の鍵が入っています。', pickupDeadline: null, pickupLocation: '' },
 ]

@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { getMessages } from '../../../api/messages'
+import { getMessages, markMessageRead } from '../../../api/messages'
 import { formatDateTime } from '../../../utils/date'
 import './StudentMessageList.css'
 import ScreenLayout from '../../../components/ScreenLayout'
@@ -75,13 +75,16 @@ function MessagePanel({ box, active, result, onOpen }) {
         result.messages.map((message) => {
           // 受信: 送信者のアイコン・ニックネーム／送信: 落とし物の画像・落とし物名
           const name = isReceived ? message.senderNickname : message.post?.itemName ?? ''
+          // まだ読んでいない受信メッセージ（【追加・仮】12/4。通知画面 G012・申請一覧 G033 と同じ表し方）
+          const unread = isReceived && message.isRead === false
           return (
             // 入出力項目5: メッセージカード（イベント4 → G013 メッセージ詳細）
             <button
               key={message.messageId}
               type="button"
-              className="message-list-item"
-              onClick={() => onOpen(message.messageId)}
+              // 未読は、行をうすい青にして、右端に青い丸を付ける
+              className={`message-list-item ${unread ? 'unread' : ''}`}
+              onClick={() => onOpen(message, unread)}
             >
               <div className={`message-list-thumb ${isReceived ? 'avatar' : ''}`}>
                 {isReceived ? (
@@ -97,6 +100,12 @@ function MessagePanel({ box, active, result, onOpen }) {
                 <p className="message-list-body">{message.messageBody}</p>
                 <p className="message-list-date">{formatDateTime(message.sentAt)}</p>
               </div>
+              {/* 未読の印（青い丸）。読み上げでは「未読」と読む */}
+              {unread && (
+                <span className="message-list-unread-dot">
+                  <span className="message-list-sr-only">未読</span>
+                </span>
+              )}
               <svg className="message-list-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="9 6 15 12 9 18"></polyline>
               </svg>
@@ -144,6 +153,14 @@ export default function StudentMessageList() {
     setSearchParams(nextBox === 'sent' ? { box: 'sent' } : {}, { replace: true })
   }
 
+  // イベント4: メッセージカード選択 → 未読なら既読にして（【追加・仮】）、G013 メッセージ詳細へ
+  const handleOpen = (message, unread) => {
+    if (unread) {
+      markMessageRead(message.messageId).catch(() => {}) // 既読にできなくても、詳細は開く
+    }
+    navigate(ROUTES.messageDetail(message.messageId))
+  }
+
   return (
     <ScreenLayout softBackground
       title="感謝メッセージボックス"
@@ -178,7 +195,7 @@ export default function StudentMessageList() {
               box={tab.box}
               active={box === tab.box}
               result={results[tab.box]}
-              onOpen={(messageId) => navigate(ROUTES.messageDetail(messageId))}
+              onOpen={handleOpen}
             />
           ))}
         </div>
