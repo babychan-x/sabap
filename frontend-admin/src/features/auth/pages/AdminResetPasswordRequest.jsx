@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
 import { sendResetMail } from '../../../api/auth'
+import { LockIcon } from '../../../components/AdminIcons'
 import './AdminResetPasswordRequest.css'
 
 // ---------------------------------------------------------------
@@ -33,17 +34,6 @@ function validate(email) {
   return ''
 }
 
-// 鍵のイラスト（旧スライド a-05 の絵をもとにした）
-function LockIcon() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="11" width="16" height="10" rx="2" ry="2" fill="currentColor" fillOpacity="0.12"></rect>
-      <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-      <circle cx="12" cy="15.5" r="1.3" fill="currentColor"></circle>
-      <line x1="12" y1="16.5" x2="12" y2="18.5"></line>
-    </svg>
-  )
-}
 
 export default function AdminResetPasswordRequest() {
   const navigate = useNavigate()
@@ -89,19 +79,19 @@ export default function AdminResetPasswordRequest() {
       <main className="admin-main">
         <div className="admin-container-narrow">
           {/* 説明（文言は旧スライド a-05。設計書に記載なし） */}
-          <div className="reset-request-intro">
-            <div className="reset-request-icon">
+          <div className="admin-intro">
+            <div className="admin-intro-icon">
               <LockIcon />
             </div>
-            <h2 className="reset-request-heading">
+            <h2 className="admin-intro-heading">
               登録しているメールアドレスを
               <br />
               入力してください
             </h2>
-            <p className="reset-request-lead">パスワード再設定用のURLを送信します</p>
+            <p className="admin-intro-lead">パスワード再設定用のURLを送信します</p>
           </div>
 
-          <form className="admin-card reset-request-card" onSubmit={handleSubmit} noValidate>
+          <form className="admin-card admin-form-card" onSubmit={handleSubmit} noValidate>
             {/* 項目2: メールアドレス */}
             <div className="admin-field">
               <div className="admin-label-row">
