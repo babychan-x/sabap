@@ -1,1 +1,31 @@
 /* G056 招待送信完了 */
+.admin-invite-complete-page {
+  background: var(--color-surface);
+}
+
+.admin-invite-complete-page .admin-header {
+  background: var(--color-primary-soft);
+  border-bottom-color: var(--color-text-sub);
+}
+
+.admin-invite-complete-page .admin-main {
+  display: grid;
+  place-items: center;
+}
+
+.admin-invite-complete {
+  max-width: 620px;
+}
+
+.admin-invite-complete .admin-complete-heading {
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.2;
+}
+
+.admin-invite-complete .admin-complete-text {
+  font-size: clamp(14px, 1.6vw, 18px);
+}
+
+.admin-invite-complete .admin-btn {
+  max-width: 340px;
+}
