@@ -1,1 +1,85 @@
 /* G051 メッセージ一覧 */
+.message-list-page {
+  background: var(--color-surface);
+}
+
+.message-list-page .admin-header {
+  background: var(--color-primary-soft);
+  border-bottom-color: var(--color-text-sub);
+}
+
+.message-list-grid {
+  max-height: max(220px, calc(100dvh - var(--header-height) - 64px));
+  overflow-y: auto;
+  align-content: start;
+  margin: 0;
+  padding: 4px 10px 8px 4px;
+  list-style: none;
+  scrollbar-gutter: stable;
+}
+
+.message-list-card {
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.message-list-card .admin-list-card-title {
+  display: block;
+  font-size: 17px;
+}
+
+.message-list-preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.message-list-card .admin-list-card-meta {
+  display: block;
+  margin-top: 10px;
+}
+
+.message-list-card.is-muted .admin-list-card-title {
+  color: var(--color-text-sub);
+}
+
+.message-list-avatar {
+  width: clamp(56px, 7vw, 88px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-list-card);
+  background: var(--color-surface);
+}
+
+.message-list-avatar-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--color-primary-soft);
+}
+
+.message-list-avatar-placeholder::before,
+.message-list-avatar-placeholder::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: currentColor;
+}
+
+.message-list-avatar-placeholder::before {
+  top: 15%;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.message-list-avatar-placeholder::after {
+  bottom: 0;
+  width: 76%;
+  height: 40%;
+  border-radius: 50% 50% 0 0;
+}
