@@ -1,1 +1,74 @@
 /* G053 受け渡し一覧（受け渡し前／受け渡し済み） */
+.handover-list-page {
+  background: var(--color-surface);
+}
+
+.handover-list-page .admin-header {
+  background: var(--color-primary-soft);
+  border-bottom-color: var(--color-text-sub);
+}
+
+.handover-list-page .admin-main {
+  padding-top: 16px;
+}
+
+.handover-list-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 4px 12px;
+}
+
+.handover-list-tabs .admin-btn {
+  width: min(45%, 190px);
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.handover-list-tabs .admin-btn[aria-pressed="true"] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-heading);
+}
+
+.handover-list-grid {
+  max-height: max(220px, calc(100dvh - var(--header-height) - 88px));
+  overflow-y: auto;
+  align-content: start;
+  margin: 0;
+  padding: 4px 10px 8px 4px;
+  list-style: none;
+  scrollbar-gutter: stable;
+}
+
+.handover-list-card {
+  height: 100%;
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.handover-list-card .admin-list-card-title {
+  display: block;
+  font-size: 16px;
+}
+
+.handover-list-thumb {
+  width: clamp(56px, 8vw, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.handover-list-summary,
+.handover-list-deadline {
+  display: block;
+}
+
+.handover-list-deadline {
+  margin-top: 12px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.handover-list-card.is-muted .admin-list-card-title {
+  color: var(--color-text-sub);
+}
