@@ -1,1 +1,45 @@
-/* G049 申請一覧 */
+/* G049 申請一覧画面だけの配置。
+   カード（admin-list-card）・写真（admin-thumb）・2列のグリッド（admin-grid）は共通のクラス（styles/components.css）。 */
+
+.apply-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* カードの写真を、画像 G049 のように少し大きくする */
+.apply-list-thumb {
+  width: 88px;
+  height: 88px;
+}
+
+/* 保管期限（ラベル＋日時） */
+.apply-list-deadline {
+  margin: 8px 0 0 0;
+  font-size: 13px;
+  color: var(--color-text-sub);
+}
+
+.apply-list-deadline-label {
+  margin-right: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-label);
+}
+
+/* 保管期限まで30日以内は強調する（赤。仮） */
+.apply-list-deadline.soon {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* 申請件数（「2件」）。右の「>」の左に置く */
+.apply-list-count {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
