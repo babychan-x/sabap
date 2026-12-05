@@ -20,6 +20,7 @@ const mockDetail = {
   applications: [
     {
       id: 1,
+      status: 'PENDING',
       email: 'ringo@example.com',
       nickname: 'りんご',
       detail: '15:30頃、1号館の演習室で講義を受けていました。休憩時間に財布を出したので、机の上に置いたまま退出したかもしれません。',
@@ -28,6 +29,7 @@ const mockDetail = {
     },
     {
       id: 2,
+      status: 'PENDING',
       email: 'utaro@example.com',
       nickname: 'うたろう',
       detail: '午後の講義が終わって1号館を出たあとに、財布がないことに気付きました。',
@@ -46,4 +48,30 @@ export async function getApplicationDetail(itemId) {
   }
 
   return apiFetch(`/api/admin/applications/${encodeURIComponent(itemId)}`)
+}
+
+// I-3・I-4（仮）。承認・却下の動作確認用。更新は開発サーバーのモック内だけに保持する。
+export async function updateApplicationDecision(itemId, applicationId, decision) {
+  if (!USE_MOCK) throw new Error('DECISION_UNAVAILABLE')
+
+  await wait(200)
+  const application = itemId === '1'
+    ? mockDetail.applications.find(({ id }) => id === applicationId)
+    : undefined
+  if (!application) throw new Error('NOT_FOUND')
+  if (application.status !== 'PENDING') throw new Error('APPLICATION_NOT_PENDING')
+
+  if (decision === 'reject') {
+    application.status = 'REJECTED'
+    return
+  }
+
+  const alreadyApproved = mockDetail.applications.some(({ status }) => status === 'APPROVED')
+  const unavailable = ['受け渡し済み', '処分済み'].includes(mockDetail.item.storageStatus)
+  if (alreadyApproved || unavailable) throw new Error('APPROVAL_NOT_ALLOWED')
+
+  const deadline = new Date()
+  deadline.setDate(deadline.getDate() + 7)
+  application.pickupDeadline = deadline.toISOString()
+  application.status = 'APPROVED'
 }
