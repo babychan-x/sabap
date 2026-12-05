@@ -317,6 +317,30 @@
   color: var(--color-text-faint);
 }
 
+/* 入力欄の右の目のボタン（パスワードの表示・非表示。components/AdminPasswordField。12/05） */
+.admin-input-eye {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-input-eye:hover {
+  color: var(--color-text-sub);
+  background-color: var(--color-muted-bg);
+}
+
+.admin-input-eye:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* 入力欄の下に出すエラー */
 .admin-field-error {
   margin: 6px 0 0 4px;
@@ -720,4 +744,14 @@
   .admin-form-card {
     padding: 24px 20px;
   }
+}
+
+/* ラベルと入力欄のあいだに置く補足（例: パスワードのルール。G045。12/05） */
+.admin-field-help-top {
+  margin: -4px 0 8px 2px;
+}
+
+/* 進行状況（components/ProgressSteps）の置き場所。フォーム・確認・完了の上に、少しあけて置く（G045〜G047。12/05） */
+.admin-steps {
+  margin: 8px 0 28px 0;
 }
