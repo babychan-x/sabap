@@ -44,3 +44,31 @@ export async function sendResetMail(email) {
 
   await apiFetch('/api/admin/password-reset/mail', { method: 'POST', json: { email } })
 }
+
+// H-3 再設定リンクの検証（G043 を開いたとき）
+// GET /api/admin/password-reset/verify?token=（パスは内部設計書 第7章の仮）
+// 失敗（無効・期限切れ・使用済み）: code = LINK_INVALID → 画面はリンクエラー（G065）へ
+export async function verifyResetToken(token) {
+  if (USE_MOCK) {
+    await wait(300)
+    // モック: token が空、または "invalid" なら無効（学生用 A-6 と同じ仮ルール）
+    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    return
+  }
+
+  await apiFetch('/api/admin/password-reset/verify', { query: { token } })
+}
+
+// H-4 パスワード再設定の実行（G043 の「パスワードを変更する」→ G044）
+// POST /api/admin/password-reset（パスは内部設計書 第7章の仮）
+// 失敗時の code（仮）: LINK_INVALID（リンクが期限切れ・無効）
+//   使った再設定用URLを無効にするのは、サーバーの仕事（設計書 G043 イベント1）
+export async function resetPassword(token, password) {
+  if (USE_MOCK) {
+    await wait(300)
+    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    return
+  }
+
+  await apiFetch('/api/admin/password-reset', { method: 'POST', json: { token, password } })
+}
