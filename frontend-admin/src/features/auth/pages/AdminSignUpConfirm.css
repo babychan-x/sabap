@@ -1,1 +1,16 @@
-/* G046 情報確認 */
+/* G046 情報確認画面だけの配置。
+   カード・一覧（admin-detail-list）・ボタン・進行状況の置き場所（admin-steps）は、共通のクラス（styles/components.css）。 */
+
+/* 「登録する」とエラーは、カードの下に少しあけて置く */
+.signup-confirm-error {
+  margin-top: 20px;
+}
+
+.signup-confirm-submit {
+  margin-top: 24px;
+}
+
+/* 項目名「メールアドレス」が折り返さない幅にする（共通の admin-detail-row は 96px。この画面だけ広げる） */
+.signup-confirm-list .admin-detail-row dt {
+  width: 120px;
+}

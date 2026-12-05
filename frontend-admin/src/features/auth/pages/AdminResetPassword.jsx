@@ -7,7 +7,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
-import { EyeIcon, LockIcon } from '../../../components/AdminIcons'
+import { LockIcon } from '../../../components/AdminIcons'
+import AdminPasswordField from '../../../components/AdminPasswordField'
+import { PASSWORD_RULE_TEXT, validateNewPassword } from '../../../utils/password'
 import { resetPassword, verifyResetToken } from '../../../api/auth'
 import './AdminResetPassword.css'
 
@@ -19,66 +21,8 @@ const ROUTES = {
   linkError: '/link-error', // G065 リンクエラー（※ 12/05 時点では、まだ仮の画面）
 }
 
-// 新しいパスワードのルール（設計書 G043: 半角英字・数字を含む8〜64文字。使える記号は画像の説明文の !@_#$%&*）
-const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9!@_#$%&*]{8,64}$/
-
-// 入力チェック。欄ごとのエラー文を返す（文言は学生用 G009 と同じ。設計書に記載なし・仮）
-function validate(values) {
-  const errors = {}
-  if (!values.password) {
-    errors.password = 'パスワードを入力してください。'
-  } else if (!PASSWORD_PATTERN.test(values.password)) {
-    errors.password = 'パスワードは半角英字・数字を含む8〜64文字で入力してください。'
-  }
-  if (!values.passwordConfirm) {
-    errors.passwordConfirm = '確認用のパスワードを入力してください。'
-  } else if (values.password && values.passwordConfirm !== values.password) {
-    errors.passwordConfirm = 'パスワードが一致しません。'
-  }
-  return errors
-}
-
-// パスワードの入力欄1つ分（ラベル・必須バッジ・入力・表示切り替え・エラー）
-function PasswordField({ id, label, placeholder, value, onChange, show, onToggle, error }) {
-  return (
-    <div className="admin-field">
-      <div className="admin-label-row">
-        <span className="admin-badge-required">必須</span>
-        <label className="admin-label" htmlFor={id}>
-          {label}
-        </label>
-      </div>
-      <div className={`admin-input-wrapper ${error ? 'has-error' : ''}`}>
-        <input
-          id={id}
-          type={show ? 'text' : 'password'}
-          className="admin-input"
-          placeholder={placeholder}
-          autoComplete="new-password"
-          maxLength={64}
-          value={value}
-          onChange={onChange}
-          aria-invalid={error ? 'true' : 'false'}
-          aria-describedby={error ? `${id}-error` : undefined}
-        />
-        {/* 入力内容は伏せ字で表示する（設計書）。目のボタンで見られるようにした（画像にある） */}
-        <button
-          type="button"
-          className="reset-password-eye"
-          onClick={onToggle}
-          aria-label={show ? 'パスワードを隠す' : 'パスワードを表示する'}
-        >
-          <EyeIcon hidden={!show} />
-        </button>
-      </div>
-      {error && (
-        <p id={`${id}-error`} className="admin-field-error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
+// 新しいパスワードのルールと入力チェックは utils/password.js（G045 と同じ。12/05 にまとめた）。
+// パスワードの入力欄は components/AdminPasswordField（G045 と同じ）
 
 export default function AdminResetPassword() {
   const navigate = useNavigate()
@@ -121,7 +65,7 @@ export default function AdminResetPassword() {
     e.preventDefault()
     if (sending) return
     setFormError('')
-    const nextErrors = validate(values)
+    const nextErrors = validateNewPassword(values.password, values.passwordConfirm)
     // 不備がある場合は、自画面にエラーメッセージを表示する（設計書 イベント1）
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
@@ -158,7 +102,7 @@ export default function AdminResetPassword() {
               <LockIcon />
             </div>
             <h2 className="admin-intro-heading">新しいパスワードを設定してください</h2>
-            <p className="admin-intro-lead">半角英字・数字を含む8文字以上（記号 !@_#$%&* の使用可能）</p>
+            <p className="admin-intro-lead">{PASSWORD_RULE_TEXT}</p>
           </div>
 
           <form className="admin-card admin-form-card" onSubmit={handleSubmit} noValidate>
@@ -169,7 +113,7 @@ export default function AdminResetPassword() {
             )}
 
             {/* 項目1: 新しいパスワード */}
-            <PasswordField
+            <AdminPasswordField
               id="password"
               label="新しいパスワード"
               placeholder="新しいパスワードを入力"
@@ -181,7 +125,7 @@ export default function AdminResetPassword() {
             />
 
             {/* 項目2: 新しいパスワード（確認用） */}
-            <PasswordField
+            <AdminPasswordField
               id="passwordConfirm"
               label="新しいパスワード（確認用）"
               placeholder="もう一度入力してください"

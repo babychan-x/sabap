@@ -1,1 +1,7 @@
-/* G047 新規登録完了 */
+/* G047 新規登録完了画面だけの配置。
+   完了画面の形は共通の admin-complete、進行状況の置き場所は admin-steps（styles/components.css）。 */
+
+/* 進行状況の下なので、完了画面の上の余白を少なめにする */
+.signup-complete {
+  padding-top: 24px;
+}

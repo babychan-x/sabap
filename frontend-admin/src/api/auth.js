@@ -72,3 +72,33 @@ export async function resetPassword(token, password) {
 
   await apiFetch('/api/admin/password-reset', { method: 'POST', json: { token, password } })
 }
+
+// H-5 招待リンクの検証（G045 を開いたとき）。有効なら、招待メールの宛先のメールアドレスを返す（G046 で表示する）
+// GET /api/admin/signup/verify?token=（パスは内部設計書 第7章の仮）
+// 返す値（仮）: { email }
+// 失敗（無効・期限切れ・使用済み）: code = LINK_INVALID → 画面はリンクエラー（G065）へ
+export async function verifyInviteToken(token) {
+  if (USE_MOCK) {
+    await wait(300)
+    // モック: token が空、または "invalid" なら無効（ほかのリンクと同じ仮ルール）。メールアドレスは仮の値
+    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    return { email: 'new-admin@example.ac.jp' }
+  }
+
+  return apiFetch('/api/admin/signup/verify', { query: { token } })
+}
+
+// H-6 管理者の新規登録（G046 の「登録する」→ G047）
+// POST /api/admin/signup（パスは内部設計書 第7章の仮）
+// 送るもの: token（招待リンク）・adminName（氏名 → admins.name）・password（サーバーでハッシュ化する）
+//   メールアドレスは、サーバーが招待（admin_invites）から分かるので送らない（仮）。使った招待用URLを無効にするのもサーバーの仕事
+// 失敗時の code（仮）: LINK_INVALID（招待用URLが期限切れ・無効）
+export async function registerAdmin({ token, adminName, password }) {
+  if (USE_MOCK) {
+    await wait(500)
+    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    return
+  }
+
+  await apiFetch('/api/admin/signup', { method: 'POST', json: { token, adminName, password } })
+}
