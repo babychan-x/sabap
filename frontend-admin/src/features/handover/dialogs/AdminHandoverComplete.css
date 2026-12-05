@@ -1,1 +1,17 @@
-/* D012 受け渡し完了 */
+/* D010・D012・D014 の共通の完了表示 */
+.handover-completion-dialog .admin-dialog-icon.success {
+  width: 80px;
+  height: 80px;
+  background: var(--color-text-muted);
+  color: var(--color-on-primary);
+}
+
+.handover-completion-dialog .admin-dialog-icon.success svg {
+  width: 48px;
+  height: 48px;
+}
+
+.handover-completion-dialog .admin-dialog-actions {
+  max-width: 288px;
+  margin-inline: auto;
+}
