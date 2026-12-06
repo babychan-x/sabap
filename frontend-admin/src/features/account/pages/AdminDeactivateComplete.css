@@ -1,1 +1,24 @@
 /* G059 無効化完了 */
+.admin-deactivate-complete-page {
+  background: var(--color-surface);
+}
+
+.admin-deactivate-complete-page .admin-header {
+  background: var(--color-primary-soft);
+  border-bottom-color: var(--color-text-sub);
+}
+
+.admin-deactivate-complete-page .admin-main {
+  display: grid;
+  place-items: center;
+}
+
+.admin-deactivate-complete .admin-complete-heading {
+  margin-bottom: 32px;
+  font-size: clamp(24px, 4vw, 48px);
+  line-height: 1.2;
+}
+
+.admin-deactivate-complete .admin-btn {
+  max-width: 340px;
+}
