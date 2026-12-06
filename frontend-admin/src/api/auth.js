@@ -21,6 +21,16 @@ export async function changeAdminPassword(currentPassword, newPassword) {
   mockCurrentPassword = newPassword
 }
 
+// H-9（仮）。現在のモックにセッションはなく、画面遷移を確認するために成功を返す。
+export async function logoutAdmin() {
+  if (USE_MOCK) {
+    await wait(300)
+    return
+  }
+
+  await apiFetch('/api/admin/logout', { method: 'POST' })
+}
+
 // H-1 管理者ログイン（G040）
 // POST /api/admin/login（パスは内部設計書 第7章の仮）
 // 返す値（仮）: { adminName }（admins.name。項目名は mock/me.js と同じ）
