@@ -24,3 +24,47 @@ export async function getPosts(hidden) {
   }
   return apiFetch('/api/admin/items', { query: { hidden } })
 }
+
+function findMockPost(id) {
+  return mockPosts.find((post) => String(post.id) === id)
+}
+
+// M-2（仮）。詳細でも一覧と同じ投稿を参照する。
+export async function getPostDetail(id) {
+  if (!USE_MOCK) return apiFetch(`/api/admin/items/${encodeURIComponent(id)}`)
+
+  await wait(200)
+  const post = findMockPost(id)
+  if (!post) throw new Error('NOT_FOUND')
+
+  const image = post.imageUrl?.replace('w=240', 'w=720')
+  const photos = image ? [image] : []
+  // 仮の写真を異なる比率で切り抜き、複数枚の切り替えを確認できるようにする。
+  if (post.id === 5) photos.push(`${image}&h=720`, `${image}&h=400`)
+
+  return {
+    ...post,
+    photos,
+    storageStatus: '学生厚生到着済み',
+    storageNote: post.id === 1 ? '学生厚生課の窓口で保管中' : '',
+    feature: post.id === 5 ? '淡い色のチェック柄のマフラーです。' : '',
+  }
+}
+
+// 詳細を表示した投稿の既読状態を G060 のモックに反映する。
+export function markPostAsRead(id) {
+  if (!USE_MOCK) return
+  const post = findMockPost(id)
+  if (post) post.isRead = true
+}
+
+// M-3 / M-4（仮）。公開状態だけを更新し、申請・保管・受け渡しには連動させない。
+export async function updatePostVisibility(id, hidden) {
+  if (!USE_MOCK) throw new Error('VISIBILITY_UNAVAILABLE')
+
+  await wait(200)
+  const post = findMockPost(id)
+  if (!post) throw new Error('NOT_FOUND')
+  if (post.isHidden === hidden) throw new Error('VISIBILITY_ALREADY_UPDATED')
+  post.isHidden = hidden
+}
