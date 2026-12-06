@@ -3,6 +3,23 @@
 // バックエンドが出来たら、パスとJSONを、バックエンドと合わせて直す。
 // サーバーのエラー形式（案）: { code: 'LOGIN_FAILED' } のように code を返してもらう（api/client.js が Error('コード') にする）
 import { apiFetch, USE_MOCK, wait } from './client'
+import { PASSWORD_PATTERN } from '../utils/password'
+
+// G062 の動作確認用（仮）。既存のログイン用モックとは独立している。
+let mockCurrentPassword = 'password1'
+
+// H-8（仮）。実 API の送信項目とエラーコードはバックエンド実装時に確認する。
+export async function changeAdminPassword(currentPassword, newPassword) {
+  if (!USE_MOCK) {
+    await apiFetch('/api/admin/password/change', { method: 'POST', json: { currentPassword, newPassword } })
+    return
+  }
+
+  await wait(300)
+  if (currentPassword !== mockCurrentPassword) throw new Error('WRONG_CURRENT_PASSWORD')
+  if (!PASSWORD_PATTERN.test(newPassword)) throw new Error('INVALID_NEW_PASSWORD')
+  mockCurrentPassword = newPassword
+}
 
 // H-1 管理者ログイン（G040）
 // POST /api/admin/login（パスは内部設計書 第7章の仮）
