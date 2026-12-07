@@ -1,13 +1,20 @@
 // G050 申請詳細 / features/application/pages/AdminApplyDetail.jsx / I-2（仮）
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { getApplicationDetail } from '../../../api/applications'
+import { getApplicationDetail, updateApplicationDecision } from '../../../api/applications'
 import AdminHeader from '../../../components/AdminHeader'
 import AdminApprove from '../dialogs/AdminApprove'
+import AdminApproveComplete from '../dialogs/AdminApproveComplete'
 import AdminReject from '../dialogs/AdminReject'
+import AdminRejectComplete from '../dialogs/AdminRejectComplete'
 import './AdminApplyDetail.css'
 
 const ROUTES = { list: '/applications' }
+const DECISION_ERRORS = {
+  APPLICATION_NOT_PENDING: 'この申請はすでに処理されています。',
+  APPROVAL_NOT_ALLOWED: 'この落とし物の申請は承認できません。',
+  DECISION_UNAVAILABLE: '現在、承認・却下の処理はモックでのみ利用できます。',
+}
 
 function DetailRows({ rows }) {
   return (
@@ -99,7 +106,7 @@ function ApplicationCards({ item, applications, onOpenDialog }) {
   const application = applications[index]
 
   function openDialog(kind, trigger) {
-    onOpenDialog({ kind, trigger, itemName: item.name, nickname: application.nickname })
+    onOpenDialog({ kind, trigger, applicationId: application.id, itemName: item.name, nickname: application.nickname })
   }
 
   return (
@@ -175,6 +182,24 @@ function ApplicationDetailPage({ itemId }) {
     requestAnimationFrame(() => dialog.trigger.focus())
   }
 
+  async function confirmDecision() {
+    setDialog({ ...dialog, pending: true, error: null })
+    try {
+      await updateApplicationDecision(itemId, dialog.applicationId, dialog.kind)
+      setDialog({ kind: dialog.kind, complete: true })
+    } catch (error) {
+      setDialog({
+        ...dialog,
+        pending: false,
+        error: DECISION_ERRORS[error.message] ?? '申請を更新できませんでした。',
+      })
+    }
+  }
+
+  function backToList() {
+    navigate(ROUTES.list, { replace: true })
+  }
+
   return (
     <>
       <div className="admin-page apply-detail-page" inert={dialog !== null}>
@@ -192,11 +217,13 @@ function ApplicationDetailPage({ itemId }) {
           </div>
         </main>
       </div>
-      {dialog?.kind === 'approve' && (
-        <AdminApprove itemName={dialog.itemName} nickname={dialog.nickname} onClose={closeDialog} />
+      {dialog?.kind === 'approve' && (dialog.complete
+        ? <AdminApproveComplete onBack={backToList} />
+        : <AdminApprove itemName={dialog.itemName} nickname={dialog.nickname} onClose={closeDialog} onConfirm={confirmDecision} pending={dialog.pending} error={dialog.error} />
       )}
-      {dialog?.kind === 'reject' && (
-        <AdminReject itemName={dialog.itemName} nickname={dialog.nickname} onClose={closeDialog} />
+      {dialog?.kind === 'reject' && (dialog.complete
+        ? <AdminRejectComplete onBack={backToList} />
+        : <AdminReject itemName={dialog.itemName} nickname={dialog.nickname} onClose={closeDialog} onConfirm={confirmDecision} pending={dialog.pending} error={dialog.error} />
       )}
     </>
   )

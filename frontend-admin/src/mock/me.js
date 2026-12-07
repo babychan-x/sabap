@@ -9,4 +9,5 @@
 export const mockMe = {
   adminName: '管理者（仮）',
   email: 'admin@example.ac.jp',
+  role: 'OWNER', // 招待画面の動作確認用（仮）。本番の権限フィールドは未確認。
 }

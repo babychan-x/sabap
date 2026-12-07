@@ -1,1 +1,53 @@
 /* G058 無効化確認 */
+.admin-deactivate-confirm-page {
+  background: var(--color-surface);
+}
+
+.admin-deactivate-confirm-page .admin-header {
+  background: var(--color-primary-soft);
+  border-bottom-color: var(--color-text-sub);
+}
+
+.admin-deactivate-confirm-content {
+  max-width: 540px;
+  padding-top: clamp(32px, 8vh, 80px);
+}
+
+.admin-deactivate-confirm-content .admin-intro-heading {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.admin-deactivate-confirm-account {
+  padding: 16px clamp(16px, 4vw, 40px);
+  border-color: var(--color-primary-soft);
+}
+
+.admin-deactivate-confirm-account .admin-detail-row {
+  padding-block: 20px;
+  border-color: var(--color-primary-soft);
+}
+
+.admin-deactivate-confirm-account .admin-detail-row dt {
+  width: 112px;
+}
+
+.admin-deactivate-confirm-account .admin-detail-row dd {
+  overflow-wrap: anywhere;
+}
+
+.admin-deactivate-confirm-content .admin-error-summary {
+  margin-top: 16px;
+}
+
+.admin-deactivate-confirm-content .admin-btn {
+  max-width: 340px;
+  margin: 28px auto 0;
+}
+
+@media (max-width: 480px) {
+  .admin-deactivate-confirm-account .admin-detail-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

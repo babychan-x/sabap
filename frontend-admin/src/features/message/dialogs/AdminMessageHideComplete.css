@@ -1,1 +1,17 @@
-/* D008 メッセージ非表示完了 */
+/* D008 メッセージ削除完了 */
+.message-delete-complete .admin-dialog-icon.success {
+  width: 80px;
+  height: 80px;
+  background: var(--color-text-muted);
+  color: var(--color-on-primary);
+}
+
+.message-delete-complete .admin-dialog-icon.success svg {
+  width: 48px;
+  height: 48px;
+}
+
+.message-delete-complete .admin-dialog-actions {
+  max-width: 288px;
+  margin-inline: auto;
+}

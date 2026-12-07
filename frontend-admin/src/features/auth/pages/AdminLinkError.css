@@ -1,1 +1,51 @@
 /* G065 リンクエラー */
+.admin-link-error-page {
+  background: var(--color-surface);
+}
+
+.admin-link-error-band {
+  min-height: var(--header-height);
+  border-bottom: 1px solid var(--color-text-sub);
+  background: var(--color-primary-soft);
+}
+
+.admin-link-error-content {
+  padding-top: clamp(48px, 13vh, 120px);
+}
+
+.admin-link-error-icon {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  color: var(--color-primary-dark);
+}
+
+.admin-link-error-icon::before,
+.admin-link-error-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 5px;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+.admin-link-error-icon::before {
+  rotate: 45deg;
+}
+
+.admin-link-error-icon::after {
+  rotate: -45deg;
+}
+
+.admin-link-error-content .admin-complete-heading {
+  font-size: clamp(20px, 3vw, 26px);
+}
+
+.admin-link-error-content .admin-complete-text {
+  font-size: 15px;
+  margin-bottom: 0;
+}
