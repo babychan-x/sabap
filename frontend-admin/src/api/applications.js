@@ -1,4 +1,17 @@
 import { apiFetch, USE_MOCK, wait } from './client'
+import { mockApplicationItems } from '../mock/applicationItems'
+
+// I-1 受け取り申請のある落とし物の一覧（G049。12/05 追加）
+// GET /api/admin/applications（パスは内部設計書 第7章の仮）
+// 返す値: 落とし物の配列（項目名は mock/applicationItems.js の先頭）。並び順は設計書に記載なし（いまは拾得日時の新しい順。仮）
+export async function getApplicationItems() {
+  if (USE_MOCK) {
+    await wait(300)
+    return [...mockApplicationItems].sort((a, b) => b.foundAt.localeCompare(a.foundAt))
+  }
+
+  return apiFetch('/api/admin/applications')
+}
 
 // G050 の表示確認用データ（仮）。画像は学生側の既存モックと同じ Unsplash のサンプルを使用する。
 const walletPhotos = ['1579014134953-1580d7f123f3', '1531190260877-c8d11eb5afaf'].map(
