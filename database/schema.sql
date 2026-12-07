@@ -122,11 +122,12 @@ CREATE TABLE public.applications (
     user_id integer NOT NULL,
     post_id integer NOT NULL,
     admin_id integer,
-    reason character varying(1000) CONSTRAINT applications_description_not_null NOT NULL,
+    lost_detail character varying(200) NOT NULL,
+    item_features character varying(400) NOT NULL,
     application_status character varying(20) DEFAULT 'PENDING'::character varying NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     reviewed_at timestamp without time zone,
-    CONSTRAINT application_status_check CHECK (((application_status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[])))
+    CONSTRAINT application_status_check CHECK (application_status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'))
 );
 
 
@@ -151,13 +152,15 @@ ALTER TABLE public.applications ALTER COLUMN application_id ADD GENERATED ALWAYS
 CREATE TABLE public.email_verifications (
     verification_id integer NOT NULL,
     email character varying(254) NOT NULL,
+    purpose character varying(30) NOT NULL,
     token_hash character varying(64) NOT NULL,
     expires_at timestamp without time zone NOT NULL,
     is_verified boolean DEFAULT false NOT NULL,
     verified_at timestamp without time zone,
     sent_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT verification_time_check CHECK ((expires_at > sent_at)),
-    CONSTRAINT verification_token_hash_check CHECK (((token_hash)::text ~ '^[0-9a-f]{64}$'::text))
+    CONSTRAINT verification_token_hash_check CHECK (((token_hash)::text ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT verification_purpose_check CHECK (purpose IN ('STUDENT_REGISTER', 'STUDENT_PASSWORD_RESET', 'ADMIN_PASSWORD_RESET'))
 );
 
 
@@ -216,11 +219,13 @@ CREATE TABLE public.lost_item_posts (
     item_name character varying(50) NOT NULL,
     category character varying(50) NOT NULL,
     description character varying(200),
-    location character varying(100) NOT NULL,
+    building character varying(20) NOT NULL,
+    floor character varying(20) NOT NULL,
+    location_detail character varying(200),
     found_at timestamp without time zone NOT NULL,
-    storage_location character varying(100),
     item_status character varying(20) DEFAULT 'NOT_ARRIVED'::character varying NOT NULL,
     is_public boolean DEFAULT true NOT NULL,
+    is_message_sent boolean DEFAULT false NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT item_status_check CHECK (((item_status)::text = ANY ((ARRAY['NOT_ARRIVED'::character varying, 'ARRIVED'::character varying, 'RETURNED'::character varying, 'DISPOSED'::character varying])::text[])))
 );
@@ -249,7 +254,6 @@ CREATE TABLE public.messages (
     handover_id integer NOT NULL,
     message character varying(140) NOT NULL,
     is_read boolean DEFAULT false NOT NULL,
-    is_visible boolean DEFAULT true NOT NULL,
     sent_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT message_length_check CHECK (((char_length((message)::text) >= 1) AND (char_length((message)::text) <= 140)))
 );
@@ -276,6 +280,9 @@ ALTER TABLE public.messages ALTER COLUMN message_id ADD GENERATED ALWAYS AS IDEN
 CREATE TABLE public.notifications (
     notification_id integer NOT NULL,
     user_id integer NOT NULL,
+    post_id integer NOT NULL,
+    application_id integer,
+    message_id integer,
     notification_type character varying(30) NOT NULL,
     title character varying(100) NOT NULL,
     message text NOT NULL,
@@ -425,8 +432,6 @@ ALTER TABLE ONLY public.email_verifications
 
 ALTER TABLE ONLY public.handovers
     ADD CONSTRAINT handovers_application_id_key UNIQUE (application_id);
-
-
 --
 -- Name: handovers handovers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
@@ -520,8 +525,7 @@ ALTER TABLE ONLY public.application_images
 --
 
 ALTER TABLE ONLY public.applications
-    ADD CONSTRAINT fk_application_post FOREIGN KEY (post_id) REFERENCES public.lost_item_posts(post_id);
-
+    ADD CONSTRAINT fk_application_post FOREIGN KEY (post_id) REFERENCES public.lost_item_posts(post_id) ON DELETE CASCADE;
 
 --
 -- Name: applications fk_application_user; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -544,8 +548,7 @@ ALTER TABLE ONLY public.handovers
 --
 
 ALTER TABLE ONLY public.handovers
-    ADD CONSTRAINT fk_handover_application FOREIGN KEY (application_id) REFERENCES public.applications(application_id);
-
+    ADD CONSTRAINT fk_handover_application FOREIGN KEY (application_id) REFERENCES public.applications(application_id) ON DELETE CASCADE;
 
 --
 -- Name: admin_invites fk_invite_admin; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -560,8 +563,7 @@ ALTER TABLE ONLY public.admin_invites
 --
 
 ALTER TABLE ONLY public.messages
-    ADD CONSTRAINT fk_message_handover FOREIGN KEY (handover_id) REFERENCES public.handovers(handover_id);
-
+    ADD CONSTRAINT fk_message_handover FOREIGN KEY (handover_id) REFERENCES public.handovers(handover_id) ON DELETE CASCADE;
 
 --
 -- Name: notifications fk_notification_user; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -570,6 +572,23 @@ ALTER TABLE ONLY public.messages
 ALTER TABLE ONLY public.notifications
     ADD CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES public.users(user_id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT fk_notification_post
+    FOREIGN KEY (post_id)
+    REFERENCES public.lost_item_posts(post_id)
+    ON DELETE CASCADE;
+    
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT fk_notification_application
+    FOREIGN KEY (application_id)
+    REFERENCES public.applications(application_id)
+    ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT fk_notification_message
+    FOREIGN KEY (message_id)
+    REFERENCES public.messages(message_id)
+    ON DELETE CASCADE;
 
 --
 -- Name: lost_item_posts fk_post_admin; Type: FK CONSTRAINT; Schema: public; Owner: -
