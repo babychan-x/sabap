@@ -1,6 +1,7 @@
 // G059 無効化完了 / features/account/pages/AdminDeactivateComplete.jsx / API なし
 import { useNavigate } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
+import { CheckIcon } from '../../../components/AdminIcons'
 import './AdminDeactivateComplete.css'
 
 const ROUTES = { home: '/home' }
@@ -12,7 +13,10 @@ export default function AdminDeactivateComplete() {
     <div className="admin-page admin-deactivate-complete-page">
       <AdminHeader title="管理者アカウントの無効化" />
       <main className="admin-main">
-        <div className="admin-container admin-complete admin-deactivate-complete">
+        <div className="admin-container-narrow admin-complete admin-deactivate-complete">
+          <div className="admin-complete-icon">
+            <CheckIcon />
+          </div>
           <h2 className="admin-complete-heading">
             管理者アカウントの<br />無効化が完了しました
           </h2>

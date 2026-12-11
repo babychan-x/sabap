@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { getDeactivationTarget } from '../../../api/accounts'
 import { getMe } from '../../../api/me'
 import AdminHeader from '../../../components/AdminHeader'
-import { CheckIcon } from '../../../components/AdminIcons'
+import { UserXIcon } from '../../../components/AdminIcons'
 import './AdminDeactivateInput.css'
 
 const ROUTES = { home: '/home', confirm: '/deactivate/confirm' }
@@ -81,15 +81,14 @@ export default function AdminDeactivateInput() {
           {access === 'allowed' && (
             <>
               <div className="admin-intro">
-                <div className="admin-deactivate-input-icon" aria-hidden="true"><CheckIcon size={52} /></div>
+                <div className="admin-intro-icon"><UserXIcon /></div>
                 <h2 className="admin-intro-heading">無効化を適用する管理者の<br />メールアドレスを入力してください</h2>
                 <p className="admin-intro-lead">この操作は管理責任者のみ行えます。</p>
               </div>
-              <form className="admin-deactivate-input-form" onSubmit={handleSubmit} noValidate>
+              <form className="admin-card admin-form-card" onSubmit={handleSubmit} noValidate>
                 <div className="admin-field">
                   <div className="admin-label-row">
                     <label className="admin-label" htmlFor="deactivate-email">メールアドレス</label>
-                    {fieldError && <p id="deactivate-email-error" className="admin-field-error" role="alert">{fieldError}</p>}
                   </div>
                   <div className={`admin-input-wrapper${fieldError ? ' has-error' : ''}`}>
                     <input
@@ -110,6 +109,7 @@ export default function AdminDeactivateInput() {
                       }}
                     />
                   </div>
+                  {fieldError && <p id="deactivate-email-error" className="admin-field-error" role="alert">{fieldError}</p>}
                 </div>
                 {lookupError && <p className="admin-error-summary" role="alert">{lookupError}</p>}
                 <button type="submit" className="admin-btn admin-btn-primary admin-btn-large admin-btn-block" disabled={loading}>

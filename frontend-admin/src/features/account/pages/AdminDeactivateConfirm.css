@@ -1,33 +1,8 @@
-/* G058 無効化確認 */
-.admin-deactivate-confirm-page {
-  background: var(--color-surface);
-}
+/* G058 無効化確認
+   12/11: 見た目をホーム（G048）・G041 にそろえた（灰色の背景・白いヘッダー・薄い青の四角のアイコン・白いカード）。
+         前は、水色のヘッダー・白い背景。形は共通の admin-intro・admin-card・admin-detail-list（styles/components.css）。 */
 
-.admin-deactivate-confirm-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
-.admin-deactivate-confirm-content {
-  max-width: 540px;
-  padding-top: clamp(32px, 8vh, 80px);
-}
-
-.admin-deactivate-confirm-content .admin-intro-heading {
-  margin-bottom: 24px;
-  text-align: center;
-}
-
-.admin-deactivate-confirm-account {
-  padding: 16px clamp(16px, 4vw, 40px);
-  border-color: var(--color-primary-soft);
-}
-
-.admin-deactivate-confirm-account .admin-detail-row {
-  padding-block: 20px;
-  border-color: var(--color-primary-soft);
-}
-
+/* アカウントの項目（メールアドレス・氏名）。項目名の列の幅をそろえる */
 .admin-deactivate-confirm-account .admin-detail-row dt {
   width: 112px;
 }
@@ -40,9 +15,9 @@
   margin-top: 16px;
 }
 
+/* 項目とボタンのあいだを少しあける */
 .admin-deactivate-confirm-content .admin-btn {
-  max-width: 340px;
-  margin: 28px auto 0;
+  margin-top: 24px;
 }
 
 @media (max-width: 480px) {

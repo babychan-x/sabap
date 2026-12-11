@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getMessages } from '../../../api/messages'
 import AdminHeader from '../../../components/AdminHeader'
+import { ChevronRightIcon } from '../../../components/AdminIcons'
 import './AdminMessageList.css'
 
 const ROUTES = {
@@ -36,11 +37,15 @@ function MessageCard({ message, onSelect }) {
       </span>
       <span className="admin-list-card-body">
         <span className="admin-visually-hidden">{message.isRead ? '既読' : '未読'}：</span>
-        <span className="admin-list-card-title">{message.nickname}</span>
+        {/* ニックネームと、未読の印（青い丸。12/11 追加） */}
+        <span className="admin-list-card-title-row">
+          <span className="admin-list-card-title">{message.nickname}</span>
+          {!message.isRead && <span className="admin-unread-dot" aria-hidden="true" />}
+        </span>
         <span className="message-list-preview">{message.body}</span>
         <time className="admin-list-card-meta" dateTime={message.sentAt}>{sentAtFormatter.format(new Date(message.sentAt))}</time>
       </span>
-      <span className="admin-chevron" aria-hidden="true">›</span>
+      <ChevronRightIcon />
     </button>
   )
 }

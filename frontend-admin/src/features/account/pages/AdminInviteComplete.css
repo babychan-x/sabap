@@ -1,31 +1,8 @@
-/* G056 招待送信完了 */
-.admin-invite-complete-page {
-  background: var(--color-surface);
-}
+/* G056 招待送信完了
+   12/11: 見た目をホーム（G048）・G044 にそろえた（灰色の背景・白いヘッダー・薄い青の丸の中のアイコン・ふつうの大きさの見出し）。
+         前は、水色のヘッダー・白い背景・大きな見出し。形は共通の admin-complete（styles/components.css）。 */
 
-.admin-invite-complete-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
-.admin-invite-complete-page .admin-main {
-  display: grid;
-  place-items: center;
-}
-
+/* 画面の上のほうに寄りすぎないように、少し下げる（G042・G044 と同じ） */
 .admin-invite-complete {
-  max-width: 620px;
-}
-
-.admin-invite-complete .admin-complete-heading {
-  font-size: clamp(28px, 4vw, 48px);
-  line-height: 1.2;
-}
-
-.admin-invite-complete .admin-complete-text {
-  font-size: clamp(14px, 1.6vw, 18px);
-}
-
-.admin-invite-complete .admin-btn {
-  max-width: 340px;
+  padding-top: 72px;
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { deleteMessage, getMessageDetail, markMessageAsRead } from '../../../api/messages'
 import AdminHeader from '../../../components/AdminHeader'
+import { ImageIcon } from '../../../components/AdminIcons'
 import AdminMessageHide from '../dialogs/AdminMessageHide'
 import AdminMessageHideComplete from '../dialogs/AdminMessageHideComplete'
 import './AdminMessageDetail.css'
@@ -51,18 +52,24 @@ function ItemPhotos({ photos = [], name }) {
   }
 
   return (
-    <div className="message-detail-photos">
-      <div className="message-detail-photo-track" ref={track} onScroll={handleScroll}>
+    <div className="admin-photos message-detail-photos">
+      <div className="admin-photos-track" ref={track} onScroll={handleScroll}>
         {slides.map((src, index) => (
-          <div className="message-detail-photo" key={index} aria-hidden={index !== photoIndex}>
+          <div className="admin-photo" key={index} aria-hidden={index !== photoIndex}>
             {src && !failed.includes(index)
               ? <img src={src} alt={`${name}の写真 ${index + 1}`} draggable={false} onError={() => setFailed((previous) => [...previous, index])} />
-              : <span>{src ? '写真を表示できません' : '写真なし'}</span>}
+              : (
+                // 写真がないとき・表示できないときは、画像の絵（12/11。前は文字だけ）
+                <>
+                  <ImageIcon size={40} />
+                  <span className="admin-visually-hidden">{src ? '写真を表示できません' : '写真なし'}</span>
+                </>
+              )}
           </div>
         ))}
       </div>
       {photos.length > 1 && (
-        <div className="message-detail-photo-dots" role="group" aria-label="落とし物の写真を切り替える">
+        <div className="admin-photo-dots" role="group" aria-label="落とし物の写真を切り替える">
           {photos.map((_, index) => (
             <button
               type="button"
@@ -86,7 +93,7 @@ function MessageCards({ message, onDelete, deleteButton }) {
     <div className="message-detail-grid">
       <section className="admin-card message-detail-item">
         <ItemPhotos name={item.name} photos={item.photos} />
-        <h2 className="message-detail-title">{item.name}</h2>
+        <h2 className="admin-detail-title">{item.name}</h2>
         <DetailRows rows={[
           ['カテゴリー', item.category],
           ['拾得日時', item.foundDateTime],
@@ -97,12 +104,12 @@ function MessageCards({ message, onDelete, deleteButton }) {
       </section>
       <section className="admin-card message-detail-message">
         <div className="message-detail-content">
-          <h2 className="message-detail-title">感謝メッセージ</h2>
+          <h2 className="admin-detail-title">感謝メッセージ</h2>
           <div className="message-detail-sender">
-            <span className="admin-thumb message-detail-avatar" aria-hidden="true">
+            <span className="admin-avatar" aria-hidden="true">
               {message.iconUrl && !iconFailed
                 ? <img src={message.iconUrl} alt="" onError={() => setIconFailed(true)} />
-                : <span className="message-detail-avatar-placeholder" />}
+                : <span className="admin-avatar-placeholder" />}
             </span>
             <DetailRows rows={[
               ['メールアドレス', message.email],
@@ -115,9 +122,11 @@ function MessageCards({ message, onDelete, deleteButton }) {
           <time className="message-detail-time" dateTime={message.sentAt}>
             {sentAtFormatter.format(new Date(message.sentAt))}
           </time>
+          <div className="admin-card-actions">
+            {/* イベント3: G052 に D007 を重ねて表示する。 */}
+            <button type="button" className="admin-btn admin-btn-danger" onClick={onDelete} ref={deleteButton}>削除する</button>
+          </div>
         </div>
-        {/* イベント3: G052 に D007 を重ねて表示する。 */}
-        <button type="button" className="admin-btn message-detail-delete" onClick={onDelete} ref={deleteButton}>削除する</button>
       </section>
     </div>
   )

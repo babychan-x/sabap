@@ -14,6 +14,14 @@ body {
   padding: 0;
 }
 
+/* 12/11 追加: スクロールバーを常に出しておく。
+   長いページ（スクロールバーあり）と短いページ（なし）を行き来すると、
+   画面の幅が変わって中身が左右にガクッと動くのを防ぐ。
+   （scrollbar-gutter: stable は Edge で効かなかったので、こちらにした） */
+html {
+  overflow-y: scroll;
+}
+
 body {
   min-height: 100vh;
   background-color: var(--color-page-bg);

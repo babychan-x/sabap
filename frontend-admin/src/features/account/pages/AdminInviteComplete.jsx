@@ -1,6 +1,7 @@
 // G056 招待送信完了 / features/account/pages/AdminInviteComplete.jsx / API なし
 import { useNavigate } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
+import { MailCheckIcon } from '../../../components/AdminIcons'
 import './AdminInviteComplete.css'
 
 const ROUTES = { home: '/home' }
@@ -12,7 +13,10 @@ export default function AdminInviteComplete() {
     <div className="admin-page admin-invite-complete-page">
       <AdminHeader title="管理者招待" />
       <main className="admin-main">
-        <div className="admin-container admin-complete admin-invite-complete">
+        <div className="admin-container-narrow admin-complete admin-invite-complete">
+          <div className="admin-complete-icon">
+            <MailCheckIcon />
+          </div>
           <h2 className="admin-complete-heading">
             メール送信が<br />完了しました
           </h2>

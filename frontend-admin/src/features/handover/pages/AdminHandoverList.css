@@ -1,74 +1,44 @@
-/* G053 受け渡し一覧（受け渡し前／受け渡し済み） */
-.handover-list-page {
-  background: var(--color-surface);
-}
-
-.handover-list-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
-.handover-list-page .admin-main {
-  padding-top: 16px;
-}
-
-.handover-list-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 0 4px 12px;
-}
-
-.handover-list-tabs .admin-btn {
-  width: min(45%, 190px);
-  min-height: 36px;
-  padding: 6px 8px;
-}
-
-.handover-list-tabs .admin-btn[aria-pressed="true"] {
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary);
-  color: var(--color-heading);
-}
+/* G053 受け渡し一覧（受け渡し前／受け渡し済み）
+   12/11: 見た目をホーム（G048）・G049 にそろえた。
+         ・灰色の背景・白いヘッダー（前は、水色のヘッダー・白い背景）
+         ・一覧の中だけをスクロールする枠をやめて、画面ごとスクロールする（G049 と同じ）
+         ・写真は G049 と同じ大きさ（88px）。写真がないときは画像の絵（前は「写真なし」の文字）
+         ・タブは共通の admin-tabs（styles/components.css）
+         ・既読のカードは灰色にせず、影を消すだけにした。未読には名前の右に青い丸 */
 
 .handover-list-grid {
-  max-height: max(220px, calc(100dvh - var(--header-height) - 88px));
-  overflow-y: auto;
-  align-content: start;
   margin: 0;
-  padding: 4px 10px 8px 4px;
+  padding: 0;
   list-style: none;
-  scrollbar-gutter: stable;
 }
 
 .handover-list-card {
   height: 100%;
-  gap: clamp(12px, 2vw, 24px);
 }
 
-.handover-list-card .admin-list-card-title {
-  display: block;
-  font-size: 16px;
-}
-
+/* 写真（G049 と同じ大きさ） */
 .handover-list-thumb {
-  width: clamp(56px, 8vw, 96px);
-  height: auto;
-  aspect-ratio: 1;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  width: 88px;
+  height: 88px;
 }
 
+/* 落とし物名・カテゴリーなどの行は、1行ずつ並べる（中身が span なので、ブロックにする） */
+.handover-list-card .admin-list-card-title,
 .handover-list-summary,
 .handover-list-deadline {
   display: block;
 }
 
+/* 保管期限（ラベル＋日時。G049 と同じ形） */
 .handover-list-deadline {
-  margin-top: 12px;
-  color: var(--color-text-sub);
+  margin-top: 8px;
   font-size: 13px;
+  color: var(--color-text-sub);
 }
 
-.handover-list-card.is-muted .admin-list-card-title {
-  color: var(--color-text-sub);
+.handover-list-deadline-label {
+  margin-right: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-label);
 }

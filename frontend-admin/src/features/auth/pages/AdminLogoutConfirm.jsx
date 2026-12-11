@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { logoutAdmin } from '../../../api/auth'
 import AdminHeader from '../../../components/AdminHeader'
+import { LogoutIcon } from '../../../components/AdminIcons'
 import './AdminLogoutConfirm.css'
 
 const ROUTES = { home: '/home', login: '/login' }
@@ -34,7 +35,10 @@ export default function AdminLogoutConfirm() {
       <AdminHeader title="ログアウト" onBack={() => navigate(ROUTES.home)} backDisabled={loading} />
       <main className="admin-main">
         <div className="admin-container-narrow admin-complete admin-logout-content">
-          <div className="admin-logout-icon" aria-hidden="true"><span /></div>
+          {/* アイコンは、ホームの「ログアウト」と同じ灰色の扉の絵（12/11） */}
+          <div className="admin-complete-icon admin-logout-icon">
+            <LogoutIcon size={34} />
+          </div>
           <h2 className="admin-complete-heading">ログアウトしますか？</h2>
           <p className="admin-complete-text">
             ログアウトすると、この端末では<br />再度ログインするまでご利用いただけません。

@@ -483,10 +483,39 @@
   outline-offset: 2px;
 }
 
-/* 灰色のカード（非表示の投稿・受け渡し済みなど、目立たせないもの） */
+/* 目立たせないカード（既読のものなど）
+   12/11: 灰色の塗りをやめた。灰色の背景の上で重く見えたため、白のまま影を消して、名前を少し薄くする（ホーム G048 の雰囲気に合わせた） */
 .admin-list-card.is-muted {
-  background-color: var(--color-muted-bg);
   box-shadow: none;
+}
+
+.admin-list-card.is-muted .admin-list-card-title {
+  color: var(--color-text-sub);
+}
+
+/* 未読の印（名前の右の小さな青い丸。学生用の通知画面 G012 と同じ形。12/11）
+   使い方: <span className="admin-unread-dot" aria-hidden="true" /> */
+.admin-unread-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+/* 名前と未読の印を横に並べる行 */
+.admin-list-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+
+.admin-list-card-title-row .admin-list-card-title {
+  margin-bottom: 0;
 }
 
 .admin-list-card-body {
@@ -754,4 +783,212 @@
 /* 進行状況（components/ProgressSteps）の置き場所。フォーム・確認・完了の上に、少しあけて置く（G045〜G047。12/05） */
 .admin-steps {
   margin: 8px 0 28px 0;
+}
+
+
+/* =================================================================
+   11. タブ（一覧の表示を切り替える。G053・G060。12/11 作成）
+   白い台の上に、選んでいる方だけ青い丸いボタンがのる形（学生用 G032 の受信・送信の切り替えと同じ考え方）。
+   使い方:
+     <div className="admin-tabs" role="group" aria-label="…">
+       <button type="button" className="admin-tab" aria-pressed="true">投稿一覧</button>
+       <button type="button" className="admin-tab" aria-pressed="false">非表示投稿</button>
+     </div>
+   ================================================================= */
+
+.admin-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border: 1px solid var(--color-border-card);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.admin-tab {
+  min-width: 132px;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-tab:hover:not([aria-pressed="true"]) {
+  color: var(--color-text);
+  background-color: var(--color-muted-bg);
+}
+
+.admin-tab[aria-pressed="true"] {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-primary-pressed);
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+
+/* =================================================================
+   12. 詳細画面の部品（G054・G052・G061。12/11 作成。見た目をホーム G048 の雰囲気にそろえるため、共通にした）
+   ・admin-detail-title      … カードの中の見出し（落とし物名など）
+   ・admin-photos            … 写真（左右にスワイプ。角の丸い枠）。中に admin-photos-track → admin-photo
+   ・admin-photo-dots        … 写真の位置の点（今の写真だけ横に長い青。学生用の写真と同じ形）
+   ・admin-avatar            … 人のアイコン（丸。学生用で人のアイコンを丸にそろえたのと同じ）
+   ・admin-card-actions      … カードのいちばん下のボタンの並び（前は、カードの下の灰色の帯だった）
+   ================================================================= */
+
+.admin-detail-title {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-heading);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.admin-photos {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.admin-photos-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 16px;
+}
+
+.admin-photos-track::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-photo {
+  display: grid;
+  flex: 0 0 100%;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background-color: var(--color-muted-bg);
+  color: var(--color-text-faint);
+}
+
+.admin-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-photo-dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+/* 押せる範囲は広く、見える点は小さく */
+.admin-photo-dots button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.admin-photo-dots button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background-color: #d1d5db;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-photo-dots button[aria-current="true"]::before {
+  width: 18px;
+  background-color: var(--color-primary);
+}
+
+.admin-photo-dots button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  border-radius: 6px;
+}
+
+.admin-avatar {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--color-primary-soft);
+}
+
+.admin-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 画像がないときの人の形（頭と肩） */
+.admin-avatar-placeholder {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: rgba(59, 130, 246, 0.45);
+}
+
+.admin-avatar-placeholder::before,
+.admin-avatar-placeholder::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: currentColor;
+}
+
+.admin-avatar-placeholder::before {
+  top: 20%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.admin-avatar-placeholder::after {
+  bottom: 0;
+  width: 70%;
+  height: 32%;
+  border-radius: 50% 50% 0 0;
+}
+
+/* カードの下のボタン（右寄せ。カードの中身と線で区切る） */
+.admin-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-card);
+}
+
+.admin-card-actions > .admin-btn {
+  min-width: 160px;
+}
+
+@media (max-width: 520px) {
+  .admin-card-actions > .admin-btn {
+    flex: 1;
+    min-width: 0;
+  }
 }

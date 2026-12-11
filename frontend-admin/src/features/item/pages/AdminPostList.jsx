@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getPosts } from '../../../api/posts'
 import AdminHeader from '../../../components/AdminHeader'
+import { ChevronRightIcon, ImageIcon } from '../../../components/AdminIcons'
 import './AdminPostList.css'
 
 const ROUTES = {
@@ -28,17 +29,24 @@ function PostCard({ item, onSelect }) {
       <span className="admin-thumb post-list-thumb" aria-hidden="true">
         {item.imageUrl && !imageFailed
           ? <img src={item.imageUrl} alt="" onError={() => setImageFailed(true)} />
-          : '写真なし'}
+          : <ImageIcon />}
       </span>
       <span className="admin-list-card-body">
         <span className="admin-visually-hidden">{item.isRead ? '既読' : '未読'}：</span>
-        <span className="admin-list-card-title">{item.name}</span>
+        {/* 名前と、未読の印（青い丸。12/11 追加。前は既読のカードを灰色にするだけだった） */}
+        <span className="admin-list-card-title-row">
+          <span className="admin-list-card-title">{item.name}</span>
+          {!item.isRead && <span className="admin-unread-dot" aria-hidden="true" />}
+        </span>
         <span className="admin-list-card-meta post-list-summary">
           {item.category} / {item.foundDateTime} / {item.foundPlace}
         </span>
-        <span className="post-list-deadline">保管期限　{item.storageDeadline} まで</span>
+        <span className="post-list-deadline">
+          <span className="post-list-deadline-label">保管期限</span>
+          {item.storageDeadline} まで
+        </span>
       </span>
-      <span className="admin-chevron" aria-hidden="true">›</span>
+      <ChevronRightIcon />
     </button>
   )
 }
@@ -83,13 +91,13 @@ export default function AdminPostList() {
       <AdminHeader title="投稿一覧" onBack={() => navigate(ROUTES.home)} />
       <main className="admin-main">
         <div className="admin-container">
-          <div className="post-list-tabs" role="group" aria-label="投稿の表示状態">
+          <div className="admin-tabs" role="group" aria-label="投稿の表示状態">
             {/* イベント3・4: 一覧の投稿の表示状態を切り替える。 */}
             {TABS.map(({ value, label }) => (
               <button
                 type="button"
                 key={value}
-                className="admin-btn admin-btn-secondary"
+                className="admin-tab"
                 aria-pressed={currentTab.value === value}
                 onClick={() => {
                   if (currentTab.value === value) return

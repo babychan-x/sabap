@@ -1,128 +1,46 @@
-/* G054 受け渡し詳細 */
-.handover-detail-page {
-  background: var(--color-surface);
-}
+/* G054 受け渡し詳細
+   12/11: 見た目をホーム（G048）の雰囲気にそろえた。
+         ・灰色の背景・白いヘッダー（前は、水色のヘッダー・白い背景）
+         ・カードはホームと同じ白・角丸・やわらかい影（前は、灰色の線だけ）
+         ・写真は角の丸い枠で、カードの幅いっぱいに出す。位置の点は、今の写真だけ横に長い青（学生用と同じ）
+         ・人のアイコンは丸（学生用と同じ）
+         ・ボタンは、カードの下の灰色の帯をやめて、ふつうのボタン（青＝進める操作、赤い枠＝取り消し・削除・非表示）
+         写真・点・人のアイコン・ボタンの並びは共通（styles/components.css の「12. 詳細画面の部品」）。 */
 
-.handover-detail-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
+/* 左に落とし物、右に受け渡し対象者（狭いときは縦に並べる） */
 .handover-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.97fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: start;
   gap: 24px;
 }
 
-.handover-detail-grid > .admin-card {
-  border-color: var(--color-border);
-  box-shadow: none;
-}
-
-.handover-detail-item {
-  padding: clamp(22px, 3vw, 38px);
-}
-
-.handover-detail-title {
-  margin: 0 0 8px;
-  color: var(--color-heading);
-  font-size: 20px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.handover-detail-photos {
-  max-width: 240px;
-  margin: 0 auto 12px;
-}
-
-.handover-detail-track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.handover-detail-photo {
-  display: grid;
-  place-items: center;
-  flex: 0 0 100%;
-  aspect-ratio: 8 / 5;
-  overflow: hidden;
-  scroll-snap-align: start;
-  background: var(--color-muted-bg);
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.handover-detail-photo img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-}
-
-.handover-detail-dots {
-  display: flex;
-  justify-content: center;
-}
-
-.handover-detail-dots button {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.handover-detail-dots button::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--color-primary);
-  border-radius: 50%;
-}
-
-.handover-detail-dots button[aria-current="true"]::before {
-  background: var(--color-primary);
-}
-
-.handover-detail-dots button:focus-visible {
-  outline: 2px solid var(--color-primary-dark);
-}
-
-.handover-detail-item .admin-detail-row {
-  gap: 12px;
-  padding-block: 9px;
-  border-top: 1px solid var(--color-primary-soft);
-}
-
+/* 落とし物の項目名の列 */
 .handover-detail-item .admin-detail-row dt {
-  width: 76px;
+  width: 84px;
 }
 
+/* 右のカード（見出し・人・内容を縦に並べる） */
 .handover-detail-applicant {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: 0;
 }
 
 .handover-detail-content {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: clamp(20px, 4vw, 40px);
-  padding: 24px clamp(20px, 3vw, 34px) 20px;
+  gap: 24px;
 }
 
+/* 人のアイコン＋メールアドレス・ニックネーム */
 .handover-detail-profile {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: var(--color-content-bg);
 }
 
 .handover-detail-profile .admin-detail-list {
@@ -130,124 +48,13 @@
   min-width: 0;
 }
 
-.handover-detail-avatar {
-  width: clamp(56px, 8vw, 96px);
-  height: auto;
-  aspect-ratio: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-
-.handover-detail-avatar-placeholder {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  color: var(--color-primary-soft);
-}
-
-.handover-detail-avatar-placeholder::before,
-.handover-detail-avatar-placeholder::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  background: currentColor;
-}
-
-.handover-detail-avatar-placeholder::before {
-  top: 15%;
-  width: 40%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.handover-detail-avatar-placeholder::after {
-  bottom: 0;
-  width: 76%;
-  height: 40%;
-  border-radius: 50% 50% 0 0;
-}
-
-.handover-detail-profile .admin-detail-row,
-.handover-detail-content > .admin-detail-list .admin-detail-row {
-  padding-block: 5px;
+.handover-detail-profile .admin-detail-row {
+  padding-block: 4px;
   border: 0;
 }
 
 .handover-detail-profile .admin-detail-row dt {
   width: 112px;
-}
-
-.handover-detail-content > .admin-detail-list .admin-detail-row dt {
-  width: 116px;
-}
-
-
-.handover-detail-actions {
-  gap: 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.handover-detail-actions .admin-btn {
-  min-height: 54px;
-  border: 0;
-  border-radius: 0;
-  background: var(--color-muted-bg);
-  color: var(--color-label);
-}
-
-.handover-detail-actions .handover-detail-primary {
-  border-right: 1px solid var(--color-border);
-  background: var(--color-primary-soft);
-}
-
-.handover-detail-actions .admin-btn:focus-visible {
-  outline-offset: -3px;
-}
-
-.handover-detail-reasons {
-  display: grid;
-  gap: 8px;
-  margin: 20px 0 0;
-  border: 0;
-  padding: 0;
-  text-align: left;
-}
-
-.handover-detail-reasons legend {
-  font-weight: 700;
-}
-
-.handover-detail-dialog .admin-dialog {
-  max-width: 720px;
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-  padding: clamp(24px, 4vw, 44px);
-}
-
-.handover-detail-dialog .admin-dialog-icon.warning {
-  width: 80px;
-  height: 80px;
-  background: none;
-  color: var(--color-text-muted);
-}
-
-.handover-detail-dialog .admin-dialog-icon svg {
-  width: 64px;
-  height: 64px;
-}
-
-.handover-detail-dialog .admin-dialog-title {
-  font-size: clamp(22px, 3vw, 32px);
-}
-
-.handover-detail-dialog .admin-dialog-text {
-  font-size: 15px;
-}
-
-.handover-detail-dialog .admin-dialog-actions {
-  margin-top: 32px;
 }
 
 @media (max-width: 900px) {
@@ -266,3 +73,24 @@
     width: auto;
   }
 }
+
+/* 落としたときの詳細・落とし物の特徴（項目名の列を少し広く） */
+.handover-detail-content > .admin-detail-list .admin-detail-row dt {
+  width: 140px;
+}
+
+/* 取消の理由の選択欄（D005 の中） */
+.handover-detail-reasons {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.handover-detail-reasons legend {
+  font-weight: 700;
+}
+
+/* ダイアログの見た目は、共通の AdminDialog（components/AdminDialog.css）にそろえた（12/11。前は、この画面だけ大きくしていた） */

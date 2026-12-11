@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getHandoverDetail, markHandoverAsRead, updateHandover } from '../../../api/handovers'
 import AdminHeader from '../../../components/AdminHeader'
+import { ImageIcon } from '../../../components/AdminIcons'
 import AdminApprovalCancel from '../dialogs/AdminApprovalCancel'
 import AdminApprovalCancelComplete from '../dialogs/AdminApprovalCancelComplete'
 import AdminHandoverConfirm from '../dialogs/AdminHandoverConfirm'
@@ -49,18 +50,24 @@ function ItemPhotos({ photos = [], name }) {
   }
 
   return (
-    <div className="handover-detail-photos">
-      <div className="handover-detail-track" ref={track} onScroll={updatePosition}>
+    <div className="admin-photos handover-detail-photos">
+      <div className="admin-photos-track" ref={track} onScroll={updatePosition}>
         {slides.map((src, position) => (
-          <div className="handover-detail-photo" key={position} aria-hidden={position !== index}>
+          <div className="admin-photo" key={position} aria-hidden={position !== index}>
             {src && !failed.includes(position)
               ? <img src={src} alt={`${name}の写真 ${position + 1}`} draggable={false} onError={() => setFailed((previous) => [...previous, position])} />
-              : <span>{src ? '写真を表示できません' : '写真なし'}</span>}
+              : (
+                // 写真がないとき・表示できないときは、画像の絵（12/11。前は文字だけ）
+                <>
+                  <ImageIcon size={40} />
+                  <span className="admin-visually-hidden">{src ? '写真を表示できません' : '写真なし'}</span>
+                </>
+              )}
           </div>
         ))}
       </div>
       {photos.length > 1 && (
-        <div className="handover-detail-dots" role="group" aria-label="落とし物の写真を切り替える">
+        <div className="admin-photo-dots" role="group" aria-label="落とし物の写真を切り替える">
           {photos.map((_, position) => (
             <button
               key={position}
@@ -84,7 +91,7 @@ function HandoverCards({ detail, onOpen }) {
     <div className="handover-detail-grid">
       <section className="admin-card handover-detail-item">
         <ItemPhotos name={item.name} photos={item.photos} />
-        <h2 className="handover-detail-title">{item.name}</h2>
+        <h2 className="admin-detail-title">{item.name}</h2>
         <DetailRows rows={[
           ['カテゴリー', item.category],
           ['発見日時', item.foundDateTime],
@@ -96,12 +103,12 @@ function HandoverCards({ detail, onOpen }) {
       </section>
       <section className="admin-card handover-detail-applicant">
         <div className="handover-detail-content">
-          <h2 className="handover-detail-title">受け渡し対象者</h2>
+          <h2 className="admin-detail-title">受け渡し対象者</h2>
           <div className="handover-detail-profile">
-            <span className="admin-thumb handover-detail-avatar" aria-hidden="true">
+            <span className="admin-avatar" aria-hidden="true">
               {applicant.iconUrl && !iconFailed
                 ? <img src={applicant.iconUrl} alt="" onError={() => setIconFailed(true)} />
-                : <span className="handover-detail-avatar-placeholder" />}
+                : <span className="admin-avatar-placeholder" />}
             </span>
             <DetailRows rows={[
               ['メールアドレス', applicant.email],
@@ -112,18 +119,18 @@ function HandoverCards({ detail, onOpen }) {
             ['落としたときの詳細', applicant.detail],
             ['落とし物の特徴', applicant.feature],
           ]} />
-        </div>
-        <div className="admin-btn-row handover-detail-actions">
+        <div className="admin-card-actions">
           {/* イベント2〜4: 受け渡し状況に応じた確認ダイアログを開く。 */}
           {status === 'before' && (
             <>
-              <button type="button" className="admin-btn handover-detail-primary" onClick={(event) => onOpen('handover', event.currentTarget)}>受け渡す</button>
-              <button type="button" className="admin-btn" onClick={(event) => onOpen('cancel', event.currentTarget)}>取消</button>
+              <button type="button" className="admin-btn admin-btn-danger" onClick={(event) => onOpen('cancel', event.currentTarget)}>取消</button>
+              <button type="button" className="admin-btn admin-btn-primary" onClick={(event) => onOpen('handover', event.currentTarget)}>受け渡す</button>
             </>
           )}
           {status === 'done' && (
-            <button type="button" className="admin-btn" onClick={(event) => onOpen('release', event.currentTarget)}>受け渡し済みの解除</button>
+            <button type="button" className="admin-btn admin-btn-secondary" onClick={(event) => onOpen('release', event.currentTarget)}>受け渡し済みの解除</button>
           )}
+        </div>
         </div>
       </section>
     </div>

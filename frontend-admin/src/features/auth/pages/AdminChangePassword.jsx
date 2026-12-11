@@ -81,7 +81,7 @@ export default function AdminChangePassword() {
             <h2 className="admin-intro-heading">新しいパスワードを設定してください</h2>
             <p className="admin-intro-lead">{PASSWORD_RULE_TEXT}</p>
           </div>
-          <form className="admin-change-password-form" onSubmit={handleSubmit} noValidate>
+          <form className="admin-card admin-form-card" onSubmit={handleSubmit} noValidate>
             {formError && <p className="admin-error-summary" role="alert">{formError}</p>}
             <fieldset className="admin-change-password-fields" disabled={loading} aria-label="パスワード入力">
               {/* イベント2〜4: 欄ごとに表示・非表示を切り替える。 */}
