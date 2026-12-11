@@ -1,64 +1,52 @@
-/* G051 メッセージ一覧 */
-.message-list-page {
-  background: var(--color-surface);
-}
-
-.message-list-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
+/* G051 メッセージ一覧
+   12/11: 見た目をホーム（G048）・G049 にそろえた。
+         ・灰色の背景・白いヘッダー（前は、水色のヘッダー・白い背景）
+         ・一覧の中だけをスクロールする枠をやめて、画面ごとスクロールする（G049 と同じ）
+         ・送った人のアイコンは丸にした（学生用の画面で、人のアイコンは全部丸にそろえたため）
+         ・既読のカードは灰色にせず、影を消すだけにした。未読には名前の右に青い丸 */
 
 .message-list-grid {
-  max-height: max(220px, calc(100dvh - var(--header-height) - 64px));
-  overflow-y: auto;
-  align-content: start;
   margin: 0;
-  padding: 4px 10px 8px 4px;
+  padding: 0;
   list-style: none;
-  scrollbar-gutter: stable;
 }
 
 .message-list-card {
-  gap: clamp(12px, 2vw, 24px);
+  height: 100%;
 }
 
 .message-list-card .admin-list-card-title {
   display: block;
-  font-size: 17px;
 }
 
+/* 本文の冒頭（1行で切って「…」） */
 .message-list-preview {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-text-sub);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .message-list-card .admin-list-card-meta {
   display: block;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
-.message-list-card.is-muted .admin-list-card-title {
-  color: var(--color-text-sub);
-}
-
+/* 送った人のアイコン（丸。画像がないときは、薄い青の丸に人の形） */
 .message-list-avatar {
-  width: clamp(56px, 7vw, 88px);
-  height: auto;
-  aspect-ratio: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-list-card);
-  background: var(--color-surface);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: var(--color-primary-soft);
 }
 
 .message-list-avatar-placeholder {
   position: relative;
   width: 100%;
   height: 100%;
-  color: var(--color-primary-soft);
+  color: rgba(59, 130, 246, 0.45);
 }
 
 .message-list-avatar-placeholder::before,
@@ -70,16 +58,18 @@
   background: currentColor;
 }
 
+/* 頭 */
 .message-list-avatar-placeholder::before {
-  top: 15%;
-  width: 40%;
+  top: 20%;
+  width: 34%;
   aspect-ratio: 1;
   border-radius: 50%;
 }
 
+/* 肩 */
 .message-list-avatar-placeholder::after {
   bottom: 0;
-  width: 76%;
-  height: 40%;
+  width: 70%;
+  height: 32%;
   border-radius: 50% 50% 0 0;
 }

@@ -1,51 +1,24 @@
-/* G065 リンクエラー */
-.admin-link-error-page {
-  background: var(--color-surface);
+/* G065 リンクエラー
+   12/11: 見た目をホーム（G048）・G044 にそろえた（灰色の背景・白いヘッダー・薄い青の丸の中のアイコン・ふつうの大きさの見出し）。
+         前は、水色のヘッダー・白い背景・大きな見出し。形は共通の admin-complete（styles/components.css）。 */
+
+/* 画面の上のほうに寄りすぎないように、少し下げる（G042・G044 と同じ） */
+.admin-link-error-content {
+  padding-top: 72px;
 }
 
+/* 上の白い帯（ヘッダーと同じ高さ。タイトルは出さない） */
 .admin-link-error-band {
   min-height: var(--header-height);
-  border-bottom: 1px solid var(--color-text-sub);
-  background: var(--color-primary-soft);
 }
 
-.admin-link-error-content {
-  padding-top: clamp(48px, 13vh, 120px);
-}
-
+/* エラーなので、アイコンの丸は薄い赤にする（色は仮） */
 .admin-link-error-icon {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 16px;
-  color: var(--color-primary-dark);
-}
-
-.admin-link-error-icon::before,
-.admin-link-error-icon::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 72px;
-  height: 5px;
-  background: currentColor;
-  translate: -50% -50%;
-}
-
-.admin-link-error-icon::before {
-  rotate: 45deg;
-}
-
-.admin-link-error-icon::after {
-  rotate: -45deg;
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.14);
 }
 
 .admin-link-error-content .admin-complete-heading {
-  font-size: clamp(20px, 3vw, 26px);
-}
-
-.admin-link-error-content .admin-complete-text {
-  font-size: 15px;
-  margin-bottom: 0;
+  font-size: 24px;
 }

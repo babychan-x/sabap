@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getApplicationDetail, updateApplicationDecision } from '../../../api/applications'
 import AdminHeader from '../../../components/AdminHeader'
+import { ImageIcon } from '../../../components/AdminIcons'
 import AdminApprove from '../dialogs/AdminApprove'
 import AdminApproveComplete from '../dialogs/AdminApproveComplete'
 import AdminReject from '../dialogs/AdminReject'
@@ -33,7 +34,13 @@ function DetailPhoto({ src, alt }) {
   const [failed, setFailed] = useState(false)
   return src && !failed
     ? <img className="apply-detail-photo" src={src} alt={alt} draggable={false} onError={() => setFailed(true)} />
-    : <div className="apply-detail-photo apply-detail-photo-empty">{src ? '写真を表示できません' : '写真なし'}</div>
+    : (
+      // 写真がないとき・表示できないときは、画像の絵（12/11。前は文字だけ）
+      <div className="apply-detail-photo apply-detail-photo-empty">
+        <ImageIcon size={40} />
+        <span className="admin-visually-hidden">{src ? '写真を表示できません' : '写真なし'}</span>
+      </div>
+    )
 }
 
 function ItemCard({ item }) {
@@ -62,7 +69,7 @@ function ItemCard({ item }) {
   return (
     <section className="admin-card apply-detail-item">
       <div
-        className="apply-detail-item-photo"
+        className="admin-photos-track apply-detail-item-photo"
         onTouchStart={(event) => { touchStart.current = event.touches[0] }}
         onTouchEnd={endSwipe}
         onTouchCancel={() => { touchStart.current = null }}
@@ -70,12 +77,11 @@ function ItemCard({ item }) {
         <DetailPhoto key={photoIndex} src={photos[photoIndex]} alt={`${item.name}の写真 ${photoIndex + 1}`} />
       </div>
       {photos.length > 1 && (
-        <div className="apply-detail-photo-nav" role="group" aria-label="落とし物の写真を切り替える">
+        <div className="admin-photo-dots" role="group" aria-label="落とし物の写真を切り替える">
           {photos.map((_, index) => (
             <button
               key={index}
               type="button"
-              className="apply-detail-photo-dot"
               aria-label={`写真 ${index + 1}枚目`}
               aria-current={index === photoIndex ? 'true' : undefined}
               onClick={() => setPhotoIndex(index)}
@@ -83,7 +89,7 @@ function ItemCard({ item }) {
           ))}
         </div>
       )}
-      <h2 className="apply-detail-title">{item.name}</h2>
+      <h2 className="admin-detail-title apply-detail-item-name">{item.name}</h2>
       <DetailRows rows={[
         ['カテゴリー', item.category],
         ['拾得日時', item.foundDateTime],
@@ -113,16 +119,30 @@ function ApplicationCards({ item, applications, onOpenDialog }) {
     <div className="apply-detail-grid">
       <ItemCard item={item} />
       <section className="admin-card apply-detail-application">
-        <h2 className="apply-detail-title apply-detail-application-title" aria-live="polite">
-          {application ? `申請内容（全${applications.length}件中${index + 1}件目）` : '申請内容'}
-        </h2>
+        {/* 見出しと、申請の切り替え（前・次）。12/11: 前・次のボタンを、本文の左右から見出しの右に移した */}
+        <div className="apply-detail-application-head">
+          <h2 className="admin-detail-title" aria-live="polite">
+            {application ? `申請内容（全${applications.length}件中${index + 1}件目）` : '申請内容'}
+          </h2>
+          {application && applications.length > 1 && (
+            <div className="apply-detail-pager">
+              {/* イベント3・4: 右側の申請だけを切り替える。 */}
+              <button type="button" className="apply-detail-pager-btn" aria-label="前の申請" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button type="button" className="apply-detail-pager-btn" aria-label="次の申請" disabled={index === applications.length - 1} onClick={() => setIndex(index + 1)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+              </button>
+            </div>
+          )}
+        </div>
         {application ? (
           <>
             <div className="apply-detail-application-body">
               <div className="apply-detail-applicant">
                 {application.iconUrl
-                  ? <img className="apply-detail-avatar" src={application.iconUrl} alt="申請者のアイコン" />
-                  : <span className="apply-detail-avatar apply-detail-avatar-placeholder" aria-hidden="true" />}
+                  ? <span className="admin-avatar"><img src={application.iconUrl} alt="申請者のアイコン" /></span>
+                  : <span className="admin-avatar" aria-hidden="true"><span className="admin-avatar-placeholder" /></span>}
                 <DetailRows rows={[
                   ['メールアドレス', application.email],
                   ['ニックネーム', application.nickname],
@@ -133,9 +153,6 @@ function ApplicationCards({ item, applications, onOpenDialog }) {
                   ['落としたときの詳細', application.detail],
                   ['落とし物の特徴', application.feature],
                 ]} />
-                {/* イベント3・4: 右側の申請だけを切り替える。 */}
-                {index > 0 && <button type="button" className="admin-btn apply-detail-prev" aria-label="前の申請" onClick={() => setIndex(index - 1)}>‹</button>}
-                {index < applications.length - 1 && <button type="button" className="admin-btn apply-detail-next" aria-label="次の申請" onClick={() => setIndex(index + 1)}>›</button>}
               </div>
               {/* イベント7: 添付写真をスクロールして確認する。 */}
               {application.photos?.length > 0 && (
@@ -147,9 +164,10 @@ function ApplicationCards({ item, applications, onOpenDialog }) {
               )}
             </div>
             {/* イベント5・6: D003・D005 を G050 の上に表示する。 */}
-            <div className="admin-btn-row apply-detail-actions">
-              <button type="button" className="admin-btn apply-detail-approve" onClick={(event) => openDialog('approve', event.currentTarget)}>承認</button>
-              <button type="button" className="admin-btn apply-detail-reject" onClick={(event) => openDialog('reject', event.currentTarget)}>却下</button>
+            {/*   12/11: カードの下の帯をやめて、ふつうのボタンにした（却下＝赤い枠、承認＝青） */}
+            <div className="admin-card-actions">
+              <button type="button" className="admin-btn admin-btn-danger" onClick={(event) => openDialog('reject', event.currentTarget)}>却下</button>
+              <button type="button" className="admin-btn admin-btn-primary" onClick={(event) => openDialog('approve', event.currentTarget)}>承認</button>
             </div>
           </>
         ) : <p>申請がありません。</p>}

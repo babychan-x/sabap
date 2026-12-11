@@ -1,128 +1,46 @@
-/* G052 メッセージ詳細 */
-.message-detail-page {
-  background: var(--color-surface);
-}
+/* G052 メッセージ詳細
+   12/11: 見た目をホーム（G048）の雰囲気にそろえた。
+         ・灰色の背景・白いヘッダー（前は、水色のヘッダー・白い背景）
+         ・カードはホームと同じ白・角丸・やわらかい影（前は、灰色の線だけ）
+         ・写真は角の丸い枠で、カードの幅いっぱいに出す。位置の点は、今の写真だけ横に長い青（学生用と同じ）
+         ・人のアイコンは丸（学生用と同じ）
+         ・ボタンは、カードの下の灰色の帯をやめて、ふつうのボタン（青＝進める操作、赤い枠＝取り消し・削除・非表示）
+         写真・点・人のアイコン・ボタンの並びは共通（styles/components.css の「12. 詳細画面の部品」）。 */
 
-.message-detail-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
+/* 左に落とし物、右に感謝メッセージ（狭いときは縦に並べる） */
 .message-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.97fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: start;
   gap: 24px;
 }
 
-.message-detail-grid > .admin-card {
-  border-color: var(--color-border);
-  box-shadow: none;
-}
-
-.message-detail-item {
-  padding: clamp(22px, 3vw, 38px);
-}
-
-.message-detail-title {
-  margin: 0 0 8px;
-  color: var(--color-heading);
-  font-size: 20px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.message-detail-photos {
-  max-width: 240px;
-  margin: 0 auto 12px;
-}
-
-.message-detail-photo-track {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.message-detail-photo {
-  display: grid;
-  place-items: center;
-  flex: 0 0 100%;
-  aspect-ratio: 8 / 5;
-  overflow: hidden;
-  scroll-snap-align: start;
-  background: var(--color-muted-bg);
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.message-detail-photo img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-}
-
-.message-detail-photo-dots {
-  display: flex;
-  justify-content: center;
-}
-
-.message-detail-photo-dots button {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.message-detail-photo-dots button::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--color-primary);
-  border-radius: 50%;
-}
-
-.message-detail-photo-dots button[aria-current="true"]::before {
-  background: var(--color-primary);
-}
-
-.message-detail-photo-dots button:focus-visible {
-  outline: 2px solid var(--color-primary-dark);
-}
-
-.message-detail-item .admin-detail-row {
-  gap: 12px;
-  padding-block: 9px;
-  border-top: 1px solid var(--color-primary-soft);
-}
-
+/* 落とし物の項目名の列 */
 .message-detail-item .admin-detail-row dt {
-  width: 76px;
+  width: 84px;
 }
 
+/* 右のカード（見出し・人・内容を縦に並べる） */
 .message-detail-message {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: 0;
 }
 
 .message-detail-content {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: clamp(20px, 4vw, 40px);
-  padding: 24px clamp(20px, 3vw, 34px) 20px;
+  gap: 24px;
 }
 
+/* 人のアイコン＋メールアドレス・ニックネーム */
 .message-detail-sender {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: var(--color-content-bg);
 }
 
 .message-detail-sender .admin-detail-list {
@@ -130,109 +48,13 @@
   min-width: 0;
 }
 
-.message-detail-avatar {
-  width: clamp(56px, 8vw, 96px);
-  height: auto;
-  aspect-ratio: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-
-.message-detail-avatar-placeholder {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  color: var(--color-primary-soft);
-}
-
-.message-detail-avatar-placeholder::before,
-.message-detail-avatar-placeholder::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  background: currentColor;
-}
-
-.message-detail-avatar-placeholder::before {
-  top: 15%;
-  width: 40%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.message-detail-avatar-placeholder::after {
-  bottom: 0;
-  width: 76%;
-  height: 40%;
-  border-radius: 50% 50% 0 0;
-}
-
-.message-detail-sender .admin-detail-row,
-.message-detail-body .admin-detail-row {
-  padding-block: 5px;
+.message-detail-sender .admin-detail-row {
+  padding-block: 4px;
   border: 0;
 }
 
 .message-detail-sender .admin-detail-row dt {
   width: 112px;
-}
-
-.message-detail-body .admin-detail-row dt {
-  width: 48px;
-}
-
-.message-detail-time {
-  align-self: flex-end;
-  margin-top: auto;
-  color: var(--color-text-sub);
-  font-size: 14px;
-}
-
-.message-detail-message .message-detail-delete {
-  flex-shrink: 0;
-  min-height: 54px;
-  border: 0;
-  border-top: 1px solid var(--color-border);
-  border-radius: 0;
-  background: var(--color-muted-bg);
-  color: var(--color-label);
-}
-
-.message-detail-message .message-detail-delete:focus-visible {
-  outline-offset: -3px;
-}
-
-.message-detail-delete-dialog .admin-dialog {
-  max-width: 720px;
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-  padding: clamp(24px, 4vw, 44px);
-}
-
-.message-detail-delete-dialog .admin-dialog-icon.warning {
-  width: 80px;
-  height: 80px;
-  background: none;
-  color: var(--color-text-muted);
-}
-
-.message-detail-delete-dialog .admin-dialog-icon svg {
-  width: 64px;
-  height: 64px;
-}
-
-.message-detail-delete-dialog .admin-dialog-title {
-  font-size: clamp(22px, 3vw, 32px);
-}
-
-.message-detail-delete-dialog .admin-dialog-text {
-  font-size: 15px;
-}
-
-.message-detail-delete-dialog .admin-dialog-actions {
-  margin-top: 32px;
 }
 
 @media (max-width: 900px) {
@@ -251,3 +73,26 @@
     width: auto;
   }
 }
+
+/* 本文（「内容」の行） */
+.message-detail-body .admin-detail-row {
+  border: 0;
+}
+
+.message-detail-body .admin-detail-row dt {
+  width: 48px;
+}
+
+/* 送信日時（本文の右下） */
+.message-detail-time {
+  align-self: flex-end;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* 日時のすぐ下にボタンが来るので、ボタンの上の余白を少し詰める */
+.message-detail-content .admin-card-actions {
+  margin-top: 0;
+}
+
+/* ダイアログの見た目は、共通の AdminDialog（components/AdminDialog.css）にそろえた（12/11。前は、この画面だけ大きくしていた） */

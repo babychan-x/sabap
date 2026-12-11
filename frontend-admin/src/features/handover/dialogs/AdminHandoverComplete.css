@@ -1,17 +1,3 @@
-/* D010・D012・D014 の共通の完了表示 */
-.handover-completion-dialog .admin-dialog-icon.success {
-  width: 80px;
-  height: 80px;
-  background: var(--color-text-muted);
-  color: var(--color-on-primary);
-}
-
-.handover-completion-dialog .admin-dialog-icon.success svg {
-  width: 48px;
-  height: 48px;
-}
-
-.handover-completion-dialog .admin-dialog-actions {
-  max-width: 288px;
-  margin-inline: auto;
-}
+/* D010・D012・D014 の共通の完了表示 
+   12/11: 見た目を共通の AdminDialog（学生用の削除ダイアログと同じ形）にそろえた。
+         前は、窓を大きくして、チェックの丸を灰色にしていた（ホーム G048 の雰囲気に合わせるため、上書きをやめた）。 */

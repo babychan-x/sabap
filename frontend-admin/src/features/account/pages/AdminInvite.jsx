@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { sendAdminInvitation } from '../../../api/invitations'
 import { getMe } from '../../../api/me'
 import AdminHeader from '../../../components/AdminHeader'
+import { UserPlusIcon } from '../../../components/AdminIcons'
 import './AdminInvite.css'
 
 const ROUTES = { home: '/home', complete: '/invite/complete' }
@@ -73,15 +74,14 @@ export default function AdminInvite() {
           {access === 'allowed' && (
             <>
               <div className="admin-intro">
-                <div className="admin-invite-icon" aria-hidden="true"><span /><span /><span /></div>
+                <div className="admin-intro-icon"><UserPlusIcon /></div>
                 <h2 className="admin-intro-heading">被招待者のメールアドレスを<br />入力してください</h2>
                 <p className="admin-intro-lead">新規登録用URLを送信します。送信できるのは管理責任者のみです。</p>
               </div>
-              <form className="admin-invite-form" onSubmit={handleSubmit} noValidate>
+              <form className="admin-card admin-form-card" onSubmit={handleSubmit} noValidate>
                 <div className="admin-field">
                   <div className="admin-label-row">
                     <label className="admin-label" htmlFor="invite-email">メールアドレス</label>
-                    {fieldError && <p id="invite-email-error" className="admin-field-error" role="alert">{fieldError}</p>}
                   </div>
                   <div className={`admin-input-wrapper${fieldError ? ' has-error' : ''}`}>
                     <input
@@ -102,6 +102,7 @@ export default function AdminInvite() {
                       }}
                     />
                   </div>
+                  {fieldError && <p id="invite-email-error" className="admin-field-error" role="alert">{fieldError}</p>}
                 </div>
                 {sendError && <p className="admin-error-summary" role="alert">{sendError}</p>}
                 <button type="submit" className="admin-btn admin-btn-primary admin-btn-large admin-btn-block" disabled={sending}>

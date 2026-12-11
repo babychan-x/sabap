@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getPostDetail, markPostAsRead, updatePostVisibility } from '../../../api/posts'
 import AdminHeader from '../../../components/AdminHeader'
+import { ImageIcon } from '../../../components/AdminIcons'
 import AdminHidePostConfirm from '../dialogs/AdminHidePostConfirm'
 import AdminHidePostComplete from '../dialogs/AdminHidePostComplete'
 import AdminUnhidePostConfirm from '../dialogs/AdminUnhidePostConfirm'
@@ -29,18 +30,24 @@ function PostPhotos({ photos = [], name }) {
   }
 
   return (
-    <div className="post-detail-photos">
-      <div className="post-detail-track" ref={track} onScroll={updatePosition}>
+    <div className="admin-photos post-detail-photos">
+      <div className="admin-photos-track" ref={track} onScroll={updatePosition}>
         {slides.map((src, position) => (
-          <div className="post-detail-photo" key={position} aria-hidden={position !== index}>
+          <div className="admin-photo" key={position} aria-hidden={position !== index}>
             {src && !failed.includes(position)
               ? <img src={src} alt={`${name}の写真 ${position + 1}`} draggable={false} onError={() => setFailed((previous) => [...previous, position])} />
-              : <span>{src ? '写真を表示できません' : '写真なし'}</span>}
+              : (
+                // 写真がないとき・表示できないときは、画像の絵（12/11。前は文字だけ）
+                <>
+                  <ImageIcon size={40} />
+                  <span className="admin-visually-hidden">{src ? '写真を表示できません' : '写真なし'}</span>
+                </>
+              )}
           </div>
         ))}
       </div>
       {photos.length > 1 && (
-        <div className="post-detail-dots" role="group" aria-label="落とし物の写真を切り替える">
+        <div className="admin-photo-dots" role="group" aria-label="落とし物の写真を切り替える">
           {photos.map((_, position) => (
             <button
               key={position}
@@ -71,7 +78,7 @@ function PostCard({ post, actionRef, onOpen }) {
       <div className="post-detail-grid">
         <PostPhotos photos={post.photos} name={post.name} />
         <div>
-          <h2 className="post-detail-title">{post.name}</h2>
+          <h2 className="admin-detail-title post-detail-title">{post.name}</h2>
           <dl className="admin-detail-list">
             {rows.map(([label, value]) => (
               <div key={label} className="admin-detail-row">
@@ -80,12 +87,20 @@ function PostCard({ post, actionRef, onOpen }) {
               </div>
             ))}
           </dl>
+          <div className="admin-card-actions">
+            {/* イベント3・4: 現在の表示状態に対応する確認ダイアログを開く。
+                非表示にするのは赤い枠のボタン、解除するのは青いボタン（12/11。前は、カードの下の灰色の帯） */}
+            <button
+              type="button"
+              className={`admin-btn ${post.isHidden ? 'admin-btn-primary' : 'admin-btn-danger'}`}
+              ref={actionRef}
+              onClick={onOpen}
+            >
+              {post.isHidden ? '投稿の非表示を解除する' : '投稿を非表示にする'}
+            </button>
+          </div>
         </div>
       </div>
-      {/* イベント3・4: 現在の表示状態に対応する確認ダイアログを開く。 */}
-      <button type="button" className="admin-btn admin-btn-block post-detail-action" ref={actionRef} onClick={onOpen}>
-        {post.isHidden ? '投稿の非表示を解除する' : '投稿を非表示にする'}
-      </button>
     </section>
   )
 }

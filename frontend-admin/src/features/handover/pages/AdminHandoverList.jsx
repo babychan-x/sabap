@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getHandovers } from '../../../api/handovers'
 import AdminHeader from '../../../components/AdminHeader'
+import { ChevronRightIcon, ImageIcon } from '../../../components/AdminIcons'
 import './AdminHandoverList.css'
 
 const ROUTES = {
@@ -28,17 +29,24 @@ function HandoverCard({ item, onSelect }) {
       <span className="admin-thumb handover-list-thumb" aria-hidden="true">
         {item.imageUrl && !imageFailed
           ? <img src={item.imageUrl} alt="" onError={() => setImageFailed(true)} />
-          : '写真なし'}
+          : <ImageIcon />}
       </span>
       <span className="admin-list-card-body">
         <span className="admin-visually-hidden">{item.isRead ? '既読' : '未読'}：</span>
-        <span className="admin-list-card-title">{item.name}</span>
+        {/* 名前と、未読の印（青い丸。12/11 追加。前は既読のカードを灰色にするだけだった） */}
+        <span className="admin-list-card-title-row">
+          <span className="admin-list-card-title">{item.name}</span>
+          {!item.isRead && <span className="admin-unread-dot" aria-hidden="true" />}
+        </span>
         <span className="admin-list-card-meta handover-list-summary">
           {item.category} / {item.foundDateTime} / {item.foundPlace}
         </span>
-        <span className="handover-list-deadline">保管期限　{item.storageDeadline} まで</span>
+        <span className="handover-list-deadline">
+          <span className="handover-list-deadline-label">保管期限</span>
+          {item.storageDeadline} まで
+        </span>
       </span>
-      <span className="admin-chevron" aria-hidden="true">›</span>
+      <ChevronRightIcon />
     </button>
   )
 }
@@ -81,13 +89,13 @@ export default function AdminHandoverList() {
       <AdminHeader title="受け渡し物一覧" onBack={() => navigate(ROUTES.home)} />
       <main className="admin-main">
         <div className="admin-container">
-          <div className="handover-list-tabs" role="group" aria-label="受け渡し状況">
+          <div className="admin-tabs" role="group" aria-label="受け渡し状況">
             {/* イベント3・4: 一覧の受け渡し状況を切り替える。 */}
             {TABS.map(({ value, label }) => (
               <button
                 type="button"
                 key={value}
-                className="admin-btn admin-btn-secondary"
+                className="admin-tab"
                 aria-pressed={currentTab.value === value}
                 onClick={() => {
                   if (currentTab.value === value) return

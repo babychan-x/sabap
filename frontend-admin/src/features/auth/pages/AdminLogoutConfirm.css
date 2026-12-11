@@ -1,57 +1,15 @@
-/* G064 ログアウト確認 */
-.admin-logout-page {
-  background: var(--color-surface);
+/* G064 ログアウト確認
+   12/11: 見た目をホーム（G048）・G044 にそろえた（灰色の背景・白いヘッダー・薄い青の丸の中のアイコン・ふつうの大きさの見出し）。
+         前は、水色のヘッダー・白い背景・大きな見出し。形は共通の admin-complete（styles/components.css）。 */
+
+/* 画面の上のほうに寄りすぎないように、少し下げる（G042・G044 と同じ） */
+.admin-logout-content {
+  padding-top: 72px;
 }
 
-.admin-logout-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
-.admin-logout-page .admin-main {
-  display: grid;
-  place-items: center;
-}
-
+/* アイコンの丸は、ホームのログアウトのカードと同じ灰色（ほかの業務と区別する） */
 .admin-logout-icon {
-  position: relative;
-  width: 80px;
-  height: 84px;
-  margin-bottom: 24px;
-  border-bottom: 6px solid var(--color-primary-dark);
-}
-
-.admin-logout-icon::before {
-  content: '';
-  position: absolute;
-  inset: 0 12px -6px;
-  border: 6px solid var(--color-primary-dark);
-  border-bottom: 0;
-  background: var(--color-surface);
-}
-
-.admin-logout-icon span {
-  position: absolute;
-  inset: 9px 27px -6px 21px;
-  background: var(--color-primary-dark);
-  clip-path: polygon(0 0, 100% 7%, 100% 94%, 0 100%);
-}
-
-.admin-logout-icon span::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-on-primary);
-}
-
-.admin-logout-content .admin-complete-text {
-  font-size: clamp(14px, 1.5vw, 17px);
-}
-
-.admin-logout-content .admin-btn {
-  max-width: 340px;
+  background-color: var(--color-muted-bg);
+  color: var(--color-text-sub);
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.08);
 }

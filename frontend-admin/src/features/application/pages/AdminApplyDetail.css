@@ -1,118 +1,43 @@
-/* G050 申請詳細 */
-.apply-detail-page {
-  background: var(--color-surface);
-}
+/* G050 申請詳細
+   12/11: 見た目をホーム（G048）の雰囲気にそろえた（G052・G054・G061 と同じ形）。
+         ・灰色の背景・白いヘッダー（前は、水色のヘッダー・白い背景）
+         ・カードはホームと同じ白・角丸・やわらかい影
+         ・落とし物の写真は角の丸い枠で、カードの幅いっぱいに出す。位置の点は、今の写真だけ横に長い青
+         ・申請者のアイコンは丸。申請の前・次のボタンは見出しの右に置いた（前は、本文の左右）
+         ・承認・却下は、カードの下の帯をやめて、ふつうのボタン
+         写真の枠・点・人のアイコン・ボタンの並びは共通（styles/components.css の「12. 詳細画面の部品」）。 */
 
-.apply-detail-page .admin-header {
-  background: var(--color-primary-soft);
-  border-bottom-color: var(--color-text-sub);
-}
-
+/* 左に落とし物、右に申請内容（狭いときは縦に並べる） */
 .apply-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.97fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: start;
   gap: 24px;
 }
 
-.apply-detail-grid > .admin-card {
-  border-color: var(--color-border);
-  box-shadow: none;
-}
+/* ---------- 左: 落とし物 ---------- */
 
-.apply-detail-item {
-  padding: clamp(22px, 3vw, 38px);
-}
-
-.apply-detail-title {
-  margin: 0 0 12px;
-  color: var(--color-heading);
-  font-size: 20px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
+/* 落とし物の写真（スワイプで1枚ずつ切り替える） */
 .apply-detail-item-photo {
-  max-width: 240px;
-  margin-inline: auto;
   touch-action: pan-y pinch-zoom;
 }
 
 .apply-detail-item-photo .apply-detail-photo {
-  aspect-ratio: 8 / 5;
-  object-fit: cover;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
 }
 
-.apply-detail-photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  border-radius: var(--radius-thumb);
-  background: var(--color-muted-bg);
-}
-
-.apply-detail-photo-empty {
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.apply-detail-photo-nav {
-  display: flex;
-  justify-content: center;
+.apply-detail-item .admin-photo-dots {
   margin-bottom: 4px;
 }
 
-.apply-detail-photo-dot {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-thumb);
-  background: transparent;
-  cursor: pointer;
-}
-
-.apply-detail-photo-dot::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--color-primary);
-  border-radius: 999px;
-  background: transparent;
-}
-
-.apply-detail-photo-dot[aria-current="true"]::before {
-  background: var(--color-primary);
-}
-
-.apply-detail-photo-dot:focus-visible {
-  outline: 2px solid var(--color-primary-dark);
-}
-
-.apply-detail-item-photo + .apply-detail-title {
+.apply-detail-item-name {
   margin-top: 16px;
 }
 
-.apply-detail-grid .admin-detail-row {
-  gap: 14px;
-  border-color: var(--color-border-card);
-}
-
-.apply-detail-grid .admin-detail-row dd {
-  font-weight: 500;
-}
-
-.apply-detail-item .admin-detail-row {
-  padding-block: 9px;
-  border-top: 1px solid var(--color-primary-soft);
-}
-
 .apply-detail-item .admin-detail-row dt {
-  width: 76px;
+  width: 84px;
 }
 
 .apply-detail-storage-note {
@@ -120,34 +45,94 @@
   margin-top: 4px;
 }
 
+/* 写真（落とし物・申請写真で共通） */
+.apply-detail-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-thumb);
+  background-color: var(--color-muted-bg);
+}
+
+.apply-detail-photo-empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-faint);
+}
+
+/* ---------- 右: 申請内容 ---------- */
+
 .apply-detail-application {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: 0;
 }
 
-.apply-detail-application-title,
-.apply-detail-application-body {
-  padding-inline: clamp(20px, 3vw, 34px);
+/* 見出し＋前・次のボタン */
+.apply-detail-application-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.apply-detail-application-title {
+.apply-detail-application-head .admin-detail-title {
   margin: 0;
-  padding-top: 24px;
+}
+
+.apply-detail-pager {
+  display: flex;
+  gap: 8px;
+}
+
+/* 前・次（白い丸いボタン。学生用の戻るボタンと同じ形） */
+.apply-detail-pager-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border-card);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-text-sub);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.apply-detail-pager-btn:hover:not(:disabled) {
+  background-color: var(--color-input-bg);
+}
+
+.apply-detail-pager-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.apply-detail-pager-btn:disabled {
+  color: var(--color-disabled);
+  box-shadow: none;
+}
+
+.apply-detail-pager-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .apply-detail-application-body {
-  padding-top: 28px;
-  padding-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
+/* 申請者（丸いアイコン＋メールアドレス・ニックネーム。G054 と同じ、薄い灰色の枠） */
 .apply-detail-applicant {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-  padding-inline: 12px;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: var(--color-content-bg);
 }
 
 .apply-detail-applicant .admin-detail-list {
@@ -155,47 +140,8 @@
   min-width: 0;
 }
 
-.apply-detail-avatar {
-  flex: none;
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border: 1px solid var(--color-disabled);
-  border-radius: var(--radius-card);
-}
-
-.apply-detail-avatar-placeholder {
-  position: relative;
-  overflow: hidden;
-  color: var(--color-required-bg);
-}
-
-.apply-detail-avatar-placeholder::before,
-.apply-detail-avatar-placeholder::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  background: currentColor;
-}
-
-.apply-detail-avatar-placeholder::before {
-  top: 14%;
-  width: 43%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.apply-detail-avatar-placeholder::after {
-  bottom: 0;
-  width: 76%;
-  height: 44%;
-  border-radius: 50% 50% 0 0;
-}
-
-.apply-detail-applicant .admin-detail-row,
-.apply-detail-description .admin-detail-row {
-  padding: 5px 0;
+.apply-detail-applicant .admin-detail-row {
+  padding-block: 4px;
   border: 0;
 }
 
@@ -203,73 +149,21 @@
   width: 112px;
 }
 
-.apply-detail-description {
-  position: relative;
-  padding-inline: 30px;
-}
-
+/* 落としたときの詳細・落とし物の特徴 */
 .apply-detail-description .admin-detail-row dt {
-  width: 110px;
-  text-align: center;
+  width: 140px;
 }
 
-.apply-detail-description .admin-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 0;
-  min-height: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-muted-bg);
-  color: var(--color-text-sub);
-}
-
-.apply-detail-prev {
-  left: 0;
-}
-
-.apply-detail-next {
-  right: 0;
-}
-
+/* 申請写真（2枚ずつ並べて、横にスクロール） */
 .apply-detail-attachments {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   overflow-x: auto;
-  margin: 8px 24px 0;
 }
 
 .apply-detail-attachments .apply-detail-photo {
-  flex: 0 0 calc((100% - 16px) / 2);
+  flex: 0 0 calc((100% - 12px) / 2);
   min-width: 0;
-}
-
-.apply-detail-actions {
-  gap: 0;
-  margin-top: auto;
-  border-top: 1px solid var(--color-border);
-}
-
-.apply-detail-actions .admin-btn {
-  min-height: 54px;
-  border: 0;
-  border-radius: 0;
-  color: var(--color-label);
-}
-
-.apply-detail-actions .admin-btn:focus-visible {
-  outline-offset: -3px;
-}
-
-.apply-detail-actions .apply-detail-approve {
-  background: var(--color-primary-soft);
-}
-
-.apply-detail-actions .apply-detail-reject {
-  border-left: 1px solid var(--color-border);
-  background: var(--color-muted-bg);
 }
 
 @media (max-width: 900px) {
@@ -279,28 +173,14 @@
 }
 
 @media (max-width: 520px) {
-  .apply-detail-applicant {
-    padding-inline: 0;
-  }
-
-  .apply-detail-avatar {
-    width: 52px;
-    height: 52px;
-    border-radius: var(--radius-thumb);
-  }
-
   .apply-detail-description .admin-detail-row,
   .apply-detail-applicant .admin-detail-row {
     flex-direction: column;
     gap: 2px;
   }
 
-  .apply-detail-description .admin-detail-row dt {
+  .apply-detail-description .admin-detail-row dt,
+  .apply-detail-applicant .admin-detail-row dt {
     width: auto;
-    text-align: start;
-  }
-
-  .apply-detail-attachments {
-    margin-inline: 0;
   }
 }
