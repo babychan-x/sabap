@@ -15,6 +15,7 @@ import { formatDateTime } from '../../../utils/date';
 import './StudentMessageDetail.css';
 import ScreenLayout from '../../../components/ScreenLayout';
 import UserAvatar from '../../../components/UserAvatar';
+import { formatFoundLocation } from '../../../utils/postOptions';
 
 // 写真がないとき／読み込めないときの表示
 function ImagePlaceholder() {
@@ -114,7 +115,7 @@ export default function StudentMessageDetail() {
                     <dl className="message-detail-item-list">
                       <div className="message-detail-item-row">
                         <dt>発見場所</dt>
-                        <dd>{item.foundLocation}</dd>
+                        <dd>{formatFoundLocation(item)}</dd>
                       </div>
                       <div className="message-detail-item-row">
                         <dt>発見日時</dt>

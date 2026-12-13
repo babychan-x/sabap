@@ -39,10 +39,10 @@ function MessageCard({ message, onSelect }) {
         <span className="admin-visually-hidden">{message.isRead ? '既読' : '未読'}：</span>
         {/* ニックネームと、未読の印（青い丸。12/11 追加） */}
         <span className="admin-list-card-title-row">
-          <span className="admin-list-card-title">{message.nickname}</span>
+          <span className="admin-list-card-title">{message.senderNickname}</span>
           {!message.isRead && <span className="admin-unread-dot" aria-hidden="true" />}
         </span>
-        <span className="message-list-preview">{message.body}</span>
+        <span className="message-list-preview">{message.messageBody}</span>
         <time className="admin-list-card-meta" dateTime={message.sentAt}>{sentAtFormatter.format(new Date(message.sentAt))}</time>
       </span>
       <ChevronRightIcon />
@@ -77,9 +77,9 @@ export default function AdminMessageList() {
           {messages?.length > 0 && (
             <ul className="admin-grid message-list-grid" aria-label="感謝メッセージ">
               {messages.map((message) => (
-                <li key={message.id}>
+                <li key={message.messageId}>
                   {/* イベント2: 選択したメッセージの G052 を開く。 */}
-                  <MessageCard message={message} onSelect={() => navigate(ROUTES.detail(message.id))} />
+                  <MessageCard message={message} onSelect={() => navigate(ROUTES.detail(message.messageId))} />
                 </li>
               ))}
             </ul>

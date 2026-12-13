@@ -12,6 +12,7 @@ import { getApplication } from '../../../api/applications';
 import { formatDateTime } from '../../../utils/date';
 import './StudentApprovalDetail.css';
 import ScreenLayout from '../../../components/ScreenLayout';
+import { formatFoundLocation } from '../../../utils/postOptions';
 
 // ---------------------------------------------------------------
 // 写真にかさねるスタンプの設定
@@ -181,7 +182,7 @@ export default function StudentApprovalDetail() {
                   </div>
                   <div className="approval-detail-row">
                     <dt>拾得場所</dt>
-                    <dd>{post.foundLocation}</dd>
+                    <dd>{formatFoundLocation(post)}</dd>
                   </div>
                   <div className="approval-detail-row">
                     <dt>特徴</dt>

@@ -8,7 +8,7 @@ import './StudentMyPostEdit.css'
 //
 // 【G030（編集確認画面）との受け渡し】
 //   「確認画面へ」を押すと、入力内容を router の state（form）に入れて G030 へ移る。
-//     form = { itemName, itemCategory, foundAt（'2026-10-12T18:00' の形）, foundLocation, itemStatus, itemDescription,
+//     form = { itemName, itemCategory, foundAt（'2026-10-12T18:00' の形）, building, floor, locationDetail, itemStatus, itemDescription,
 //              postImages: [{ key, url, file? }] }（項目名は mock/myPosts.js と同じ。写真だけ、外す・足すために key と file を持つ）
 //   G030 の「戻る」では、その form を次のように G029 に返すと、入力内容が保持される（設計書どおり）。
 //     navigate(`/mypage/posts/${id}/edit`, { state: { form } })
@@ -18,7 +18,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getMyPost } from '../../../api/myPosts';
 import ScreenLayout from '../../../components/ScreenLayout';
 import SoftBackground from '../../../components/SoftBackground';
-import { BUILDING_FLOORS, CATEGORY_OPTIONS, joinLocation, splitLocation } from '../../../utils/postOptions';
+import { BUILDING_FLOORS, CATEGORY_OPTIONS, toLocationChoices } from '../../../utils/postOptions';
 import './StudentMyPostEdit.css';
 
 // ---------------------------------------------------------------
@@ -74,9 +74,11 @@ function toEditForm(post) {
     itemName: post.itemName,
     itemCategory: post.itemCategory,
     foundAt: post.foundAt.slice(0, 16), // 日時入力欄に合わせて「年-月-日T時:分」にする
-    // 発見場所は、G021 と同じく「号館」と「階数」に分けて選ぶ（12/1）。保存するときに1つの文字列に戻す
-    foundBuilding: splitLocation(post.foundLocation).building,
-    foundFloor: splitLocation(post.foundLocation).floor,
+    // 発見場所は、G021 と同じく「号館」と「階数」に分けて選ぶ（12/1）。選択肢に無い値は空にして、選び直してもらう
+    foundBuilding: toLocationChoices(post.building, post.floor).building,
+    foundFloor: toLocationChoices(post.building, post.floor).floor,
+    // 発見場所の詳細は、この画面に入力欄が無いので、登録済みの値をそのまま残す（12/13。仮）
+    locationDetail: post.locationDetail ?? '',
     // 「現在の保管場所」は、保管場所ステータス（item_status）を選ぶもの（仮。DB のどの列か要確認）
     itemStatus: post.itemStatus,
     itemDescription: post.itemDescription,
@@ -239,9 +241,9 @@ export default function StudentMyPostEdit() {
       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    // 発見場所は「号館＋階数」の1つの文字列にして渡す（G030 の表示と保存に使う。G021 と同じ形）
+    // 発見場所は、号館・階数・詳細の3つのまま渡す（12/13。G030 の表示と保存に使う。DB の3つの列と同じ形）
     navigate(ROUTES.confirm(id), {
-      state: { form: { ...form, foundLocation: joinLocation(form.foundBuilding, form.foundFloor) } },
+      state: { form: { ...form, building: form.foundBuilding, floor: form.foundFloor } },
     });
   };
 

@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
 import { getApplicationItems } from '../../../api/applications'
 import { daysUntil, formatDateTime } from '../../../utils/date'
+import { formatFoundLocation } from '../../../utils/location'
 import './AdminApplyList.css'
 
 // ---------------------------------------------------------------
@@ -100,7 +101,7 @@ export default function AdminApplyList() {
                         <p className="admin-list-card-title">{item.itemName}</p>
                         {/* カテゴリー / 拾得日時 / 拾得場所（画像 G049 の並び） */}
                         <p className="admin-list-card-meta">
-                          {item.itemCategory} / {formatDateTime(item.foundAt)} / {item.foundLocation}
+                          {item.itemCategory} / {formatDateTime(item.foundAt)} / {formatFoundLocation(item)}
                         </p>
                         <p className={`apply-list-deadline ${deadlineSoon ? 'soon' : ''}`}>
                           <span className="apply-list-deadline-label">保管期限</span>

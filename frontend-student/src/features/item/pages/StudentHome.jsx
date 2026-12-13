@@ -12,6 +12,7 @@ import { daysUntil, formatDateTime } from '../../../utils/date';
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels';
 import ScreenLayout from '../../../components/ScreenLayout';
 import SoftBackground from '../../../components/SoftBackground';
+import { formatFoundLocation } from '../../../utils/postOptions';
 import './StudentHome.css';
 
 // 保管場所ステータス → バッジの色のクラス
@@ -226,7 +227,7 @@ export default function StudentHome() {
                   </span>
                   <span className="home-item-meta-part home-item-meta-place">
                     <PinIcon />
-                    <span>{item.foundLocation}</span>
+                    <span>{formatFoundLocation(item)}</span>
                   </span>
                 </p>
                 <div className="home-item-badges">

@@ -6,6 +6,9 @@ import AdminHeader from '../../../components/AdminHeader'
 import { ImageIcon } from '../../../components/AdminIcons'
 import AdminMessageHide from '../dialogs/AdminMessageHide'
 import AdminMessageHideComplete from '../dialogs/AdminMessageHideComplete'
+import { formatFoundLocation } from '../../../utils/location'
+import { formatDateTime } from '../../../utils/date'
+import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './AdminMessageDetail.css'
 
 const ROUTES = { list: '/messages' }
@@ -92,14 +95,14 @@ function MessageCards({ message, onDelete, deleteButton }) {
   return (
     <div className="message-detail-grid">
       <section className="admin-card message-detail-item">
-        <ItemPhotos name={item.name} photos={item.photos} />
-        <h2 className="admin-detail-title">{item.name}</h2>
+        <ItemPhotos name={item.itemName} photos={item.postImageUrls} />
+        <h2 className="admin-detail-title">{item.itemName}</h2>
         <DetailRows rows={[
-          ['カテゴリー', item.category],
-          ['拾得日時', item.foundDateTime],
-          ['拾得場所', item.foundPlace],
-          ['保管場所', [item.storageStatus, item.storageNote].filter(Boolean).join('\n')],
-          ['特徴', item.feature?.trim() || '特になし'],
+          ['カテゴリー', item.itemCategory],
+          ['拾得日時', formatDateTime(item.foundAt)],
+          ['拾得場所', formatFoundLocation(item)], // 号館・階数・詳細の3つをつなげる（12/13）
+          ['保管場所', STORAGE_STATUS_LABELS[item.itemStatus] ?? ''], // （補足欄 storageNote は DB の列が削除されたのでやめた。12/13）
+          ['特徴', item.itemDescription?.trim() || '特になし'],
         ]} />
       </section>
       <section className="admin-card message-detail-message">
@@ -112,12 +115,12 @@ function MessageCards({ message, onDelete, deleteButton }) {
                 : <span className="admin-avatar-placeholder" />}
             </span>
             <DetailRows rows={[
-              ['メールアドレス', message.email],
-              ['ニックネーム', message.nickname],
+              ['メールアドレス', message.senderEmail],
+              ['ニックネーム', message.senderNickname],
             ]} />
           </div>
           <div className="message-detail-body">
-            <DetailRows rows={[['内容', message.body]]} />
+            <DetailRows rows={[['内容', message.messageBody]]} />
           </div>
           <time className="message-detail-time" dateTime={message.sentAt}>
             {sentAtFormatter.format(new Date(message.sentAt))}

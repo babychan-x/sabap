@@ -24,18 +24,29 @@ export const BUILDING_FLOORS = {
   'その他': ['屋外', 'その他'],
 }
 
-// 発見場所は「号館＋全角スペース＋階数」の1つの文字列で保存する（例: 2号館と3階 → '2号館' + 全角スペース + '3階'。G021 と同じ形）
-const LOCATION_SEPARATOR = '　' // 全角スペース
+// ---------- 発見場所 ----------
+// 12/13: DB の変更（12/07）で、発見場所は3つの列に分かれた。保存も受け渡しも、3つのまま扱う:
+//   building（号館。必須） ← lost_item_posts.building
+//   floor（階数。必須）    ← lost_item_posts.floor
+//   locationDetail（詳細。任意。未入力は空文字） ← lost_item_posts.location_detail
+// 前は「号館＋全角スペース＋階数」の1つの文字（foundLocation）にくっつけて保存していた（joinLocation・splitLocation。12/13 にやめた）。
 
-export function joinLocation(building, floor) {
-  return `${building}${LOCATION_SEPARATOR}${floor}`
+const LOCATION_SEPARATOR = '　' // 画面に出すときの区切り（全角スペース。前と同じ）
+
+// 発見場所を、画面に出す1行の文字にする（例: 2号館・3階・エレベーターの前 → 「2号館 3階 エレベーターの前」。区切りは全角スペース）。発見場所を出す画面は、全部これを使う。
+// 【仮】詳細が入っているときは、号館・階数の「その他」は出さない（例: その他・その他・体育館 → 「体育館」。
+//       「その他 その他 体育館」だと読みにくいため。設計書に表示のきまりは無い。12/13）
+// 投稿がまだ読み込めていない（null・undefined）ときは、空の文字を返す
+export function formatFoundLocation(post) {
+  const { building, floor, locationDetail } = post ?? {}
+  const detail = (locationDetail ?? '').trim()
+  const parts = [building, floor].filter((part) => part && !(detail && part === 'その他'))
+  return [...parts, detail].filter(Boolean).join(LOCATION_SEPARATOR)
 }
 
-// 保存されている発見場所を、号館と階数に分ける。
-// 一覧にない号館（前の形の仮データ「体育館」など）は、号館を空にする（編集画面で選び直してもらう）。
-// 階数が一覧にないとき（「4号館」だけのときなど）は、階数を空にする。
-export function splitLocation(location = '') {
-  const [building = '', floor = ''] = location.split(LOCATION_SEPARATOR)
+// 保存されている号館・階数を、選択肢（BUILDING_FLOORS）で選べる値にする（編集画面 G029 の初めの値に使う）。
+// 一覧にない号館は空にする（選び直してもらう）。階数がその号館の一覧にないときは、階数を空にする。
+export function toLocationChoices(building = '', floor = '') {
   if (!Object.hasOwn(BUILDING_FLOORS, building)) return { building: '', floor: '' }
   return { building, floor: BUILDING_FLOORS[building].includes(floor) ? floor : '' }
 }

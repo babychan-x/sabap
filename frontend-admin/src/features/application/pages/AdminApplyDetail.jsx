@@ -8,6 +8,9 @@ import AdminApprove from '../dialogs/AdminApprove'
 import AdminApproveComplete from '../dialogs/AdminApproveComplete'
 import AdminReject from '../dialogs/AdminReject'
 import AdminRejectComplete from '../dialogs/AdminRejectComplete'
+import { formatFoundLocation } from '../../../utils/location'
+import { formatDateTime } from '../../../utils/date'
+import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './AdminApplyDetail.css'
 
 const ROUTES = { list: '/applications' }
@@ -46,7 +49,7 @@ function DetailPhoto({ src, alt }) {
 function ItemCard({ item }) {
   const [photoIndex, setPhotoIndex] = useState(0)
   const touchStart = useRef(null)
-  const photos = item.photos ?? []
+  const photos = item.postImageUrls ?? []
 
   // イベント2: スワイプで落とし物の画像と位置表示を切り替える。
   function movePhoto(offset) {
@@ -74,7 +77,7 @@ function ItemCard({ item }) {
         onTouchEnd={endSwipe}
         onTouchCancel={() => { touchStart.current = null }}
       >
-        <DetailPhoto key={photoIndex} src={photos[photoIndex]} alt={`${item.name}の写真 ${photoIndex + 1}`} />
+        <DetailPhoto key={photoIndex} src={photos[photoIndex]} alt={`${item.itemName}の写真 ${photoIndex + 1}`} />
       </div>
       {photos.length > 1 && (
         <div className="admin-photo-dots" role="group" aria-label="落とし物の写真を切り替える">
@@ -89,19 +92,14 @@ function ItemCard({ item }) {
           ))}
         </div>
       )}
-      <h2 className="admin-detail-title apply-detail-item-name">{item.name}</h2>
+      <h2 className="admin-detail-title apply-detail-item-name">{item.itemName}</h2>
       <DetailRows rows={[
-        ['カテゴリー', item.category],
-        ['拾得日時', item.foundDateTime],
-        ['拾得場所', item.foundPlace],
-        ['保管場所', (
-          <>
-            {item.storageStatus}
-            {item.storageNote && <span className="apply-detail-storage-note">{item.storageNote}</span>}
-          </>
-        )],
-        ['特徴', item.feature?.trim() || '特になし'],
-        ['保管期限', `${item.storageDeadline} まで`],
+        ['カテゴリー', item.itemCategory],
+        ['拾得日時', formatDateTime(item.foundAt)],
+        ['拾得場所', formatFoundLocation(item)], // 号館・階数・詳細の3つをつなげる（12/13）
+        ['保管場所', STORAGE_STATUS_LABELS[item.itemStatus] ?? ''], // （補足欄 storageNote は DB の列が削除されたのでやめた。12/13）
+        ['特徴', item.itemDescription?.trim() || '特になし'],
+        ['保管期限', `${formatDateTime(item.storageDeadline)} まで`],
       ]} />
     </section>
   )
@@ -112,7 +110,7 @@ function ApplicationCards({ item, applications, onOpenDialog }) {
   const application = applications[index]
 
   function openDialog(kind, trigger) {
-    onOpenDialog({ kind, trigger, applicationId: application.id, itemName: item.name, nickname: application.nickname })
+    onOpenDialog({ kind, trigger, applicationId: application.applicationId, itemName: item.itemName, nickname: application.nickname })
   }
 
   return (
@@ -150,14 +148,14 @@ function ApplicationCards({ item, applications, onOpenDialog }) {
               </div>
               <div className="apply-detail-description">
                 <DetailRows rows={[
-                  ['落としたときの詳細', application.detail],
-                  ['落とし物の特徴', application.feature],
+                  ['落としたときの詳細', application.lostDetail],
+                  ['落とし物の特徴', application.itemFeatures],
                 ]} />
               </div>
               {/* イベント7: 添付写真をスクロールして確認する。 */}
-              {application.photos?.length > 0 && (
+              {application.applicationImageUrls?.length > 0 && (
                 <div key={index} className="apply-detail-attachments" role="region" aria-label="申請写真" tabIndex={0}>
-                  {application.photos.slice(0, 4).map((src, photo) => (
+                  {application.applicationImageUrls.slice(0, 4).map((src, photo) => (
                     <DetailPhoto key={photo} src={src} alt={`申請写真 ${photo + 1}`} />
                   ))}
                 </div>

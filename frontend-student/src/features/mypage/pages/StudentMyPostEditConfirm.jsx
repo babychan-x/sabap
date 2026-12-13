@@ -5,7 +5,7 @@
 //
 // 【G029（投稿編集画面）との受け渡し】
 //   G029 から router の state で form を受け取る。
-//     form = { itemName, itemCategory, foundAt（'2026-10-12T18:00' の形）, foundLocation, itemStatus, itemDescription,
+//     form = { itemName, itemCategory, foundAt（'2026-10-12T18:00' の形）, building, floor, locationDetail, itemStatus, itemDescription,
 //              postImages: [{ key, url, file? }] }（項目名は mock/myPosts.js と同じ）
 //   「戻る」では、同じ form を state で G029 に返す（G029 の入力内容が残る。設計書どおり）。
 //   replace: true にして、G029 → G030 → G029 と履歴が増えていかないようにする。
@@ -16,6 +16,7 @@ import { updateMyPost } from '../../../api/myPosts'
 import PhotoSlider from '../../../components/PhotoSlider'
 import { formatDateTime } from '../../../utils/date'
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
+import { formatFoundLocation } from '../../../utils/postOptions'
 import './StudentMyPostEditConfirm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
 import SoftBackground from '../../../components/SoftBackground'
@@ -116,7 +117,7 @@ export default function StudentMyPostEditConfirm() {
               {/* 入出力項目7: 拾得場所 */}
               <div className="my-post-edit-confirm-row">
                 <dt>拾得場所</dt>
-                <dd>{form.foundLocation}</dd>
+                <dd>{formatFoundLocation(form)}</dd>
               </div>
               {/* 入出力項目8: 保管場所（G029 で選んだもの） */}
               <div className="my-post-edit-confirm-row">

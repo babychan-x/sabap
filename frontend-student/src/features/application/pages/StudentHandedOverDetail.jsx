@@ -10,6 +10,7 @@ import PhotoSlider from '../../../components/PhotoSlider'
 import { formatDateTime } from '../../../utils/date'
 import './StudentHandedOverDetail.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import { formatFoundLocation } from '../../../utils/postOptions'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -132,7 +133,7 @@ export default function StudentHandedOverDetail() {
                     {/* 入出力項目8: 拾得場所 */}
                     <div className="handed-over-row">
                       <dt>拾得場所</dt>
-                      <dd>{item?.foundLocation}</dd>
+                      <dd>{formatFoundLocation(item)}</dd>
                     </div>
                     {/* 入出力項目9: 特徴（未入力なら「特になし」） */}
                     <div className="handed-over-row">

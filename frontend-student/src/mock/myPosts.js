@@ -8,7 +8,10 @@
 //   itemName        落とし物名                   ← lost_item_posts.item_name（50文字まで）
 //   itemCategory    落とし物のカテゴリー         ← lost_item_posts.category
 //   foundAt         拾得日時（ISO形式の文字列）  ← lost_item_posts.found_at
-//   foundLocation   拾得場所                     ← lost_item_posts.location
+//   building        発見場所の号館（必須）       ← lost_item_posts.building
+//   floor           発見場所の階数（必須）       ← lost_item_posts.floor
+//   locationDetail  発見場所の詳細（任意。未入力は空文字） ← lost_item_posts.location_detail
+//                   ※ 12/13: DB の変更（12/07）に合わせて、前の foundLocation（1つの文字）を3つに分けた（mock/items.js と同じ）
 //   itemStatus      保管場所ステータス           ← lost_item_posts.item_status（NOT_ARRIVED / ARRIVED / RETURNED / DISPOSED）
 //   itemDescription 特徴（未入力は空文字）       ← lost_item_posts.description（200文字まで）
 //   storageDeadline 保管期限（ISO形式の文字列）  ← ※ DB に列が無い（要確認。docs の data_flow_student.md §8）
@@ -20,7 +23,7 @@
 // ※ この配列は、api/myPosts.js の削除・編集（モック）で書き換わる（ページを再読み込みすると元に戻る）。
 
 // 12/1: カテゴリーと発見場所（号館＋階数）を、投稿画面（G021）と同じ選択肢の形にした（utils/postOptions.js）。
-//       「体育館」「食堂」「図書館」は選択肢にないので、そのまま（編集画面では号館を選び直す）。
+//       「体育館」「食堂」「図書館」は選択肢にないので、12/13 に号館・階数を「その他」、詳細を場所の名前にした（仮）。
 // 写真は、名前・特徴に合う写真を Unsplash（無料で使ってよい写真サービス。Unsplash ライセンス）から選んだもの（12/1）。
 // 商品写真のようなものではなく、机・床・ベンチなどに置いてある物をそのまま撮ったような写真を選んだ。
 // ほかの物（パソコン・時計・花など）が一緒に写っていない、その落とし物だけの写真にした。
@@ -33,7 +36,9 @@ export const mockMyPosts = [
     itemName: '眼鏡',
     itemCategory: '生活用品',
     foundAt: '2026-10-12T18:00:00',
-    foundLocation: '4号館　3階',
+    building: '4号館',
+    floor: '3階',
+    locationDetail: '',
     itemStatus: 'NOT_ARRIVED',
     itemDescription: '',
     storageDeadline: '2027-10-12T23:59:00',
@@ -46,7 +51,9 @@ export const mockMyPosts = [
     itemName: 'ボールペン三本',
     itemCategory: 'その他',
     foundAt: '2026-10-12T15:00:00',
-    foundLocation: '2号館　1階',
+    building: '2号館',
+    floor: '1階',
+    locationDetail: '',
     itemStatus: 'NOT_ARRIVED',
     itemDescription: 'ピンク・水色・緑のペンが1本ずつ', // 12/1: 写真に合わせて黄色→緑
     storageDeadline: '2027-10-12T23:59:00',
@@ -59,7 +66,9 @@ export const mockMyPosts = [
     itemName: '折りたたみ傘(黒)', // 12/1: 写真に合わせて(白)→(黒)
     itemCategory: '生活用品',
     foundAt: '2026-09-12T13:00:00',
-    foundLocation: '体育館',
+    building: 'その他',
+    floor: 'その他',
+    locationDetail: '体育館',
     itemStatus: 'ARRIVED',
     itemDescription: '',
     storageDeadline: '2027-09-12T23:59:00',
@@ -72,7 +81,9 @@ export const mockMyPosts = [
     itemName: '水筒ボトル(透明)',
     itemCategory: 'その他',
     foundAt: '2026-06-12T13:00:00',
-    foundLocation: '体育館',
+    building: 'その他',
+    floor: 'その他',
+    locationDetail: '体育館',
     itemStatus: 'RETURNED',
     itemDescription: '蓋にコルクが付いている',
     storageDeadline: '2027-06-12T23:59:00',
@@ -85,7 +96,9 @@ export const mockMyPosts = [
     itemName: 'キーホルダーと鍵',
     itemCategory: 'その他',
     foundAt: '2026-03-11T13:00:00',
-    foundLocation: '1号館　2階',
+    building: '1号館',
+    floor: '2階',
+    locationDetail: '',
     itemStatus: 'ARRIVED',
     itemDescription: 'クマのキーホルダーと鍵2本',
     storageDeadline: '2027-03-11T23:59:00',
@@ -98,7 +111,9 @@ export const mockMyPosts = [
     itemName: '充電ケーブル',
     itemCategory: 'その他',
     foundAt: '2026-06-12T13:00:00',
-    foundLocation: '食堂',
+    building: 'その他',
+    floor: 'その他',
+    locationDetail: '食堂',
     itemStatus: 'NOT_ARRIVED',
     itemDescription: 'ケーブルは白色',
     storageDeadline: '2027-06-12T23:59:00',
@@ -113,7 +128,9 @@ export const mockMyPosts = [
     itemName: '英単語ターゲット1900',
     itemCategory: 'その他',
     foundAt: '2026-10-10T16:30:00',
-    foundLocation: '図書館',
+    building: 'その他',
+    floor: 'その他',
+    locationDetail: '図書館',
     itemStatus: 'RETURNED',
     itemDescription: '表紙に付箋がたくさん貼ってある',
     storageDeadline: '2027-10-10T23:59:00',
@@ -126,7 +143,9 @@ export const mockMyPosts = [
     itemName: 'ワイヤレスイヤホン（白）',
     itemCategory: 'その他',
     foundAt: '2026-09-08T12:00:00',
-    foundLocation: '5号館　1階',
+    building: '5号館',
+    floor: '1階',
+    locationDetail: '',
     itemStatus: 'RETURNED',
     itemDescription: '充電ケースに入っている',
     storageDeadline: '2027-09-08T23:59:00',
@@ -139,7 +158,9 @@ export const mockMyPosts = [
     itemName: 'クマのぬいぐるみ',
     itemCategory: 'その他',
     foundAt: '2026-06-05T17:00:00',
-    foundLocation: '体育館',
+    building: 'その他',
+    floor: 'その他',
+    locationDetail: '体育館',
     itemStatus: 'RETURNED',
     itemDescription: '手のひらくらいの大きさ',
     storageDeadline: '2027-06-05T23:59:00',

@@ -11,6 +11,7 @@ import ScreenLayout from '../../../components/ScreenLayout'
 import SoftBackground from '../../../components/SoftBackground'
 import PhotoSlider from '../../../components/PhotoSlider'
 import { createItem } from '../../../api/items'
+import { formatFoundLocation } from '../../../utils/postOptions'
 
 // 発見日時の表示形式を変更（2026-10-13T16:00 → 2026/10/13 16:00）
 const formatDateTime = (dateTime) => {
@@ -27,7 +28,6 @@ export default function StudentPostItemConfirm() {
     // 項目名は G021 の previousData のところに書いてある（11/27 にそろえた）
     itemCategory: category = '',
     foundAt: foundDateTime = '',
-    foundLocation: foundPlace = '',
     itemStatus: storageStatus = '',
     itemName = '',
     itemDescription: feature = '',
@@ -65,7 +65,7 @@ export default function StudentPostItemConfirm() {
   // G021へ戻る（入力内容を保持）
   // G021 から受け取った入力内容を、全部そのまま返す（11/27 修正）。
   //   前は7つの項目だけを返していたので、G021 の「建物」「階」「場所の詳しい説明」
-  //   （foundBuilding・foundFloor・foundPlaceDetail）が、戻ったときに消えていた。
+  //   （今の項目名は building・floor・locationDetail。12/13）が、戻ったときに消えていた。
   const back = () => {
     navigate('/post', {
       replace: true,
@@ -96,7 +96,8 @@ export default function StudentPostItemConfirm() {
   const rows = [
     { id: 'category', label: 'カテゴリー', value: category || '－' },
     { id: 'foundDateTime', label: '発見日時', value: formatDateTime(foundDateTime) },
-    { id: 'foundPlace', label: '拾得場所', value: foundPlace || '－' },
+    // 発見場所は、号館・階数・詳細の3つをつなげて出す（12/13。前は号館と階数だけで、詳細は出ていなかった）
+    { id: 'foundPlace', label: '拾得場所', value: formatFoundLocation(location.state) || '－' },
     { id: 'storageStatus', label: '保管場所', value: storageStatus || '－' },
     { id: 'feature', label: '特徴', value: feature.trim() || '特になし' },
   ]

@@ -10,6 +10,9 @@ import AdminHandoverConfirm from '../dialogs/AdminHandoverConfirm'
 import AdminHandoverComplete from '../dialogs/AdminHandoverComplete'
 import AdminHandoverReleaseConfirm from '../dialogs/AdminHandoverReleaseConfirm'
 import AdminHandoverReleaseComplete from '../dialogs/AdminHandoverReleaseComplete'
+import { formatFoundLocation } from '../../../utils/location'
+import { formatDateTime } from '../../../utils/date'
+import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './AdminHandoverDetail.css'
 
 const ROUTES = { list: '/handovers' }
@@ -90,15 +93,15 @@ function HandoverCards({ detail, onOpen }) {
   return (
     <div className="handover-detail-grid">
       <section className="admin-card handover-detail-item">
-        <ItemPhotos name={item.name} photos={item.photos} />
-        <h2 className="admin-detail-title">{item.name}</h2>
+        <ItemPhotos name={item.itemName} photos={item.postImageUrls} />
+        <h2 className="admin-detail-title">{item.itemName}</h2>
         <DetailRows rows={[
-          ['カテゴリー', item.category],
-          ['発見日時', item.foundDateTime],
-          ['発見場所', item.foundPlace],
-          ['保管場所', [item.storageStatus, item.storageNote].filter(Boolean).join('\n')],
-          ['特徴', item.feature?.trim() || '特になし'],
-          ['保管期限', `${item.storageDeadline} まで`],
+          ['カテゴリー', item.itemCategory],
+          ['発見日時', formatDateTime(item.foundAt)],
+          ['発見場所', formatFoundLocation(item)], // 号館・階数・詳細の3つをつなげる（12/13）
+          ['保管場所', STORAGE_STATUS_LABELS[item.itemStatus] ?? ''], // （補足欄 storageNote は DB の列が削除されたのでやめた。12/13）
+          ['特徴', item.itemDescription?.trim() || '特になし'],
+          ['保管期限', `${formatDateTime(item.storageDeadline)} まで`],
         ]} />
       </section>
       <section className="admin-card handover-detail-applicant">
@@ -116,8 +119,8 @@ function HandoverCards({ detail, onOpen }) {
             ]} />
           </div>
           <DetailRows rows={[
-            ['落としたときの詳細', applicant.detail],
-            ['落とし物の特徴', applicant.feature],
+            ['落としたときの詳細', applicant.lostDetail],
+            ['落とし物の特徴', applicant.itemFeatures],
           ]} />
         <div className="admin-card-actions">
           {/* イベント2〜4: 受け渡し状況に応じた確認ダイアログを開く。 */}
@@ -205,13 +208,13 @@ function HandoverDetailPage({ id }) {
       </div>
       {dialog?.targetTab && (
         <CompleteDialog
-          itemName={detail.item.name}
+          itemName={detail.item.itemName}
           onBack={() => navigate(`${ROUTES.list}?tab=${dialog.targetTab}`, { replace: true })}
         />
       )}
       {ConfirmDialog && !dialog.targetTab && (
         <ConfirmDialog
-          itemName={detail.item.name}
+          itemName={detail.item.itemName}
           nickname={detail.applicant.nickname}
           onClose={closeDialog}
           onConfirm={confirmAction}
