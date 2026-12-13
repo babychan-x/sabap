@@ -7,7 +7,11 @@
 //   itemName          落とし物名                     ← lost_item_posts.item_name
 //   itemCategory      カテゴリー                     ← lost_item_posts.category
 //   foundAt           拾得日時（ISO形式の文字列）    ← lost_item_posts.found_at
-//   foundLocation     拾得場所                       ← lost_item_posts.location
+//   building          発見場所の号館（必須）         ← lost_item_posts.building
+//   floor             発見場所の階数（必須）         ← lost_item_posts.floor
+//   locationDetail    発見場所の詳細（任意。未入力は空文字） ← lost_item_posts.location_detail
+//                     ※ 12/13: DB の変更（12/07）に合わせて、前の foundLocation（1つの文字）を3つに分けた（学生用と同じ）。
+//                       画面に出すときは utils/location.js の formatFoundLocation でつなげる
 //   storageDeadline   保管期限（ISO形式の文字列）    ← ※ DB に列が無い（要確認。学生用と同じ）
 //   postImageUrls     写真のURLの配列（0〜4枚）      ← post_images.image_path
 //   applicationCount  この落とし物への受け取り申請の件数 ← applications の行数（数え方・どの状況の申請を数えるかは未確認。仮）
@@ -22,7 +26,9 @@ export const mockApplicationItems = [
     itemName: '黒い折り畳み財布',
     itemCategory: '貴重品',
     foundAt: '2026-10-13T16:00:00',
-    foundLocation: '1号館',
+    building: '1号館',
+    floor: '1階',
+    locationDetail: '',
     storageDeadline: '2027-10-12T23:59:00',
     postImageUrls: [unsplash('1579014134953-1580d7f123f3')],
     applicationCount: 2, // G050 の仮データ（りんご・うたろう）と同じ件数
@@ -32,7 +38,9 @@ export const mockApplicationItems = [
     itemName: 'iPhone（白）',
     itemCategory: '電子機器',
     foundAt: '2026-10-12T15:00:00',
-    foundLocation: '2号館 3階',
+    building: '2号館',
+    floor: '3階',
+    locationDetail: '',
     storageDeadline: '2027-10-11T23:59:00',
     postImageUrls: [unsplash('1736173155811-e8142fd553ee')],
     applicationCount: 2,
@@ -42,7 +50,9 @@ export const mockApplicationItems = [
     itemName: '二つ折り財布（こげ茶）',
     itemCategory: '貴重品',
     foundAt: '2026-10-13T15:00:00',
-    foundLocation: '2号館',
+    building: '2号館',
+    floor: '1階',
+    locationDetail: '',
     storageDeadline: '2027-10-12T23:59:00',
     postImageUrls: [unsplash('1531190260877-c8d11eb5afaf')],
     applicationCount: 1,
@@ -52,7 +62,9 @@ export const mockApplicationItems = [
     itemName: 'ピンクの財布',
     itemCategory: '貴重品',
     foundAt: '2025-12-11T14:00:00',
-    foundLocation: '体育館',
+    building: 'その他',
+    floor: 'その他',
+    locationDetail: '体育館',
     storageDeadline: '2026-12-10T23:59:00', // 保管期限が近い（30日以内）ものの確認用
     postImageUrls: [unsplash('1634474588488-9107cd14e9f5')],
     applicationCount: 1,
@@ -62,7 +74,9 @@ export const mockApplicationItems = [
     itemName: 'ペンケース（花柄）',
     itemCategory: '文具・書籍',
     foundAt: '2026-11-27T12:10:00',
-    foundLocation: '2号館　1階',
+    building: '2号館',
+    floor: '1階',
+    locationDetail: '',
     storageDeadline: '2027-11-26T23:59:00',
     postImageUrls: [unsplash('1606417465691-cd430ee3f624')],
     applicationCount: 1,
@@ -72,7 +86,9 @@ export const mockApplicationItems = [
     itemName: 'USBメモリ（青）',
     itemCategory: '電子機器',
     foundAt: '2026-11-29T17:40:00',
-    foundLocation: '5号館　2階',
+    building: '5号館',
+    floor: '2階',
+    locationDetail: '',
     storageDeadline: '2027-11-28T23:59:00',
     postImageUrls: [], // 写真がないカードの確認用
     applicationCount: 3,

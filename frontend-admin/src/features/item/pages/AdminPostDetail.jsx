@@ -8,6 +8,9 @@ import AdminHidePostConfirm from '../dialogs/AdminHidePostConfirm'
 import AdminHidePostComplete from '../dialogs/AdminHidePostComplete'
 import AdminUnhidePostConfirm from '../dialogs/AdminUnhidePostConfirm'
 import AdminUnhidePostComplete from '../dialogs/AdminUnhidePostComplete'
+import { formatFoundLocation } from '../../../utils/location'
+import { formatDateTime } from '../../../utils/date'
+import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './AdminPostDetail.css'
 
 const ROUTES = { list: '/posts', hiddenList: '/posts?tab=hidden' }
@@ -65,20 +68,20 @@ function PostPhotos({ photos = [], name }) {
 
 function PostCard({ post, actionRef, onOpen }) {
   const rows = [
-    ['カテゴリー', post.category],
-    ['拾得日時', post.foundDateTime],
-    ['拾得場所', post.foundPlace],
-    ['保管場所', [post.storageStatus, post.storageNote].filter(Boolean).join('\n')],
-    ['特徴', post.feature?.trim() || '特になし'],
-    ['保管期限', `${post.storageDeadline} まで`],
+    ['カテゴリー', post.itemCategory],
+    ['拾得日時', formatDateTime(post.foundAt)],
+    ['拾得場所', formatFoundLocation(post)], // 号館・階数・詳細の3つをつなげる（12/13）
+    ['保管場所', STORAGE_STATUS_LABELS[post.itemStatus] ?? ''], // （補足欄 storageNote は DB の列が削除されたのでやめた。12/13）
+    ['特徴', post.itemDescription?.trim() || '特になし'],
+    ['保管期限', `${formatDateTime(post.storageDeadline)} まで`],
   ]
 
   return (
     <section className="admin-card post-detail-card">
       <div className="post-detail-grid">
-        <PostPhotos photos={post.photos} name={post.name} />
+        <PostPhotos photos={post.postImageUrls} name={post.itemName} />
         <div>
-          <h2 className="admin-detail-title post-detail-title">{post.name}</h2>
+          <h2 className="admin-detail-title post-detail-title">{post.itemName}</h2>
           <dl className="admin-detail-list">
             {rows.map(([label, value]) => (
               <div key={label} className="admin-detail-row">

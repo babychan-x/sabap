@@ -14,6 +14,7 @@ import { daysUntil, formatDateTime } from '../../../utils/date'
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './StudentApplyResultDetail.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import { formatFoundLocation } from '../../../utils/postOptions'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -193,7 +194,7 @@ export default function StudentApplyResultDetail() {
                   {/* 入出力項目8: 拾得場所 */}
                   <div className="apply-result-row">
                     <dt>拾得場所</dt>
-                    <dd>{post.foundLocation}</dd>
+                    <dd>{formatFoundLocation(post)}</dd>
                   </div>
                   {/* 入出力項目9: 保管場所。設計書は「ステータスと補足欄を併せて表示」だが、
                       G017 と同じく、ステータスだけを出す（12/1 のユーザーの判断に合わせた） */}

@@ -4,6 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getHandovers } from '../../../api/handovers'
 import AdminHeader from '../../../components/AdminHeader'
 import { ChevronRightIcon, ImageIcon } from '../../../components/AdminIcons'
+import { formatFoundLocation } from '../../../utils/location'
+import { formatDateTime } from '../../../utils/date'
 import './AdminHandoverList.css'
 
 const ROUTES = {
@@ -27,23 +29,23 @@ function HandoverCard({ item, onSelect }) {
       onClick={onSelect}
     >
       <span className="admin-thumb handover-list-thumb" aria-hidden="true">
-        {item.imageUrl && !imageFailed
-          ? <img src={item.imageUrl} alt="" onError={() => setImageFailed(true)} />
+        {item.postImageUrls?.[0] && !imageFailed
+          ? <img src={item.postImageUrls[0]} alt="" onError={() => setImageFailed(true)} />
           : <ImageIcon />}
       </span>
       <span className="admin-list-card-body">
         <span className="admin-visually-hidden">{item.isRead ? '既読' : '未読'}：</span>
         {/* 名前と、未読の印（青い丸。12/11 追加。前は既読のカードを灰色にするだけだった） */}
         <span className="admin-list-card-title-row">
-          <span className="admin-list-card-title">{item.name}</span>
+          <span className="admin-list-card-title">{item.itemName}</span>
           {!item.isRead && <span className="admin-unread-dot" aria-hidden="true" />}
         </span>
         <span className="admin-list-card-meta handover-list-summary">
-          {item.category} / {item.foundDateTime} / {item.foundPlace}
+          {item.itemCategory} / {formatDateTime(item.foundAt)} / {formatFoundLocation(item)}
         </span>
         <span className="handover-list-deadline">
           <span className="handover-list-deadline-label">保管期限</span>
-          {item.storageDeadline} まで
+          {formatDateTime(item.storageDeadline)} まで
         </span>
       </span>
       <ChevronRightIcon />
@@ -70,8 +72,8 @@ function HandoverCards({ status, label, onSelect }) {
   return (
     <ul className="admin-grid handover-list-grid" aria-label={`${label}の落とし物`}>
       {result.items.map((item) => (
-        <li key={item.id}>
-          <HandoverCard item={item} onSelect={() => onSelect(item.id)} />
+        <li key={item.handoverId}>
+          <HandoverCard item={item} onSelect={() => onSelect(item.handoverId)} />
         </li>
       ))}
     </ul>

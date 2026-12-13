@@ -14,40 +14,51 @@ export async function getApplicationItems() {
 }
 
 // G050 の表示確認用データ（仮）。画像は学生側の既存モックと同じ Unsplash のサンプルを使用する。
+// 12/13: 項目名を DB の列が分かる名前にそろえた（名前は仮。API の JSON はバックエンドと合わせる）:
+//   item（落とし物）: api/posts.js と同じ名前（postId・itemName・itemCategory・foundAt・building・floor・locationDetail・itemStatus・itemDescription・storageDeadline・postImageUrls）
+//   applications（申請）:
+//     applicationId        申請ID ← applications.application_id（前は id）
+//     applicationStatus    申請状況（PENDING など） ← applications.application_status（前は status）
+//     email・nickname      申請した学生 ← users.email・nickname
+//     lostDetail           落としたときの詳細 ← applications.lost_detail（前は detail）
+//     itemFeatures         落とし物の特徴 ← applications.item_features（前は feature）
+//     applicationImageUrls 申請の写真 ← application_images.image_path（前は photos）
 const walletPhotos = ['1579014134953-1580d7f123f3', '1531190260877-c8d11eb5afaf'].map(
   (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`,
 )
 
 const mockDetail = {
   item: {
-    name: '黒い折り畳み財布',
-    category: '財布',
-    foundDateTime: '2026/10/13 16:00',
-    foundPlace: '1号館',
-    storageStatus: '学生厚生到着済み',
-    storageNote: '窓口で保管中',
-    feature: '',
-    storageDeadline: '2027/10/12 23:59',
-    photos: walletPhotos,
+    postId: 1,
+    itemName: '黒い折り畳み財布',
+    itemCategory: '財布',
+    foundAt: '2026-10-13T16:00:00',
+    building: '1号館',
+    floor: '1階',
+    locationDetail: '',
+    itemStatus: 'ARRIVED',
+    itemDescription: '',
+    storageDeadline: '2027-10-12T23:59:00',
+    postImageUrls: walletPhotos,
   },
   applications: [
     {
-      id: 1,
-      status: 'PENDING',
+      applicationId: 1,
+      applicationStatus: 'PENDING',
       email: 'ringo@example.com',
       nickname: 'りんご',
-      detail: '15:30頃、1号館の演習室で講義を受けていました。休憩時間に財布を出したので、机の上に置いたまま退出したかもしれません。',
-      feature: '黒色の二つ折り財布で、角に少し擦れがあります。',
-      photos: [...walletPhotos, ...walletPhotos],
+      lostDetail: '15:30頃、1号館の演習室で講義を受けていました。休憩時間に財布を出したので、机の上に置いたまま退出したかもしれません。',
+      itemFeatures: '黒色の二つ折り財布で、角に少し擦れがあります。',
+      applicationImageUrls: [...walletPhotos, ...walletPhotos],
     },
     {
-      id: 2,
-      status: 'PENDING',
+      applicationId: 2,
+      applicationStatus: 'PENDING',
       email: 'utaro@example.com',
       nickname: 'うたろう',
-      detail: '午後の講義が終わって1号館を出たあとに、財布がないことに気付きました。',
-      feature: '黒い折り畳み財布で、内側に小さな傷があります。',
-      photos: [],
+      lostDetail: '午後の講義が終わって1号館を出たあとに、財布がないことに気付きました。',
+      itemFeatures: '黒い折り畳み財布で、内側に小さな傷があります。',
+      applicationImageUrls: [],
     },
   ],
 }
@@ -69,22 +80,22 @@ export async function updateApplicationDecision(itemId, applicationId, decision)
 
   await wait(200)
   const application = itemId === '1'
-    ? mockDetail.applications.find(({ id }) => id === applicationId)
+    ? mockDetail.applications.find((application) => application.applicationId === applicationId)
     : undefined
   if (!application) throw new Error('NOT_FOUND')
-  if (application.status !== 'PENDING') throw new Error('APPLICATION_NOT_PENDING')
+  if (application.applicationStatus !== 'PENDING') throw new Error('APPLICATION_NOT_PENDING')
 
   if (decision === 'reject') {
-    application.status = 'REJECTED'
+    application.applicationStatus = 'REJECTED'
     return
   }
 
-  const alreadyApproved = mockDetail.applications.some(({ status }) => status === 'APPROVED')
-  const unavailable = ['受け渡し済み', '処分済み'].includes(mockDetail.item.storageStatus)
+  const alreadyApproved = mockDetail.applications.some(({ applicationStatus }) => applicationStatus === 'APPROVED')
+  const unavailable = ['RETURNED', 'DISPOSED'].includes(mockDetail.item.itemStatus) // 受け渡し済み・処分済み
   if (alreadyApproved || unavailable) throw new Error('APPROVAL_NOT_ALLOWED')
 
   const deadline = new Date()
   deadline.setDate(deadline.getDate() + 7)
   application.pickupDeadline = deadline.toISOString()
-  application.status = 'APPROVED'
+  application.applicationStatus = 'APPROVED'
 }

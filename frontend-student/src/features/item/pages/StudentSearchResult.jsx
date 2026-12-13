@@ -10,6 +10,7 @@ import { formatDateTime } from '../../../utils/date'
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './StudentSearchResult.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import { formatFoundLocation } from '../../../utils/postOptions'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -153,7 +154,7 @@ export default function StudentSearchResult() {
                   <p className="search-result-name">{item.itemName}</p>
                   {/* 拾得日時・拾得場所 */}
                   <p className="search-result-date">{formatDateTime(item.foundAt)}</p>
-                  <p className="search-result-place">{item.foundLocation}</p>
+                  <p className="search-result-place">{formatFoundLocation(item)}</p>
                 </div>
                 {/* 保管場所ステータス */}
                 <span className={`search-result-status ${item.itemStatus.toLowerCase()}`}>

@@ -42,7 +42,8 @@ export async function getItems({ keyword = '', category = '' } = {}) {
       .filter((item) => !category || item.itemCategory === category)
       .filter((item) => {
         if (!word) return true // キーワードが空なら全件（仮）
-        return [item.itemName, item.itemCategory, item.foundLocation, item.itemDescription]
+        // 拾得場所は、号館・階数・詳細の3つとも探す（12/13。前は1つの foundLocation）
+        return [item.itemName, item.itemCategory, item.building, item.floor, item.locationDetail, item.itemDescription]
           .some((text) => text.toLowerCase().includes(word))
       })
       .sort((a, b) => b.foundAt.localeCompare(a.foundAt)) // 新着順（内部設計書 第9章）
@@ -93,9 +94,10 @@ export async function createItem(form) {
   body.append('itemName', form.itemName)
   body.append('itemCategory', form.itemCategory)
   body.append('foundAt', form.foundAt)
-  body.append('foundLocation', form.foundLocation)
-  // ※ 「場所の詳しい説明」は、DB に列が無い（lost_item_posts.location に一緒に入れるか、要確認）。いまは別の項目として送る
-  body.append('foundPlaceDetail', form.foundPlaceDetail ?? '')
+  // 発見場所は、号館・階数・詳細の3つのまま送る（12/13。DB の building・floor・location_detail の列と同じ形）
+  body.append('building', form.building)
+  body.append('floor', form.floor)
+  body.append('locationDetail', form.locationDetail ?? '')
   body.append('itemStatus', itemStatus)
   body.append('itemDescription', form.itemDescription ?? '')
   ;(form.postImageFiles ?? []).forEach((file) => body.append('postImages', file))

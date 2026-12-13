@@ -47,8 +47,9 @@ export async function getMyPost(postId) {
 // G-3 投稿の編集（G030 → G031）
 // PUT /api/student/my-items/{id}（multipart。パスは内部設計書 第7章の仮）
 // form: G029 の入力内容
-//   { itemName, itemCategory, foundAt（'2026-10-12T18:00' の形）, foundLocation, itemStatus, itemDescription,
+//   { itemName, itemCategory, foundAt（'2026-10-12T18:00' の形）, building, floor, locationDetail, itemStatus, itemDescription,
 //     postImages: [{ key, url, file? }] }
+//   発見場所は、号館・階数・詳細の3つ（12/13。DB の building・floor・location_detail の列と同じ形）
 //   postImages のうち、file があるものは新しく追加した写真、file がないものは前から登録されている写真（url がそのURL）
 // 失敗時の code（仮）: NOT_FOUND（投稿がない）/ NOT_EDITABLE（学生厚生に到着済みなどで編集できない）
 export async function updateMyPost(postId, form) {
@@ -63,7 +64,9 @@ export async function updateMyPost(postId, form) {
       itemName: form.itemName,
       itemCategory: form.itemCategory,
       foundAt: form.foundAt,
-      foundLocation: form.foundLocation,
+      building: form.building,
+      floor: form.floor,
+      locationDetail: form.locationDetail ?? '',
       itemStatus: form.itemStatus,
       itemDescription: form.itemDescription,
       postImageUrls: form.postImages.map((image) => image.url),
@@ -76,7 +79,9 @@ export async function updateMyPost(postId, form) {
   body.append('itemName', form.itemName)
   body.append('itemCategory', form.itemCategory)
   body.append('foundAt', form.foundAt)
-  body.append('foundLocation', form.foundLocation)
+  body.append('building', form.building)
+  body.append('floor', form.floor)
+  body.append('locationDetail', form.locationDetail ?? '')
   body.append('itemStatus', form.itemStatus)
   body.append('itemDescription', form.itemDescription)
   form.postImages.forEach((image) => {

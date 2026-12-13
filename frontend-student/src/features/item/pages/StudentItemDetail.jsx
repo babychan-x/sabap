@@ -12,6 +12,7 @@ import { daysUntil, formatDateTime } from '../../../utils/date'
 import { STORAGE_STATUS_LABELS } from '../../../utils/labels'
 import './StudentItemDetail.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import { formatFoundLocation } from '../../../utils/postOptions'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -132,10 +133,10 @@ export default function StudentItemDetail() {
                   {/* 入出力項目7: 拾得場所 */}
                   <div className="item-detail-row">
                     <dt>拾得場所</dt>
-                    <dd>{item.foundLocation}</dd>
+                    <dd>{formatFoundLocation(item)}</dd>
                   </div>
                   {/* 入出力項目8: 保管場所。設計書は「ステータスと補足欄を併せて表示」だが、
-                      12/1 にユーザーの判断で、ステータスだけを出すことにした（補足欄 storageLocation は出さない） */}
+                      12/1 にユーザーの判断で、ステータスだけを出すことにした（補足欄 storageLocation は出さない。12/13 に DB の列も削除された） */}
                   <div className="item-detail-row">
                     <dt>保管場所</dt>
                     <dd>

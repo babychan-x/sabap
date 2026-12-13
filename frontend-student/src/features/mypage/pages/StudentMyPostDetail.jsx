@@ -11,6 +11,7 @@ import ScreenLayout from '../../../components/ScreenLayout';
 import { TrashDoneIllust, TrashIllust } from '../../../components/AuthIllust';
 import '../../../components/AuthLayout.css'; // チェックマークがぽんと出る動き（auth-pop）を使う
 import { formatDateTime } from '../../../utils/date';
+import { formatFoundLocation } from '../../../utils/postOptions';
 import './StudentMyPostDetail.css';
 
 // ---------------------------------------------------------------
@@ -287,7 +288,7 @@ export default function StudentMyPostDetail() {
             </div>
             <div className="my-post-detail-row">
               <dt>発見場所</dt>
-              <dd>{post.foundLocation}</dd>
+              <dd>{formatFoundLocation(post)}</dd>
             </div>
             <div className="my-post-detail-row">
               <dt>保管場所</dt>

@@ -8,7 +8,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import ScreenLayout from '../../../components/ScreenLayout'
 import SoftBackground from '../../../components/SoftBackground'
-import { BUILDING_FLOORS, CATEGORY_OPTIONS, joinLocation } from '../../../utils/postOptions'
+import { BUILDING_FLOORS, CATEGORY_OPTIONS } from '../../../utils/postOptions'
 
 // 号館と階数の選択肢（共通の一覧 utils/postOptions.js。G029 と同じもの。12/1）
 const buildingFloors = BUILDING_FLOORS
@@ -35,9 +35,10 @@ const contentRef = useRef(null)
 
 // G022から戻ってきた場合の入力内容
 // 渡す項目名は、DB の列が分かる名前にそろえた（11/27。mock/items.js と同じ名前）:
-//   itemCategory（category）・foundAt（found_at）・foundLocation（location）・itemStatus（item_status）
+//   itemCategory（category）・foundAt（found_at）・itemStatus（item_status）
 //   itemName（item_name）・itemDescription（description）・postImageFiles（post_images に入れる写真のファイル）
-//   foundBuilding・foundFloor・foundPlaceDetail は、拾得場所を選ぶための入力欄（DB には foundLocation として入る想定）
+//   building（building）・floor（floor）・locationDetail（location_detail）= 発見場所の号館・階数・詳細
+//   （12/13: DB の変更に合わせて、前の foundLocation（号館と階数をくっつけた1つの文字）と foundBuilding・foundFloor・foundPlaceDetail を、この3つにまとめた）
 const previousData = location.state || {}
 
 // 入力内容
@@ -49,9 +50,9 @@ const [foundDateTime, setFoundDateTime] = useState(
   previousData.foundAt || ''
 )
 
-const [foundBuilding, setFoundBuilding] = useState(previousData.foundBuilding ?? '')
-const [foundFloor, setFoundFloor] = useState(previousData.foundFloor ?? '')
-const [foundPlaceDetail, setFoundPlaceDetail] = useState(previousData.foundPlaceDetail ?? '')
+const [foundBuilding, setFoundBuilding] = useState(previousData.building ?? '')
+const [foundFloor, setFoundFloor] = useState(previousData.floor ?? '')
+const [foundPlaceDetail, setFoundPlaceDetail] = useState(previousData.locationDetail ?? '')
 
 const floorOptions = Object.hasOwn(buildingFloors, foundBuilding)
   ? buildingFloors[foundBuilding]
@@ -175,10 +176,10 @@ const [images, setImages] = useState(
       state: {
         itemCategory: category,
         foundAt: foundDateTime,
-        foundLocation: joinLocation(foundBuilding, foundFloor),
-        foundBuilding,
-        foundFloor,
-        foundPlaceDetail,
+        // 発見場所は、くっつけずに3つのまま渡す（12/13。DB の3つの列と同じ形）
+        building: foundBuilding,
+        floor: foundFloor,
+        locationDetail: foundPlaceDetail.trim(),
         itemStatus: storageStatus,
         itemName,
         itemDescription: feature,
