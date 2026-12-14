@@ -32,7 +32,7 @@ import com.sabap.backend.service.PostViewService;
  * 管理者用の感謝メッセージの API（窓口）。フロント（frontend-admin）の api/messages.js が、ここに頼みに来る。
  * どれも、ログインしていない・無効化された管理者は 401 NOT_LOGGED_IN。
  *
- * 12/14 作成。J-1（一覧）・J-2（詳細）。J-3（削除）は次に作る。
+ * 12/14 作成。J-1（一覧）・J-2（詳細）。J-3（削除）は AdminActionController にある。
  * 送った学生は、messages → handovers → applications.user_id → users でたどる。
  */
 @RestController
