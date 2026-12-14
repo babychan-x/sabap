@@ -89,9 +89,29 @@ export function markHandoverAsRead(id) {
   if (entry) entry.item.isRead = true
 }
 
-// K-3 / K-4 / K-5（仮）。受け渡しモック内でのみ更新し、G053・G054 に反映する。
+// K-3 / K-4 / K-5。戻り値は、次に開く G053 のタブ（'before' か 'done'）。
+// 本物（12/14 バックエンド作成）:
+//   action = 'handover'（受け渡し完了） → POST /api/admin/handovers/{id}/complete
+//   action = 'release'（受け渡しの解除）→ POST /api/admin/handovers/{id}/release
+//   action = 'cancel'（承認の取消）    → POST /api/admin/applications/{applicationId}/cancel-approval { reason }
+//     ※ 設計書の K-3 は「申請ID」で受けるので、先に K-2（受け渡しの詳細）で applicationId を調べる
+//   エラーのコードはモックと同じ（INVALID_HANDOVER_STATE・CANCEL_REASON_REQUIRED・NOT_FOUND）
+// モック: 受け渡しモック内でのみ更新し、G053・G054 に反映する。
 export async function updateHandover(id, action, reason) {
-  if (!USE_MOCK) throw new Error('HANDOVER_UNAVAILABLE')
+  if (!USE_MOCK) {
+    const path = `/api/admin/handovers/${encodeURIComponent(id)}`
+    if (action === 'handover') return (await apiFetch(`${path}/complete`, { method: 'POST' })).status
+    if (action === 'release') return (await apiFetch(`${path}/release`, { method: 'POST' })).status
+    if (action === 'cancel') {
+      const { applicationId } = await apiFetch(path)
+      await apiFetch(`/api/admin/applications/${encodeURIComponent(applicationId)}/cancel-approval`, {
+        method: 'POST',
+        json: { reason },
+      })
+      return 'before'
+    }
+    throw new Error('INVALID_HANDOVER_STATE')
+  }
   await wait(200)
 
   const record = findMockHandover(id)
