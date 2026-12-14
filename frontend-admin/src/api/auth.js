@@ -8,7 +8,8 @@ import { PASSWORD_PATTERN } from '../utils/password'
 // G062 の動作確認用（仮）。既存のログイン用モックとは独立している。
 let mockCurrentPassword = 'password1'
 
-// H-8（仮）。実 API の送信項目とエラーコードはバックエンド実装時に確認する。
+// H-8（仮）。実 API の送信項目はバックエンド実装時に確認する。
+// 失敗時の code: WRONG_PASSWORD（今のパスワードが違う。12/14 学生用 A-8 とそろえた）
 export async function changeAdminPassword(currentPassword, newPassword) {
   if (!USE_MOCK) {
     await apiFetch('/api/admin/password/change', { method: 'POST', json: { currentPassword, newPassword } })
@@ -16,7 +17,7 @@ export async function changeAdminPassword(currentPassword, newPassword) {
   }
 
   await wait(300)
-  if (currentPassword !== mockCurrentPassword) throw new Error('WRONG_CURRENT_PASSWORD')
+  if (currentPassword !== mockCurrentPassword) throw new Error('WRONG_PASSWORD')
   if (!PASSWORD_PATTERN.test(newPassword)) throw new Error('INVALID_NEW_PASSWORD')
   mockCurrentPassword = newPassword
 }
