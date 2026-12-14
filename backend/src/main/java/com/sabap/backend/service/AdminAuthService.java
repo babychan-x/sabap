@@ -46,8 +46,13 @@ public class AdminAuthService {
      * ログイン中の管理者が、いまも有効か（DB にいて、is_active = true か）。
      * ログインしたあとで無効化されたら、次の操作から使えなくするために、ログインが必要な管理者用 API で確かめる
      * （セッションを選んだ理由の「無効化がすぐ効く」）。
+     * adminId が null（ログインしていない）なら空。管理者用 API の最初に、こう書く:
+     *   if (adminAuthService.findActive(adminId).isEmpty()) return ErrorResponse.notLoggedIn();
      */
     public Optional<Admin> findActive(Integer adminId) {
+        if (adminId == null) {
+            return Optional.empty();
+        }
         return adminRepository.findById(adminId).filter(Admin::isActive);
     }
 
