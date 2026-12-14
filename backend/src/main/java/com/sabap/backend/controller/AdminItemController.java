@@ -26,7 +26,7 @@ import com.sabap.backend.service.PostViewService;
  * 管理者用の投稿（落とし物）の API（窓口）。フロント（frontend-admin）の api/posts.js が、ここに頼みに来る。
  * どれも、ログインしていない・無効化された管理者は 401 NOT_LOGGED_IN。
  *
- * 12/14 作成。M-1（一覧）・M-2（詳細）。M-3・M-4（非表示・解除）は次に作る。
+ * 12/14 作成。M-1（一覧）・M-2（詳細）。M-3・M-4（非表示・解除）は AdminActionController にある。
  */
 @RestController
 @RequestMapping("/api/admin/items")

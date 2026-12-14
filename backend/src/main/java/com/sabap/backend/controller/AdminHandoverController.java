@@ -35,7 +35,7 @@ import com.sabap.backend.service.PostViewService;
  * 管理者用の受け渡しの API（窓口）。フロント（frontend-admin）の api/handovers.js が、ここに頼みに来る。
  * どれも、ログインしていない・無効化された管理者は 401 NOT_LOGGED_IN。
  *
- * 12/14 作成。K-1（一覧）・K-2（詳細）。K-3〜K-5（承認の取消・受け渡し完了・解除）は次に作る。
+ * 12/14 作成。K-1（一覧）・K-2（詳細）。K-3〜K-5（承認の取消・受け渡し完了・解除）は AdminActionController にある。
  *
  * 受け渡し（handovers）の行は、承認（I-3）のときに作る想定。申請が「承認済み」のものだけを受け渡しとして見せる
  * （承認を取り消した申請の行は、一覧に出さない。フロントの仮データと同じ）。

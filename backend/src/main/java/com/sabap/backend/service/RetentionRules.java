@@ -37,4 +37,13 @@ public final class RetentionRules {
         }
         return postedAt.toLocalDate().plusYears(STORAGE_YEARS).atTime(LocalTime.of(23, 59));
     }
+
+    /**
+     * 受け取り期限: 承認した日の7日後の日の 23:59（例: 2026/12/14 10:00 に承認 → 2026/12/21 23:59）。
+     * 【仮】要件定義書は「承認から7日」とだけ書いている。保管期限と同じく、バッチ（毎日 0:00）の直前の 23:59 にそろえた。
+     * 12/14 追加（I-3 承認で使う）。
+     */
+    public static LocalDateTime pickupDeadline(LocalDateTime approvedAt) {
+        return approvedAt.toLocalDate().plusDays(PICKUP_DAYS).atTime(LocalTime.of(23, 59));
+    }
 }

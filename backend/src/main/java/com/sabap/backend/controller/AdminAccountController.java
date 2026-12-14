@@ -21,7 +21,7 @@ import com.sabap.backend.service.AdminAuthService;
  * 管理者アカウントの API（窓口）。フロント（frontend-admin）の api/accounts.js が、ここに頼みに来る。
  * 管理責任者（role = OWNER）だけが使える。
  *
- * 12/14 作成。L-2（検索）。L-3（無効化）は次に作る。
+ * 12/14 作成。L-2（検索）。L-3（無効化）は AdminActionController にある。
  */
 @RestController
 @RequestMapping("/api/admin/accounts")

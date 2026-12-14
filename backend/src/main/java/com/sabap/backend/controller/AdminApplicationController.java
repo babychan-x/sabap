@@ -37,7 +37,7 @@ import com.sabap.backend.service.PostViewService;
  * 管理者用の受け取り申請の API（窓口）。フロント（frontend-admin）の api/applications.js が、ここに頼みに来る。
  * どれも、ログインしていない・無効化された管理者は 401 NOT_LOGGED_IN。
  *
- * 12/14 作成。I-1（申請のある落とし物の一覧）・I-2（申請の詳細）。I-3・I-4（承認・却下）は次に作る。
+ * 12/14 作成。I-1（申請のある落とし物の一覧）・I-2（申請の詳細）。I-3・I-4（承認・却下）は AdminActionController にある。
  */
 @RestController
 @RequestMapping("/api/admin/applications")

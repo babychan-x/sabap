@@ -116,4 +116,26 @@ public final class AdminDtos {
      */
     public record Account(String email, String adminName, String role, @JsonProperty("isDisabled") boolean isDisabled) {
     }
+
+    // ---- ここから下は、データを変える API（12/14 追加）----
+
+    /** K-3 承認の取消で送ってもらう内容。reason は mistake（間違えて承認）か identity（本人確認できない） */
+    public record CancelApprovalRequest(String reason) {
+    }
+
+    /** L-3 管理者の無効化で送ってもらう内容 */
+    public record DeactivateRequest(String email) {
+    }
+
+    /** I-3・I-4・K-3 の結果: 変えたあとの申請状況 */
+    public record ApplicationResult(String applicationStatus) {
+    }
+
+    /** K-4・K-5 の結果: 変えたあとの受け渡しのタブ（before か done） */
+    public record HandoverResult(String status) {
+    }
+
+    /** M-3・M-4 の結果: 変えたあとの非表示か */
+    public record VisibilityResult(@JsonProperty("isHidden") boolean isHidden) {
+    }
 }
