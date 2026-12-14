@@ -36,6 +36,9 @@ public class Application {
 
     @Column(name = "application_status", nullable = false, length = 20)
     private String applicationStatus = "PENDING";
+    
+    @Column(name = "is_result_read", nullable = false)
+    private boolean isResultRead = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -103,6 +106,14 @@ public class Application {
 
     public void setApplicationStatus(String applicationStatus) {
         this.applicationStatus = applicationStatus;
+    }
+    
+    public boolean isResultRead() {
+        return isResultRead;
+    }
+
+    public void setResultRead(boolean resultRead) {
+        this.isResultRead = resultRead;
     }
 
     public LocalDateTime getCreatedAt() {

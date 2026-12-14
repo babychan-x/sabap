@@ -30,6 +30,9 @@ public class Admin {
 
     @Column(name = "role", nullable = false, length = 20)
     private String role;
+    
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -78,6 +81,14 @@ public class Admin {
 
     public void setRole(String role) {
         this.role = role;
+    }
+    
+    public boolean isActive() {
+        return isActive;
+    }
+
+    public void setActive(boolean active) {
+        this.isActive = active;
     }
 
     public LocalDateTime getCreatedAt() {
