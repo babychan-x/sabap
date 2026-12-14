@@ -49,6 +49,15 @@ public class NotificationService {
 
     /** 申請した学生に、その申請についての通知を1件作る */
     public void notifyApplicant(Application application, LostItemPost post, String type) {
+        notifyApplicant(application, post, type, "");
+    }
+
+    /**
+     * 同じく、本文の最後に1文を足す。
+     * 例: 処分済みで申請が期限切れになったときは、処分済みの通知に「申請は期限切れになりました。」を足す
+     *     （要件定義書 通知機能: 重複して通知しない）
+     */
+    public void notifyApplicant(Application application, LostItemPost post, String type, String extra) {
         String[] text = TEXTS.get(type);
         Notification n = new Notification();
         n.setUserId(application.getUserId());
@@ -56,7 +65,7 @@ public class NotificationService {
         n.setApplicationId(application.getApplicationId());
         n.setNotificationType(type);
         n.setTitle(text[0]);
-        n.setMessage("「" + post.getItemName() + "」" + text[1]);
+        n.setMessage("「" + post.getItemName() + "」" + text[1] + extra);
         notificationRepository.save(n);
     }
 }

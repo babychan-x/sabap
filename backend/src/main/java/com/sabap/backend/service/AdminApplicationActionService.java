@@ -1,7 +1,9 @@
 package com.sabap.backend.service;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -165,7 +167,9 @@ public class AdminApplicationActionService {
     /**
      * K-5 受け渡しの解除（D013）。受け渡し済みの受け渡しだけ。
      * 受け渡した日時を空に戻して受け渡し前の一覧へ、落とし物は「学生厚生課到着済み」に戻す（12/14 決定）。
-     * 受け取った学生に「受け渡しが解除されました」を通知する。自動で却下したほかの申請は戻さない（設計書どおり）。
+     * 自動で却下したほかの申請は戻さない（設計書どおり）。
+     * 通知: その落とし物に申請した学生全員に「受け渡しが解除されました」を1人1件
+     *       （要件定義書 通知機能「対象: 当該落とし物の受け取り申請者」。12/14 ユーザー決定）。
      */
     @Transactional
     public void releaseHandover(Integer adminId, Integer handoverId) {
@@ -180,7 +184,15 @@ public class AdminApplicationActionService {
         handoverRepository.save(handover);
         post.setItemStatus("ARRIVED");
         lostItemPostRepository.save(post);
-        notificationService.notifyApplicant(application, post, NotificationService.HANDOVER_CANCELLED);
+
+        // 同じ学生が何回か申請していても、通知は1人1件（新しい順に並んでくるので、最初に出てきた申請に付ける）
+        Map<Integer, Application> latestByUser = new LinkedHashMap<>();
+        for (Application a : applicationRepository.findByPostIdOrderByCreatedAtDesc(post.getPostId())) {
+            latestByUser.putIfAbsent(a.getUserId(), a);
+        }
+        latestByUser.put(application.getUserId(), application); // 受け取った学生は、承認済みの申請に付ける
+        latestByUser.values().forEach(a ->
+                notificationService.notifyApplicant(a, post, NotificationService.HANDOVER_CANCELLED));
     }
 
     // ---- ここから下は、上の処理で共通に使う小さな部品 ----
