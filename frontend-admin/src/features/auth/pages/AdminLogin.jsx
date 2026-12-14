@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { loginAdmin } from '../../../api/auth'
+import { USE_MOCK } from '../../../api/client'
 import './AdminLogin.css'
 
 // ---------------------------------------------------------------
@@ -20,7 +21,9 @@ const ROUTES = {
 // 【確認用・仮】true の間は、何も入力しなくても「ログイン」で G048 へ進む（画面を確認しやすくするため。11/28 ユーザーの依頼）。
 //   本来の処理（入力チェック → ログイン API）に戻すときは false にする。発表・本番の前に必ず false に戻す。
 //   学生用 G001 も、同じく確認用の状態になっている。
-const CHECK_MODE = true
+//   12/14: 本物のサーバーにつなぐとき（VITE_USE_MOCK=false）は、ログインしないと API が使えない（401）ので、
+//          飛ばすのはモックのときだけにした。
+const CHECK_MODE = USE_MOCK
 
 // 入力チェック（設計書 G040: メールアドレスは必須・254文字以下、パスワードは必須・8〜64文字）。
 // 問題があればエラー文を返し、なければ空文字を返す。文言は学生用 G001 と同じ（設計書に記載なし。仮）

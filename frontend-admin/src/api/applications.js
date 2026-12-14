@@ -74,9 +74,16 @@ export async function getApplicationDetail(itemId) {
   return apiFetch(`/api/admin/applications/${encodeURIComponent(itemId)}`)
 }
 
-// I-3・I-4（仮）。承認・却下の動作確認用。更新は開発サーバーのモック内だけに保持する。
+// I-3・I-4。承認（decision = 'approve'）・却下（'reject'）。
+// 本物: POST /api/admin/applications/{applicationId}/approve か /reject（12/14 バックエンド作成）。
+//   エラーのコードはモックと同じ（APPLICATION_NOT_PENDING・APPROVAL_NOT_ALLOWED・NOT_FOUND）
+// モック: 更新は開発サーバーのモック内だけに保持する。
 export async function updateApplicationDecision(itemId, applicationId, decision) {
-  if (!USE_MOCK) throw new Error('DECISION_UNAVAILABLE')
+  if (!USE_MOCK) {
+    const action = decision === 'reject' ? 'reject' : 'approve'
+    await apiFetch(`/api/admin/applications/${encodeURIComponent(applicationId)}/${action}`, { method: 'POST' })
+    return
+  }
 
   await wait(200)
   const application = itemId === '1'

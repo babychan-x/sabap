@@ -32,9 +32,15 @@ export async function getDeactivationTarget(email) {
   return { email: account.email, adminName: account.adminName }
 }
 
-// L-3（仮）。実 API が未実装のため、この更新はモック内だけに保持する。
+// L-3 管理者アカウントの無効化。
+// 本物: POST /api/admin/accounts/deactivate { email }（12/14 バックエンド作成）。
+//   エラーのコードはモックと同じ（FORBIDDEN・NOT_FOUND・TARGET_IS_OWNER・ALREADY_DISABLED）
+// モック: この更新はモック内だけに保持する。
 export async function deactivateAdminAccount(email) {
-  if (!USE_MOCK) throw new Error('DEACTIVATION_UNAVAILABLE')
+  if (!USE_MOCK) {
+    await apiFetch('/api/admin/accounts/deactivate', { method: 'POST', json: { email } })
+    return
+  }
 
   const account = requireActiveAdmin(await findMockAccount(email))
   account.isDisabled = true

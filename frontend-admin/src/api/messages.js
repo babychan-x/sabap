@@ -85,9 +85,14 @@ export function markMessageAsRead(id) {
   if (message) message.isRead = true
 }
 
-// D007 の確認用。正式な削除 API が未確認のため、モックの一覧だけを更新する。
+// J-3（D007）感謝メッセージの削除。
+// 本物: DELETE /api/admin/messages/{id}（12/14 バックエンド作成。成功は 204、無ければ NOT_FOUND）
+// モック: モックの一覧だけを更新する。
 export async function deleteMessage(id) {
-  if (!USE_MOCK) throw new Error('DELETE_UNAVAILABLE')
+  if (!USE_MOCK) {
+    await apiFetch(`/api/admin/messages/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    return
+  }
 
   await wait(200)
   const index = mockMessages.findIndex((message) => String(message.messageId) === id)

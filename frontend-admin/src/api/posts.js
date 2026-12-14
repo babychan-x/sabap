@@ -69,9 +69,14 @@ export function markPostAsRead(id) {
   if (post) post.isRead = true
 }
 
-// M-3 / M-4（仮）。公開状態だけを更新し、申請・保管・受け渡しには連動させない。
+// M-3 / M-4。公開状態だけを更新し、申請・保管・受け渡しには連動させない。
+// 本物: POST /api/admin/items/{id}/hide か /unhide（12/14 バックエンド作成）。
+//   すでにその状態なら VISIBILITY_ALREADY_UPDATED（モックと同じ）
 export async function updatePostVisibility(id, hidden) {
-  if (!USE_MOCK) throw new Error('VISIBILITY_UNAVAILABLE')
+  if (!USE_MOCK) {
+    await apiFetch(`/api/admin/items/${encodeURIComponent(id)}/${hidden ? 'hide' : 'unhide'}`, { method: 'POST' })
+    return
+  }
 
   await wait(200)
   const post = findMockPost(id)
