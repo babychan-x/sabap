@@ -1,62 +1,111 @@
 package com.sabap.backend.controller;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
+import com.sabap.backend.config.SessionKeys;
+import com.sabap.backend.dto.ErrorResponse;
+import com.sabap.backend.dto.ItemDetailResponse;
 import com.sabap.backend.dto.ItemListResponse;
+import com.sabap.backend.entity.Application;
 import com.sabap.backend.entity.LostItemPost;
-import com.sabap.backend.entity.PostImage;
+import com.sabap.backend.repository.ApplicationRepository;
 import com.sabap.backend.repository.LostItemPostRepository;
-import com.sabap.backend.repository.PostImageRepository;
+import com.sabap.backend.service.PostImageService;
 
 /**
  * 学生用の落とし物の API（窓口）。
- * パスは内部設計書 第7章の仮（/api/student/items）。フロントの api/items.js の getItems が、ここに頼みに来る。
+ * パスは内部設計書 第7章の仮（/api/student/items）。フロントの api/items.js が、ここに頼みに来る。
  *
- * 12/13 作成（仮）。いまは B-1（一覧）だけ。
+ * 12/13 作成（仮）。B-1（一覧）。
+ * 12/14 B-1 にキーワード・カテゴリーの絞り込みを足した。B-2（詳細）を足した。
  */
 @RestController
 @RequestMapping("/api/student/items")
 public class StudentItemController {
 
     private final LostItemPostRepository lostItemPostRepository;
-    private final PostImageRepository postImageRepository;
+    private final ApplicationRepository applicationRepository;
+    private final PostImageService postImageService;
 
-    // Spring が、repository を自動で渡してくれる（コンストラクターで受け取る書き方）
+    // Spring が、repository などを自動で渡してくれる（コンストラクターで受け取る書き方）
     public StudentItemController(LostItemPostRepository lostItemPostRepository,
-            PostImageRepository postImageRepository) {
+            ApplicationRepository applicationRepository, PostImageService postImageService) {
         this.lostItemPostRepository = lostItemPostRepository;
-        this.postImageRepository = postImageRepository;
+        this.applicationRepository = applicationRepository;
+        this.postImageService = postImageService;
     }
 
     /**
-     * B-1 落とし物一覧（G011 ホーム・G016 検索結果）
-     * GET /api/student/items
-     *
-     * 公開中の投稿（is_public = true）だけを、新しく投稿された順に返す。
-     * 管理者に非表示にされた投稿は出さない（第3.0版）。
-     *
-     * 【まだやっていないこと（仮）】
-     * - キーワード検索（?keyword=）・カテゴリー（?category=）の絞り込み。いまは付けても全件を返す
-     *   （G011 は全件を取って、カテゴリーの絞り込みは画面の中でしている。G016 の検索は、あとで足す）
-     * - ログインしているかのチェック（ログインの方式が未定のため）
-     * - 写真は投稿1件ごとに DB に聞いている。件数が多くて遅くなったら、まとめて取る形に直す
+     * B-1 落とし物一覧・検索（G011・G016）: GET /api/student/items?category=&keyword=
+     * 公開中（is_public = true）の投稿を、投稿日時の新しい順に返す。
+     * category: カテゴリーが同じものだけ（空なら全部）
+     * keyword : 落とし物名・カテゴリー・号館・階数・詳細・特徴のどれかに含むものだけ（大文字・小文字は区別しない。空なら全部）
+     *           【仮】どの項目を探すかは設計書に無い。フロントの仮データ（api/items.js の getItems）と同じにした
+     * 【仮】ログインしていなくても見られる（画面のログインの【確認用】設定を戻すまで、確かめられるように）
      */
     @GetMapping
-    public List<ItemListResponse> list() {
-        List<LostItemPost> posts = lostItemPostRepository.findByIsPublicTrueOrderByCreatedAtDesc();
+    public List<ItemListResponse> list(
+            @RequestParam(defaultValue = "") String category,
+            @RequestParam(defaultValue = "") String keyword) {
+        String word = keyword.trim().toLowerCase(Locale.ROOT);
+        List<LostItemPost> posts = lostItemPostRepository.findByIsPublicTrueOrderByCreatedAtDesc().stream()
+                .filter(post -> category.isEmpty() || category.equals(post.getCategory()))
+                .filter(post -> word.isEmpty() || containsKeyword(post, word))
+                .toList();
+
+        // 写真は、全部の投稿の分を1回でまとめて取る（投稿1件ごとに DB に聞くと遅くなるため）
+        Map<Integer, List<String>> images = postImageService.urlsByPostId(
+                posts.stream().map(LostItemPost::getPostId).toList());
         return posts.stream()
-                .map(post -> ItemListResponse.from(post, findImagePaths(post.getPostId())))
+                .map(post -> ItemListResponse.from(post, images.getOrDefault(post.getPostId(), List.of())))
                 .toList();
     }
 
-    /** 投稿の写真のパスを、image_number の順に並べて返す */
-    private List<String> findImagePaths(Integer postId) {
-        return postImageRepository.findByPostIdOrderByImageNumberAsc(postId).stream()
-                .map(PostImage::getImagePath)
-                .toList();
+    /** キーワードを含むか（B-1 の絞り込み） */
+    private static boolean containsKeyword(LostItemPost post, String word) {
+        return Stream.of(post.getItemName(), post.getCategory(), post.getBuilding(),
+                post.getFloor(), post.getLocationDetail(), post.getDescription())
+                .filter(Objects::nonNull)
+                .anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(word));
+    }
+
+    /**
+     * B-2 落とし物詳細（G017）: GET /api/student/items/{postId}
+     * 成功 200: 一覧と同じ項目 ＋ myApplicationStatus（自分の申請の状況。無ければ null）
+     * 無い 404: { "code": "NOT_FOUND", ... }
+     * 【仮】非表示にされた投稿も返す（isHidden = true）。画面（G017）は「受け取り申請する」を出さない。
+     *       通知や申請の画面から開かれることがあるため（CLAUDE.md §5）
+     * 【仮】ログインしていなくても見られる。そのときの myApplicationStatus は null
+     */
+    @GetMapping("/{postId}")
+    public ResponseEntity<?> detail(@PathVariable Integer postId,
+            @SessionAttribute(name = SessionKeys.STUDENT_USER_ID, required = false) Integer userId) {
+        Optional<LostItemPost> found = lostItemPostRepository.findById(postId);
+        if (found.isEmpty()) {
+            return ErrorResponse.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "落とし物が見つかりません。");
+        }
+        LostItemPost post = found.get();
+
+        String myApplicationStatus = userId == null ? null
+                : applicationRepository.findFirstByUserIdAndPostIdOrderByCreatedAtDesc(userId, postId)
+                        .map(Application::getApplicationStatus)
+                        .orElse(null);
+
+        ItemListResponse item = ItemListResponse.from(post, postImageService.urlsOf(postId));
+        return ResponseEntity.ok(new ItemDetailResponse(item, myApplicationStatus));
     }
 }

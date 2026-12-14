@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sabap.backend.entity.LostItemPost;
+import com.sabap.backend.service.RetentionRules;
 
 /**
  * B-1 落とし物一覧（GET /api/student/items）で、画面に返す1件分の形（DTO = 画面に返すための入れ物）。
@@ -26,7 +27,7 @@ import com.sabap.backend.entity.LostItemPost;
  * @param itemStatus      保管場所ステータス    ← lost_item_posts.item_status（NOT_ARRIVED など）
  * @param itemDescription 特徴                  ← lost_item_posts.description（未入力は空文字にする）
  * @param isHidden        非表示にされた投稿か  ← lost_item_posts.is_public の逆
- * @param storageDeadline 保管期限              ← ※ DB に列が無い（決め方が未定）。いまは null を返す（仮）
+ * @param storageDeadline 保管期限              ← 列は無い。投稿日時（created_at）から計算する（RetentionRules。12/14 決定）
  * @param postImageUrls   写真のパスの一覧      ← post_images.image_path（image_number の順）
  */
 public record ItemListResponse(
@@ -57,7 +58,7 @@ public record ItemListResponse(
                 post.getItemStatus(),
                 post.getDescription() == null ? "" : post.getDescription(),
                 !post.isPublic(),
-                null, // 保管期限: DB に列が無いので、いまは null（仮。決まったら直す）
+                RetentionRules.storageDeadline(post.getCreatedAt()), // 保管期限: 投稿から1年（列は作らず計算。12/14 決定）
                 postImageUrls);
     }
 }
