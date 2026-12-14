@@ -59,7 +59,7 @@ export default function AdminChangePassword() {
       await changeAdminPassword(values.currentPassword, values.password)
       navigate(ROUTES.complete, { replace: true })
     } catch (error) {
-      if (error.message === 'WRONG_CURRENT_PASSWORD') {
+      if (error.message === 'WRONG_PASSWORD') {
         setErrors({ currentPassword: '現在のパスワードが正しくありません。' })
       } else if (error.message === 'INVALID_NEW_PASSWORD') {
         setErrors({ password: '新しいパスワードは半角英字・数字を含む8〜64文字で入力してください。' })
