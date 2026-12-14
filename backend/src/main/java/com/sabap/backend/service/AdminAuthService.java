@@ -27,8 +27,8 @@ public class AdminAuthService {
     /**
      * H-1 ログイン: メールアドレスとパスワードを、登録情報（admins）と照合する（設計書 G040 イベント1）。
      * 一致すればその管理者を返す。一致しなければ空を返す（どちらが違ったかは区別しない）。
-     * 【仮】設計書 G040 では「無効化された管理者」もログインできない。でも、admins に無効化を記録する列がまだ無いので、
-     *       いまはチェックしていない（docs/api_table_map.md 確認事項 4）。列ができたら、ここでチェックする。
+     * 無効化された管理者（admins.is_active = false。12/14 追加の列）もログインできない（設計書 G040）。
+     * 返事は、パスワードが違うときと同じ（無効化されたことも区別しない）。
      */
     public Optional<Admin> login(String email, String password) {
         Optional<Admin> found = adminRepository.findByEmail(email);
@@ -36,7 +36,19 @@ public class AdminAuthService {
         if (!passwordService.matches(password, hash)) {
             return Optional.empty();
         }
+        if (!found.get().isActive()) {
+            return Optional.empty();
+        }
         return found;
+    }
+
+    /**
+     * ログイン中の管理者が、いまも有効か（DB にいて、is_active = true か）。
+     * ログインしたあとで無効化されたら、次の操作から使えなくするために、ログインが必要な管理者用 API で確かめる
+     * （セッションを選んだ理由の「無効化がすぐ効く」）。
+     */
+    public Optional<Admin> findActive(Integer adminId) {
+        return adminRepository.findById(adminId).filter(Admin::isActive);
     }
 
     /**
@@ -44,7 +56,7 @@ public class AdminAuthService {
      */
     @Transactional
     public PasswordChangeResult changePassword(Integer adminId, String currentPassword, String newPassword) {
-        Optional<Admin> found = adminRepository.findById(adminId);
+        Optional<Admin> found = findActive(adminId); // 無効化された管理者は、ログインしていないのと同じ扱い
         if (found.isEmpty()) {
             return PasswordChangeResult.ACCOUNT_NOT_FOUND;
         }

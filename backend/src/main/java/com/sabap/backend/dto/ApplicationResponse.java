@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param postId               申請した投稿のID         ← applications.post_id
  * @param applicationStatus    申請状況                ← applications.application_status（PENDING / APPROVED / REJECTED / EXPIRED）
  * @param isHandedOver         受け渡し済みか          ← handovers.handed_over_at に値があるか
- * @param isResultRead         結果を確認したか        ← ※ DB に列が無い。【仮】いつも true（NEW マークを出さない）
+ * @param isResultRead         結果を確認したか        ← applications.is_result_read（12/14 追加の列。結果を見ると true）
  * @param isMessageSent        感謝メッセージを送ったか ← lost_item_posts.is_message_sent
  * @param appliedAt            申請日時                ← applications.created_at
  * @param lostDetail           落としたときの詳細      ← applications.lost_detail
