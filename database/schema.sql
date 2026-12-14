@@ -66,6 +66,7 @@ CREATE TABLE public.admins (
     email character varying(254) NOT NULL,
     password_hash character varying(255) NOT NULL,
     role character varying(20) NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT admin_name_length CHECK (((char_length((name)::text) >= 1) AND (char_length((name)::text) <= 50))),
     CONSTRAINT admin_role_check CHECK (((role)::text = ANY ((ARRAY['OWNER'::character varying, 'ADMIN'::character varying])::text[])))
@@ -125,6 +126,7 @@ CREATE TABLE public.applications (
     lost_detail character varying(200) NOT NULL,
     item_features character varying(400) NOT NULL,
     application_status character varying(20) DEFAULT 'PENDING'::character varying NOT NULL,
+    is_result_read boolean DEFAULT false NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     reviewed_at timestamp without time zone,
     CONSTRAINT application_status_check CHECK (application_status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'))
