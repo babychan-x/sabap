@@ -10,6 +10,6 @@ public enum PasswordChangeResult {
     WRONG_PASSWORD,
     /** 新しいパスワードがルールに合っていない → 400 INVALID_NEW_PASSWORD */
     INVALID_NEW_PASSWORD,
-    /** セッションにはログインの印があるが、その人が DB にいない（削除された など） → 401 NOT_LOGGED_IN */
+    /** セッションにはログインの印があるが、その人が DB にいない（削除された など）・管理者が無効化された → 401 NOT_LOGGED_IN */
     ACCOUNT_NOT_FOUND
 }

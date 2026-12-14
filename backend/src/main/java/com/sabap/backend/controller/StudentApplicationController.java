@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,7 +33,7 @@ import com.sabap.backend.service.PostViewService;
  * 学生の「自分の受け取り申請」の API（窓口）。フロントの api/applications.js が、ここに頼みに来る。
  * どれも、ログインしていないと 401 NOT_LOGGED_IN。
  *
- * 12/14 作成。E-1（一覧）・E-2（詳細）。E-3（申請する）は写真の保存ができてから。
+ * 12/14 作成。E-1（一覧）・E-2（詳細）・結果を見たことにする。E-3（申請する）は写真の保存ができてから。
  */
 @RestController
 @RequestMapping("/api/student/applications")
@@ -91,6 +92,32 @@ public class StudentApplicationController {
     }
 
     /**
+     * 申請の結果（承認・却下）を見たことにする（G033 で申請を開いたとき。NEW マークを消す）:
+     * PATCH /api/student/applications/{applicationId}/read
+     * 【仮】設計書には無い API（フロントの api/applications.js の markApplicationRead に合わせた）
+     * 成功 204。無い・自分の申請ではない 404: NOT_FOUND
+     * ※ 管理者が結果を変えたとき（承認・却下・承認の取消など）は、その API で is_result_read を false に戻す（管理者用 API を作るとき）
+     */
+    @PatchMapping("/{applicationId}/read")
+    public ResponseEntity<?> markResultRead(@PathVariable Integer applicationId,
+            @SessionAttribute(name = SessionKeys.STUDENT_USER_ID, required = false) Integer userId) {
+        if (userId == null) {
+            return ErrorResponse.notLoggedIn();
+        }
+        Optional<Application> found = applicationRepository.findById(applicationId)
+                .filter(a -> userId.equals(a.getUserId()));
+        if (found.isEmpty()) {
+            return ErrorResponse.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "申請が見つかりません。");
+        }
+        Application application = found.get();
+        if (!application.isResultRead()) {
+            application.setResultRead(true);
+            applicationRepository.save(application);
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
      * 申請を、画面に返す形にする。受け渡しと落とし物は、まとめて1回ずつ DB から取る。
      * @param applications   返す申請
      * @param myApplications 自分の申請全部（canReapply の計算に使う）
@@ -121,7 +148,7 @@ public class StudentApplicationController {
                     a.getPostId(),
                     a.getApplicationStatus(),
                     handover != null && handover.getHandedOverAt() != null,
-                    true, // 【仮】結果を確認したかを記録する列が無い（api_table_map 確認事項 5）。NEW マークが消えなくならないように true
+                    a.isResultRead(), // applications.is_result_read（12/14 追加の列）
                     postEntity != null && postEntity.isMessageSent(),
                     a.getCreatedAt(),
                     a.getLostDetail(),
