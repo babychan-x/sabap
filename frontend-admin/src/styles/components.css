@@ -317,6 +317,11 @@
   color: var(--color-text-faint);
 }
 
+/* 独自の目のボタンがある入力欄では、Edge標準の目のアイコンを非表示にする */
+.admin-input-wrapper:has(.admin-input-eye) input[type="password"]::-ms-reveal {
+  display: none;
+}
+
 /* 入力欄の右の目のボタン（パスワードの表示・非表示。components/AdminPasswordField。12/05） */
 .admin-input-eye {
   display: flex;
