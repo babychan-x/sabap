@@ -23,12 +23,13 @@ import com.sabap.backend.entity.LostItemPost;
 import com.sabap.backend.repository.ApplicationRepository;
 import com.sabap.backend.repository.LostItemPostRepository;
 import com.sabap.backend.service.PostImageService;
+import com.sabap.backend.service.StudentPostService;
 
 /**
  * 学生の「自分の投稿」の API（窓口）。フロントの api/myPosts.js が、ここに頼みに来る。
  * どれも、ログインしていないと 401 NOT_LOGGED_IN。
  *
- * 12/14 作成。G-1（一覧）・G-2（詳細）・G-4（削除）。G-3（編集）は写真の保存ができてから。
+ * 12/14 作成。G-1（一覧）・G-2（詳細）・G-4（削除）。G-3（編集）は StudentUploadController にある（12/17）。
  */
 @RestController
 @RequestMapping("/api/student/my-items")
@@ -37,12 +38,15 @@ public class StudentMyItemController {
     private final LostItemPostRepository lostItemPostRepository;
     private final ApplicationRepository applicationRepository;
     private final PostImageService postImageService;
+    private final StudentPostService studentPostService;
 
     public StudentMyItemController(LostItemPostRepository lostItemPostRepository,
-            ApplicationRepository applicationRepository, PostImageService postImageService) {
+            ApplicationRepository applicationRepository, PostImageService postImageService,
+            StudentPostService studentPostService) {
         this.lostItemPostRepository = lostItemPostRepository;
         this.applicationRepository = applicationRepository;
         this.postImageService = postImageService;
+        this.studentPostService = studentPostService;
     }
 
     /**
@@ -100,7 +104,7 @@ public class StudentMyItemController {
      * 削除できない 409: NOT_DELETABLE（学生厚生に到着済みなど、未到着ではない／受け取り申請がある）
      *   削除できる条件は、画面（G028）と同じ: 「学生厚生未到着」で、受け取り申請がないときだけ（要件定義書 4.1。要確認）
      * 投稿を消すと、写真（post_images）なども DB の CASCADE で一緒に消える。
-     * 【仮】写真のファイル（VPS の uploads）は、まだ消していない（写真の保存 B-3 を作るときに一緒に作る）
+     * 写真のファイルも、DB の削除が確定してから消す（12/17。StudentPostService.deletePosts）
      */
     @DeleteMapping("/{postId}")
     public ResponseEntity<?> delete(@PathVariable Integer postId,
@@ -117,7 +121,7 @@ public class StudentMyItemController {
             return ErrorResponse.of(HttpStatus.CONFLICT, "NOT_DELETABLE",
                     "学生厚生に到着済みか、受け取り申請があるため削除できません。");
         }
-        lostItemPostRepository.delete(post);
+        studentPostService.deletePosts(List.of(post));
         return ResponseEntity.noContent().build();
     }
 

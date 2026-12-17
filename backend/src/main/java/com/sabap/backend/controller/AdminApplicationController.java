@@ -30,6 +30,7 @@ import com.sabap.backend.repository.HandoverRepository;
 import com.sabap.backend.repository.LostItemPostRepository;
 import com.sabap.backend.repository.UserRepository;
 import com.sabap.backend.service.AdminAuthService;
+import com.sabap.backend.service.ImageUrls;
 import com.sabap.backend.service.PostImageService;
 import com.sabap.backend.service.PostViewService;
 
@@ -118,7 +119,7 @@ public class AdminApplicationController {
             User user = users.get(a.getUserId());
             Handover handover = handovers.get(a.getApplicationId());
             List<String> images = applicationImageRepository.findByApplicationIdOrderByImageNumberAsc(a.getApplicationId())
-                    .stream().map(ApplicationImage::getImagePath).toList(); // 【仮】URL への変え方は未定
+                    .stream().map(image -> ImageUrls.application(image.getApplicationImageId())).toList(); // URL は ImageUrls の決まり（12/17）
             return new AdminDtos.ApplicationEntry(
                     a.getApplicationId(),
                     a.getApplicationStatus(),

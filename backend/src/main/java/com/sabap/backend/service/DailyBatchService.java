@@ -43,19 +43,22 @@ public class DailyBatchService {
     private final ApplicationRepository applicationRepository;
     private final HandoverRepository handoverRepository;
     private final NotificationService notificationService;
+    private final StudentPostService studentPostService;
 
     public DailyBatchService(LostItemPostRepository lostItemPostRepository, ApplicationRepository applicationRepository,
-            HandoverRepository handoverRepository, NotificationService notificationService) {
+            HandoverRepository handoverRepository, NotificationService notificationService,
+            StudentPostService studentPostService) {
         this.lostItemPostRepository = lostItemPostRepository;
         this.applicationRepository = applicationRepository;
         this.handoverRepository = handoverRepository;
         this.notificationService = notificationService;
+        this.studentPostService = studentPostService;
     }
 
     /**
      * 1. 投稿から2年たった投稿を削除する（状態に関係なく）。
      * 申請・受け渡し・メッセージ・通知は、DB の ON DELETE CASCADE で一緒に消える。
-     * 【仮】写真のファイル（/home/wsp/uploads/...）を消すのは、写真の API を作るときに足す。
+     * 写真のファイル（投稿の写真・申請の写真）も、DB の削除が確定してから消す（12/17。StudentPostService.deletePosts）。
      * 戻り値: 削除した投稿の数
      */
     @Transactional
@@ -65,7 +68,7 @@ public class DailyBatchService {
                 now.minusYears(RetentionRules.DATA_RETENTION_YEARS)).stream()
                 .filter(p -> RetentionRules.dataDeletionDeadline(p.getCreatedAt()).isBefore(now))
                 .toList();
-        lostItemPostRepository.deleteAll(targets);
+        studentPostService.deletePosts(targets);
         return targets.size();
     }
 

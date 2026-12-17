@@ -27,6 +27,7 @@ import com.sabap.backend.entity.LostItemPost;
 import com.sabap.backend.repository.ApplicationImageRepository;
 import com.sabap.backend.repository.ApplicationRepository;
 import com.sabap.backend.repository.HandoverRepository;
+import com.sabap.backend.service.ImageUrls;
 import com.sabap.backend.service.PostViewService;
 
 /**
@@ -140,7 +141,7 @@ public class StudentApplicationController {
             boolean approved = "APPROVED".equals(a.getApplicationStatus());
             List<String> images = withImages
                     ? applicationImageRepository.findByApplicationIdOrderByImageNumberAsc(a.getApplicationId()).stream()
-                            .map(ApplicationImage::getImagePath) // 【仮】URL への変え方は未定（PostImageService.toUrl と同じ）
+                            .map(image -> ImageUrls.application(image.getApplicationImageId())) // URL は ImageUrls の決まり（12/17）
                             .toList()
                     : null;
             return new ApplicationResponse(
