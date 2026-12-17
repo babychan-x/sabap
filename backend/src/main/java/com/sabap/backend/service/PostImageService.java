@@ -29,7 +29,7 @@ public class PostImageService {
     /** 1件の投稿の写真（image_number の順） */
     public List<String> urlsOf(Integer postId) {
         return postImageRepository.findByPostIdOrderByImageNumberAsc(postId).stream()
-                .map(image -> toUrl(image.getImagePath()))
+                .map(PostImageService::toUrl)
                 .toList();
     }
 
@@ -43,16 +43,14 @@ public class PostImageService {
         }
         return postImageRepository.findByPostIdInOrderByImageNumberAsc(postIds).stream()
                 .collect(Collectors.groupingBy(PostImage::getPostId, LinkedHashMap::new,
-                        Collectors.mapping(image -> toUrl(image.getImagePath()), Collectors.toList())));
+                        Collectors.mapping(PostImageService::toUrl, Collectors.toList())));
     }
 
     /**
-     * DB の image_path を、画面に返す文字にする。
-     * 【仮】12/14 の決定: image_path には相対パスを入れ、ファイルは VPS の /home/wsp/uploads/posts に置く。
-     *       でも、ブラウザからそのファイルを開く方法（どの URL で配信するか）はまだ決まっていないので、いまはそのまま返す。
-     *       決まったら、ここだけを直す（例: "/api/uploads/posts/" + 相対パス）。
+     * 写真の行を、画面に返す URL にする（12/17 決定: /api/images/posts/{写真の番号}。ImageUrls を参照）。
+     * ファイルの場所（image_path）は、ブラウザに見せない。
      */
-    static String toUrl(String imagePath) {
-        return imagePath;
+    static String toUrl(PostImage image) {
+        return ImageUrls.post(image.getPostImageId());
     }
 }
