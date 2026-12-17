@@ -30,21 +30,50 @@ const ROUTES = {
 // ---------------------------------------------------------------
 // 通知の種類ごとの設定
 //   icon : 'item' = 落とし物の写真 / 'envelope' = 封筒アイコン（メッセージ系）
-//   text : 『落とし物名』のあとに続く通知文
+//   text : 『落とし物名』のあとに続く通知文（DB の message が無いときだけ使う。12/17）
 //   to   : 押したときの遷移先（外部設計書 G012 イベント2の表どおり）。通知 n を受け取る
 // 通知に持たせるID：postId（落とし物）/ applicationId（申請）/ messageId（メッセージ）（mock/notifications.js）
 // ※ 画像にある文言以外（承認取消・期限切れ・解除・保管場所更新・処分済み）は仮の文言。
 // ※ 「受け渡し完了」の遷移先 G034 は、外部設計書のイベント表に記載がないため要確認。
 // ---------------------------------------------------------------
+// 12/17: 上の一覧に無い種類の通知（DB に手で入れたお試しデータなど）でも、画面が止まらないようにするための設定（仮）。
+//   『落とし物名』のあとに一般的な文を出し、押したら落とし物の詳細（G017）を開く
+const UNKNOWN_TYPE = {
+  icon: 'item',
+  text: 'についてのお知らせがあります。',
+  to: (n) => ROUTES.itemDetail(n.postId), // G017
+};
+
+// 12/17: 前に使っていた種類の名前（ローカルで試したときに DB に入った通知など）→ いまの名前
+const OLD_TYPE_NAMES = {
+  APPLY_APPROVED: 'APPLICATION_RESULT',
+  APPLY_REJECTED: 'APPLICATION_RESULT',
+  APPROVAL_EXPIRED: 'APPLICATION_EXPIRED',
+  THANKS_RECEIVED: 'MESSAGE_RECEIVED',
+};
+
+// 通知の種類の設定を探す。一覧に無い種類なら UNKNOWN_TYPE
+function typeConfigOf(notification) {
+  const type = OLD_TYPE_NAMES[notification.notificationType] ?? notification.notificationType;
+  return NOTIFICATION_TYPES[type] ?? UNKNOWN_TYPE;
+}
+
+// 画面に出す通知文。
+// 12/17: DB に入っている文（notifications.message。例「青い傘の受け取り申請が承認されました。」）をそのまま出す。
+//   message が無いとき（非表示にされた投稿はサーバーが null にする・仮データ）は、『落とし物名』＋種類ごとの文
+function notificationTextOf(n, itemName, config) {
+  if (n.message) return n.message;
+  const text = typeof config.text === 'function' ? config.text(n) : config.text;
+  return `『${itemName}』${text}`;
+}
+
+// 12/17: 種類の名前は、VPS の DB のお試しデータ（APPLICATION_RESULT・APPLICATION_EXPIRED・MESSAGE_RECEIVED）に合わせた。
+//   それ以外の種類は DB にまだ例が無いので、前からの名前のまま（仮。バックエンドの NotificationService と同じ）
 const NOTIFICATION_TYPES = {
-  APPLY_APPROVED: {
+  // 申請の結果（承認・却下のどちらも。title で見分ける）
+  APPLICATION_RESULT: {
     icon: 'item',
-    text: 'が受け取り承認されました。',
-    to: (n) => ROUTES.approvalDetail(n.applicationId), // G014
-  },
-  APPLY_REJECTED: {
-    icon: 'item',
-    text: 'が受け取り却下されました。',
+    text: (n) => (n.title?.includes('却下') ? 'の受け取り申請が却下されました。' : 'の受け取り申請が承認されました。'),
     to: (n) => ROUTES.approvalDetail(n.applicationId), // G014
   },
   APPROVAL_CANCELLED: {
@@ -52,9 +81,10 @@ const NOTIFICATION_TYPES = {
     text: 'の受け取り承認が取り消されました。',
     to: ROUTES.applyResultDetail, // G015
   },
-  APPROVAL_EXPIRED: {
+  // 受け取り期限が過ぎた
+  APPLICATION_EXPIRED: {
     icon: 'item',
-    text: 'の受け取り承認が期限切れで取り消されました。',
+    text: 'の受け取り期限が過ぎました。',
     to: ROUTES.applyResultDetail, // G015
   },
   HANDOVER_CANCELLED: {
@@ -79,9 +109,10 @@ const NOTIFICATION_TYPES = {
     // 通知から来たことを G034 → G035 に伝える（戻るボタンで通知に戻れるようにする。12/1）
     fromNotifications: true,
   },
-  THANKS_RECEIVED: {
+  // 自分の投稿に感謝メッセージが届いた
+  MESSAGE_RECEIVED: {
     icon: 'envelope',
-    text: 'の受け取り主から、感謝メッセージを受信しました。',
+    text: 'の感謝メッセージが届きました。',
     to: (n) => ROUTES.message(n.messageId), // G013
   },
 };
@@ -132,7 +163,7 @@ export default function StudentNotification() {
         prev.map((n) => (n.notificationId === notification.notificationId ? { ...n, isRead: true } : n))
       );
     }
-    const config = NOTIFICATION_TYPES[notification.notificationType];
+    const config = typeConfigOf(notification);
     navigate(config.to(notification), config.fromNotifications ? { state: { from: 'notifications' } } : undefined);
   };
 
@@ -155,7 +186,7 @@ export default function StudentNotification() {
         )}
 
         {!loading && !error && notifications.map((n) => {
-          const config = NOTIFICATION_TYPES[n.notificationType];
+          const config = typeConfigOf(n);
           // 管理者に非表示にされた投稿は、投稿内容（写真・落とし物名）の代わりに、非表示にされている旨を出す（12/02）
           //   要件定義書 第4.0版「通知画面…において、対象の投稿が非表示状態である場合、投稿内容に代えて非表示である旨を表示する」。
           //   外部設計書も、12/02 に要件定義書に合わせて直された（前は「落とし物名」だけを代える書き方だった）。
@@ -189,7 +220,7 @@ export default function StudentNotification() {
 
               <div className="notification-info">
                 <p className="notification-text">
-                  『{itemName}』{config.text}
+                  {notificationTextOf(n, itemName, config)}
                 </p>
                 <p className="notification-date">{formatDateTime(n.createdAt)}</p>
               </div>

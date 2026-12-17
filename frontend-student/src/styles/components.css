@@ -94,3 +94,9 @@
   font-size: var(--font-size-small);
   color: var(--color-error);
 }
+
+/* 12/17: まとめて折り返す部分（行に入りきらないときは、途中で切らずに、ひとかたまりで次の行へ送る）。
+   例: パスワードのルールの「（記号 !@_#$%&* の使用可能）」。入りきらないほど長いときだけ、中で折り返す */
+.keep-together {
+  display: inline-block;
+}

@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import RequireLogin from './components/RequireLogin'
 
 // auth（G001〜G010、G038、G039）
 import StudentLogin from './features/auth/pages/StudentLogin'
@@ -70,8 +71,12 @@ export default function App() {
         <Route path="/reset-password/mail-sent" element={<StudentResetPasswordMailSent />} /> {/* G008 */}
         <Route path="/reset-password" element={<StudentResetPassword />} />                  {/* G009 ?token= */}
         <Route path="/reset-password/complete" element={<StudentResetPasswordComplete />} /> {/* G010 */}
-        <Route path="/mypage/logout" element={<StudentLogoutConfirm />} />                   {/* G038 */}
         <Route path="/link-error" element={<StudentLinkError />} />                          {/* G039 */}
+
+        {/* 12/17: ここから下は、ログインが必要な画面。RequireLogin が、ログインしていなければログイン画面へ戻す
+            （URL を打って開いても見せない）。ログイン・新規登録・パスワード再設定・リンクエラーは、ログイン前に使うので外に出している */}
+        <Route element={<RequireLogin />}>
+        <Route path="/mypage/logout" element={<StudentLogoutConfirm />} />                   {/* G038 */}
 
         {/* ---------- item ---------- */}
         <Route path="/home" element={<StudentHome />} />                                     {/* G011 */}
@@ -110,6 +115,9 @@ export default function App() {
         <Route path="/mypage/posts/:id/edit" element={<StudentMyPostEdit />} />              {/* G029 */}
         <Route path="/mypage/posts/:id/edit/confirm" element={<StudentMyPostEditConfirm />} />   {/* G030 */}
         <Route path="/mypage/posts/:id/edit/complete" element={<StudentMyPostEditComplete />} /> {/* G031 */}
+
+        </Route>
+        {/* ログインが必要な画面は、ここまで */}
 
         {/* 開いたURLが無いときは、ログイン画面へ */}
         <Route path="*" element={<Navigate to="/login" replace />} />

@@ -12,15 +12,20 @@ import com.sabap.backend.repository.NotificationRepository;
 /**
  * 学生への通知（notifications）を作る係。管理者の操作（承認・却下など）や、定時バッチから使う。
  *
- * title・message の列は空にできない（NOT NULL）ので、文言を入れている。
- * 【仮】文言は、学生用の通知画面（frontend-student の StudentNotification.jsx）に出している文と同じにした。
- *       画面はいま、この列ではなく自分の文言を出している。
+ * 12/17: 通知の種類（notification_type）と文（title・message）を、VPS の DB に入っているお試しデータに合わせた。
+ *   承認・却下 → APPLICATION_RESULT（どちらも同じ種類。title で見分ける）
+ *   受け取り期限切れ → APPLICATION_EXPIRED
+ *   感謝メッセージ → MESSAGE_RECEIVED（StudentMessageService が作る。種類の名前はここの定数を使う）
+ *   message は「落とし物名 + 文」（例: 青い傘の受け取り申請が承認されました。）。学生用の通知画面（G012）は、この message をそのまま出す。
+ * 【仮】DB のお試しデータに無い種類（承認の取消・受け渡しの解除・受け渡し完了・保管場所の更新・処分済み）は、
+ *   前からの名前と文のまま（文の形だけ、お試しデータに合わせて「」を外した）。
  *
- * 12/14 作成。（感謝メッセージの THANKS_RECEIVED は、前から StudentMessageService が作っている）
+ * 12/14 作成。
  */
 @Service
 public class NotificationService {
 
+    // 呼び出す側が使う「どの出来事か」の名前（DB に入る種類の名前とは、承認・却下・期限切れだけ違う）
     public static final String APPLY_APPROVED = "APPLY_APPROVED";
     public static final String APPLY_REJECTED = "APPLY_REJECTED";
     public static final String APPROVAL_CANCELLED = "APPROVAL_CANCELLED";
@@ -30,16 +35,24 @@ public class NotificationService {
     public static final String STATUS_UPDATED = "STATUS_UPDATED";
     public static final String DISPOSED = "DISPOSED";
 
-    /** 通知の種類 → { タイトル, 落とし物名のあとに続ける文 } */
-    private static final Map<String, String[]> TEXTS = Map.of(
-            APPLY_APPROVED, new String[] { "受け取りが承認されました", "が受け取り承認されました。" },
-            APPLY_REJECTED, new String[] { "受け取りが却下されました", "が受け取り却下されました。" },
-            APPROVAL_CANCELLED, new String[] { "受け取り承認が取り消されました", "の受け取り承認が取り消されました。" },
-            APPROVAL_EXPIRED, new String[] { "受け取り承認が期限切れになりました", "の受け取り承認が期限切れで取り消されました。" },
-            HANDOVER_CANCELLED, new String[] { "受け渡しが解除されました", "の受け渡しが解除されました。" },
-            HANDOVER_COMPLETED, new String[] { "受け渡しが完了しました", "の受け渡しが完了しました。感謝メッセージを送信しましょう。" },
-            STATUS_UPDATED, new String[] { "保管場所が更新されました", "の保管場所が更新されました。" },
-            DISPOSED, new String[] { "処分済みになりました", "が処分済みになりました。" });
+    /** 感謝メッセージの通知の種類と文（DB のお試しデータと同じ。StudentMessageService が使う） */
+    public static final String MESSAGE_RECEIVED = "MESSAGE_RECEIVED";
+    public static final String MESSAGE_RECEIVED_TITLE = "感謝メッセージが届きました";
+    public static final String MESSAGE_RECEIVED_TAIL = "の感謝メッセージが届きました。";
+
+    /** DB に入れる { 種類, タイトル, 落とし物名のあとに続ける文 } */
+    private record Text(String type, String title, String tail) {}
+
+    /** 出来事 → DB に入れる種類と文 */
+    private static final Map<String, Text> TEXTS = Map.of(
+            APPLY_APPROVED, new Text("APPLICATION_RESULT", "申請が承認されました", "の受け取り申請が承認されました。"),
+            APPLY_REJECTED, new Text("APPLICATION_RESULT", "申請が却下されました", "の受け取り申請が却下されました。"),
+            APPROVAL_CANCELLED, new Text(APPROVAL_CANCELLED, "受け取り承認が取り消されました", "の受け取り承認が取り消されました。"),
+            APPROVAL_EXPIRED, new Text("APPLICATION_EXPIRED", "受け取り期限が過ぎました", "の受け取り期限が過ぎました。"),
+            HANDOVER_CANCELLED, new Text(HANDOVER_CANCELLED, "受け渡しが解除されました", "の受け渡しが解除されました。"),
+            HANDOVER_COMPLETED, new Text(HANDOVER_COMPLETED, "受け渡しが完了しました", "の受け渡しが完了しました。感謝メッセージを送信しましょう。"),
+            STATUS_UPDATED, new Text(STATUS_UPDATED, "保管場所が更新されました", "の保管場所が更新されました。"),
+            DISPOSED, new Text(DISPOSED, "処分済みになりました", "が処分済みになりました。"));
 
     private final NotificationRepository notificationRepository;
 
@@ -58,14 +71,14 @@ public class NotificationService {
      *     （要件定義書 通知機能: 重複して通知しない）
      */
     public void notifyApplicant(Application application, LostItemPost post, String type, String extra) {
-        String[] text = TEXTS.get(type);
+        Text text = TEXTS.get(type);
         Notification n = new Notification();
         n.setUserId(application.getUserId());
         n.setPostId(post.getPostId());
         n.setApplicationId(application.getApplicationId());
-        n.setNotificationType(type);
-        n.setTitle(text[0]);
-        n.setMessage("「" + post.getItemName() + "」" + text[1] + extra);
+        n.setNotificationType(text.type());
+        n.setTitle(text.title());
+        n.setMessage(post.getItemName() + text.tail() + extra);
         notificationRepository.save(n);
     }
 }

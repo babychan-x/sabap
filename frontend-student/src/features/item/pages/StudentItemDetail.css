@@ -88,7 +88,7 @@
   min-width: 0;
   color: #4b5563;
   font-weight: 500;
-  word-break: break-word;
+  overflow-wrap: anywhere; /* 12/17: word-break: break-word から変更（文節の区切りで折り返す共通の設定 base.css を生かすため。はみ出すときだけ途中で折る） */
 }
 
 /* 保管場所ステータスのバッジ（色は G016 と同じ） */

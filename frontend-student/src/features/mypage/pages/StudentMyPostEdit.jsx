@@ -41,6 +41,7 @@ const STORAGE_OPTIONS = [
 ];
 const MAX_TITLE = 50; // タイトルは50文字以内
 const MAX_FEATURE = 200; // 特徴の説明は200文字以内
+const MAX_LOCATION_DETAIL = 100; // 発見場所の詳細は100文字以内（G021 と同じ。12/17）
 const MAX_PHOTOS = 4; // 写真は最大4枚
 
 // 入力内容のチェック。エラーがあった項目だけ、メッセージを入れて返す。
@@ -55,6 +56,9 @@ function validate(form) {
   }
   if (!form.foundBuilding) errors.foundBuilding = '号館を選択してください';
   if (!form.foundFloor) errors.foundFloor = '階数を選択してください';
+  if (form.locationDetail.length > MAX_LOCATION_DETAIL) {
+    errors.locationDetail = `${MAX_LOCATION_DETAIL}文字以内で入力してください`;
+  }
   if (!form.itemStatus) errors.itemStatus = '現在の保管場所を選択してください';
   if (!form.itemName.trim()) {
     errors.itemName = 'タイトルを入力してください';
@@ -77,7 +81,7 @@ function toEditForm(post) {
     // 発見場所は、G021 と同じく「号館」と「階数」に分けて選ぶ（12/1）。選択肢に無い値は空にして、選び直してもらう
     foundBuilding: toLocationChoices(post.building, post.floor).building,
     foundFloor: toLocationChoices(post.building, post.floor).floor,
-    // 発見場所の詳細は、この画面に入力欄が無いので、登録済みの値をそのまま残す（12/13。仮）
+    // 発見場所の詳細（12/17 入力欄を追加。登録済みの値を初めに入れておく）
     locationDetail: post.locationDetail ?? '',
     // 「現在の保管場所」は、保管場所ステータス（item_status）を選ぶもの（仮。DB のどの列か要確認）
     itemStatus: post.itemStatus,
@@ -320,6 +324,33 @@ export default function StudentMyPostEdit() {
               </SelectBox>
             </Field>
           </div>
+
+          {/* 発見場所の詳細（12/17 追加。G021 と同じく任意・100文字以内。投稿者本人と管理者だけが見られる） */}
+          <Field
+            label="発見場所の詳細"
+            htmlFor="edit-location-detail"
+            error={errors.locationDetail}
+            counter={`${form.locationDetail.length}/${MAX_LOCATION_DETAIL}`}
+          >
+            <div className={`my-post-edit-input-wrapper textarea ${errors.locationDetail ? 'has-error' : ''}`}>
+              <textarea
+                id="edit-location-detail"
+                className="my-post-edit-textarea my-post-edit-textarea-short"
+                placeholder="例：1304教室の窓側の机の下"
+                maxLength={MAX_LOCATION_DETAIL}
+                value={form.locationDetail}
+                onChange={handleChange('locationDetail')}
+                aria-describedby="edit-location-detail-note"
+              />
+            </div>
+            <p id="edit-location-detail-note" className="my-post-edit-note my-post-edit-note-lock">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+              発見場所の詳細は他の学生には公開されません。管理者が受け取り申請の確認に使用します。
+            </p>
+          </Field>
 
           <Field label="現在の保管場所" required htmlFor="edit-storage" error={errors.itemStatus}>
             <SelectBox id="edit-storage" value={form.itemStatus} onChange={handleChange('itemStatus')} error={errors.itemStatus}>

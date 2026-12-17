@@ -53,14 +53,20 @@ public class StudentItemController {
      * B-1 落とし物一覧・検索（G011・G016）: GET /api/student/items?category=&keyword=
      * 公開中（is_public = true）の投稿を、投稿日時の新しい順に返す。
      * category: カテゴリーが同じものだけ（空なら全部）
-     * keyword : 落とし物名・カテゴリー・号館・階数・詳細・特徴のどれかに含むものだけ（大文字・小文字は区別しない。空なら全部）
+     * keyword : 落とし物名・カテゴリー・号館・階数・特徴のどれかに含むものだけ（大文字・小文字は区別しない。空なら全部）
+     *           発見場所の詳細は探さない（12/17。検索の結果から、見せない詳細の中身が推測できてしまうため）
      *           【仮】どの項目を探すかは設計書に無い。フロントの仮データ（api/items.js の getItems）と同じにした
-     * 【仮】ログインしていなくても見られる（画面のログインの【確認用】設定を戻すまで、確かめられるように）
+     * 発見場所の詳細は、投稿者本人の投稿のときだけ入れる（ほかの人には空文字。12/17）
+     * ログインしていない 401: NOT_LOGGED_IN（12/17。学内の人だけが使うシステムのため。前は【仮】でログインなしでも見られた）
      */
     @GetMapping
-    public List<ItemListResponse> list(
+    public ResponseEntity<?> list(
             @RequestParam(defaultValue = "") String category,
-            @RequestParam(defaultValue = "") String keyword) {
+            @RequestParam(defaultValue = "") String keyword,
+            @SessionAttribute(name = SessionKeys.STUDENT_USER_ID, required = false) Integer userId) {
+        if (userId == null) {
+            return ErrorResponse.notLoggedIn();
+        }
         String word = keyword.trim().toLowerCase(Locale.ROOT);
         List<LostItemPost> posts = lostItemPostRepository.findByIsPublicTrueOrderByCreatedAtDesc().stream()
                 .filter(post -> category.isEmpty() || category.equals(post.getCategory()))
@@ -70,15 +76,15 @@ public class StudentItemController {
         // 写真は、全部の投稿の分を1回でまとめて取る（投稿1件ごとに DB に聞くと遅くなるため）
         Map<Integer, List<String>> images = postImageService.urlsByPostId(
                 posts.stream().map(LostItemPost::getPostId).toList());
-        return posts.stream()
-                .map(post -> ItemListResponse.from(post, images.getOrDefault(post.getPostId(), List.of())))
-                .toList();
+        return ResponseEntity.ok(posts.stream()
+                .map(post -> ItemListResponse.forStudent(post, images.getOrDefault(post.getPostId(), List.of()), userId))
+                .toList());
     }
 
     /** キーワードを含むか（B-1 の絞り込み） */
     private static boolean containsKeyword(LostItemPost post, String word) {
         return Stream.of(post.getItemName(), post.getCategory(), post.getBuilding(),
-                post.getFloor(), post.getLocationDetail(), post.getDescription())
+                post.getFloor(), post.getDescription())
                 .filter(Objects::nonNull)
                 .anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(word));
     }
@@ -89,23 +95,26 @@ public class StudentItemController {
      * 無い 404: { "code": "NOT_FOUND", ... }
      * 【仮】非表示にされた投稿も返す（isHidden = true）。画面（G017）は「受け取り申請する」を出さない。
      *       通知や申請の画面から開かれることがあるため（CLAUDE.md §5）
-     * 【仮】ログインしていなくても見られる。そのときの myApplicationStatus は null
+     * ログインしていない 401: NOT_LOGGED_IN（12/17）
+     * 発見場所の詳細は、投稿者本人のときだけ入れる（ほかの人には空文字。12/17）
      */
     @GetMapping("/{postId}")
     public ResponseEntity<?> detail(@PathVariable Integer postId,
             @SessionAttribute(name = SessionKeys.STUDENT_USER_ID, required = false) Integer userId) {
+        if (userId == null) {
+            return ErrorResponse.notLoggedIn();
+        }
         Optional<LostItemPost> found = lostItemPostRepository.findById(postId);
         if (found.isEmpty()) {
             return ErrorResponse.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "落とし物が見つかりません。");
         }
         LostItemPost post = found.get();
 
-        String myApplicationStatus = userId == null ? null
-                : applicationRepository.findFirstByUserIdAndPostIdOrderByCreatedAtDesc(userId, postId)
+        String myApplicationStatus = applicationRepository.findFirstByUserIdAndPostIdOrderByCreatedAtDesc(userId, postId)
                         .map(Application::getApplicationStatus)
                         .orElse(null);
 
-        ItemListResponse item = ItemListResponse.from(post, postImageService.urlsOf(postId));
+        ItemListResponse item = ItemListResponse.forStudent(post, postImageService.urlsOf(postId), userId);
         return ResponseEntity.ok(new ItemDetailResponse(item, myApplicationStatus));
     }
 }

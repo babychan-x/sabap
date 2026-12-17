@@ -184,7 +184,7 @@ export default function StudentChangePassword() {
       <p className="auth-lead change-password-lead">
         新しいパスワードを設定してください。
         <br />
-        <span className="change-password-rule">半角英字・数字を含む8文字以上（記号 !@_#$%&* の使用可能）</span>
+        <span className="change-password-rule">半角英字・数字を含む8文字以上<span className="keep-together">（記号 !@_#$%&* の使用可能）</span></span>
       </p>
 
       <form className="change-password-form" onSubmit={handleSubmit} noValidate>

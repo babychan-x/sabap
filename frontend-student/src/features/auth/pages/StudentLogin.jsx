@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-// 【確認用・仮】本来の処理に戻すときは、下の行のコメントを外す
-// import { loginStudent } from '../../../api/auth'
+import { loginStudent } from '../../../api/auth'
 import './StudentLogin.css'
 import wordmark from '../../../assets/login-wordmark.svg'
 
@@ -13,11 +12,8 @@ export default function StudentLogin() {
   const [password, setPassword] = useState('')
   // パスワードを表示するか（目のアイコンで切り替え。G025 と同じ動き）
   const [showPassword, setShowPassword] = useState(false)
-  // 【確認用・仮】本来の処理に戻すときは、下の2行を消して、その下の2行のコメントを外す
-  const [errorMessage] = useState('')
-  const [loading] = useState(false)
-  // const [errorMessage, setErrorMessage] = useState('')
-  // const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [loading, setLoading] = useState(false)
 
   // ホームへ移る途中か（12/1 追加。true の間、カードがふわっと消える動きをする）
   const [leaving, setLeaving] = useState(false)
@@ -41,16 +37,7 @@ export default function StudentLogin() {
     }
   }
 
-  // 【確認用・仮】画面の確認のため、今は何を入力しても（空でも）G011 へ進む。
-  // 本来の処理に戻すときは、この handleSubmit を消して、下のコメントアウト（validate と handleSubmit）を外す。
-  function handleSubmit(e) {
-    e.preventDefault()
-    if (leaving) return
-    goHome()
-  }
-
-  /* ---------- 本来の処理（ここから） ----------
-
+  // 12/17: 確認用（何を入力しても G011 へ進む）をやめて、本来の処理に戻した（ユーザーの依頼）
   // 入力チェック。問題があればエラー文を返し、なければ空文字を返す。
   // （サーバー側でも同じチェックをする。ここは使いやすさのため）
   function validate() {
@@ -66,6 +53,7 @@ export default function StudentLogin() {
   // イベント1: ログイン → G011（studentHome）
   async function handleSubmit(e) {
     e.preventDefault()
+    if (leaving || loading) return
     const message = validate()
     if (message) {
       setErrorMessage(message)
@@ -84,8 +72,6 @@ export default function StudentLogin() {
       setLoading(false)
     }
   }
-
-  ---------- 本来の処理（ここまで） ---------- */
 
   return (
     <div className="login-page-wrapper">

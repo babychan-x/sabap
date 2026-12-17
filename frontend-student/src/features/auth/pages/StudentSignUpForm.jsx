@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { verifySignUpToken } from '../../../api/auth'
+import { verifySignUpToken, linkErrorReason } from '../../../api/auth'
 import './StudentSignUpForm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
 import UserAvatar from '../../../components/UserAvatar'
@@ -35,7 +35,7 @@ export default function StudentSignUpForm() {
         setEmail(result.email)
         setChecking(false)
       })
-      .catch(() => navigate('/link-error', { replace: true }))
+      .catch((err) => navigate('/link-error', { replace: true, state: { reason: linkErrorReason(err) ?? 'invalid' } }))
   }, [token, navigate])
 
   // 入力チェック（サーバー側でも同じチェックをする）

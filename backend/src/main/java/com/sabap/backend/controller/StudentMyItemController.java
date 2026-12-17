@@ -112,16 +112,9 @@ public class StudentMyItemController {
         if (userId == null) {
             return ErrorResponse.notLoggedIn();
         }
-        Optional<LostItemPost> found = findMyPost(postId, userId);
-        if (found.isEmpty()) {
-            return notFound();
-        }
-        LostItemPost post = found.get();
-        if (!"NOT_ARRIVED".equals(post.getItemStatus()) || applicationRepository.existsByPostId(postId)) {
-            return ErrorResponse.of(HttpStatus.CONFLICT, "NOT_DELETABLE",
-                    "学生厚生に到着済みか、受け取り申請があるため削除できません。");
-        }
-        studentPostService.deletePosts(List.of(post));
+        // 確かめる・消すは service で1つの @Transactional にした（投稿に鍵をかける。12/17）。
+        // 404 NOT_FOUND・409 NOT_DELETABLE は ApiException → ApiExceptionHandler が { code, message } にする
+        studentPostService.deleteMine(userId, postId);
         return ResponseEntity.noContent().build();
     }
 

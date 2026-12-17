@@ -81,7 +81,8 @@ public class StudentPostService {
     @Transactional
     public void update(Integer userId, Integer postId, PostForm form, List<String> keepImageUrls,
             List<MultipartFile> images) {
-        LostItemPost post = lostItemPostRepository.findById(postId)
+        // 12/17: 投稿に鍵をかけて読む（申請・管理者の操作と同時でも壊れないように）
+        LostItemPost post = lostItemPostRepository.findByIdForUpdate(postId)
                 .filter(p -> userId.equals(p.getUserId()))
                 .orElseThrow(() -> ApiException.notFound("投稿"));
         if (!"NOT_ARRIVED".equals(post.getItemStatus())) {
@@ -119,6 +120,23 @@ public class StudentPostService {
         if (!Objects.equals(oldStatus, post.getItemStatus())) {
             notifyAllApplicants(post, NotificationService.STATUS_UPDATED);
         }
+    }
+
+    /**
+     * G-4 自分の投稿を消す（12/17: コントローラーから移した。鍵をかけて、確かめてから消すまでを1つの @Transactional にするため）。
+     * 無い・自分の投稿ではない 404 NOT_FOUND ／ 学生厚生未到着でない・受け取り申請がある 409 NOT_DELETABLE
+     * 投稿に鍵をかけるので、同じときに申請が来ても「申請があるのに消える」ことはない
+     */
+    @Transactional
+    public void deleteMine(Integer userId, Integer postId) {
+        LostItemPost post = lostItemPostRepository.findByIdForUpdate(postId)
+                .filter(p -> userId.equals(p.getUserId()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "投稿が見つかりません。"));
+        if (!"NOT_ARRIVED".equals(post.getItemStatus()) || applicationRepository.existsByPostId(postId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "NOT_DELETABLE",
+                    "学生厚生に到着済みか、受け取り申請があるため削除できません。");
+        }
+        deletePosts(List.of(post));
     }
 
     /**

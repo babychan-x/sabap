@@ -24,6 +24,8 @@ import com.sabap.backend.service.RetentionRules;
  * @param building        発見場所の号館        ← lost_item_posts.building
  * @param floor           発見場所の階数        ← lost_item_posts.floor
  * @param locationDetail  発見場所の詳細        ← lost_item_posts.location_detail（未入力は空文字にする）
+ *                        投稿者本人と管理者だけに見せる（受け取り申請の確認に使う情報。12/17）。
+ *                        学生用の API は forStudent を使い、投稿者以外には空文字で返す
  * @param itemStatus      保管場所ステータス    ← lost_item_posts.item_status（NOT_ARRIVED など）
  * @param itemDescription 特徴                  ← lost_item_posts.description（未入力は空文字にする）
  * @param isHidden        非表示にされた投稿か  ← lost_item_posts.is_public の逆
@@ -45,7 +47,23 @@ public record ItemListResponse(
         LocalDateTime storageDeadline,
         List<String> postImageUrls) {
 
-    /** 投稿（entity）と写真のパスから、画面に返す形を作る */
+    /**
+     * 学生用の API で返す形。見ている学生（viewerUserId）が投稿者本人でなければ、発見場所の詳細は空文字にする（12/17）。
+     * 発見場所の詳細は、投稿者本人と管理者だけが見られる情報のため（ログインしていない人・申請者にも見せない）。
+     */
+    public static ItemListResponse forStudent(LostItemPost post, List<String> postImageUrls, Integer viewerUserId) {
+        ItemListResponse item = from(post, postImageUrls);
+        boolean isPoster = viewerUserId != null && viewerUserId.equals(post.getUserId());
+        return isPoster ? item : item.withoutLocationDetail();
+    }
+
+    /** 発見場所の詳細を空文字にしたもの（ほかの項目は同じ） */
+    public ItemListResponse withoutLocationDetail() {
+        return new ItemListResponse(postId, itemName, itemCategory, foundAt, building, floor, "",
+                itemStatus, itemDescription, isHidden, storageDeadline, postImageUrls);
+    }
+
+    /** 投稿（entity）と写真のパスから、画面に返す形を作る（発見場所の詳細も入れる。管理者用・投稿者本人の API で使う） */
     public static ItemListResponse from(LostItemPost post, List<String> postImageUrls) {
         return new ItemListResponse(
                 post.getPostId(),

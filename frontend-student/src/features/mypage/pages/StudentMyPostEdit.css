@@ -361,3 +361,20 @@
     transition: none;
   }
 }
+
+/* 発見場所の詳細（12/17 追加。G021 の .post-item-textarea-short・.post-item-note と同じ値） */
+.my-post-edit-textarea.my-post-edit-textarea-short {
+  min-height: 80px;
+}
+
+/* 鍵のアイコン付きの補足 */
+.my-post-edit-note-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.my-post-edit-note-lock svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}

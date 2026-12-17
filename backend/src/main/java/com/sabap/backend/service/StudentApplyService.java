@@ -48,7 +48,8 @@ public class StudentApplyService {
     @Transactional
     public Application apply(Integer userId, Integer postId, String lostDetail, String itemFeatures,
             List<MultipartFile> images) {
-        LostItemPost post = lostItemPostRepository.findById(postId).orElseThrow(() -> ApiException.notFound("落とし物"));
+        // 12/17: 投稿に鍵をかけて読む（管理者の受け渡し・非表示と同時でも、二重に申請されても壊れないように）
+        LostItemPost post = lostItemPostRepository.findByIdForUpdate(postId).orElseThrow(() -> ApiException.notFound("落とし物"));
         if (!post.isPublic() || "RETURNED".equals(post.getItemStatus()) || "DISPOSED".equals(post.getItemStatus())) {
             throw new ApiException(HttpStatus.CONFLICT, "NOT_APPLICABLE", "この落とし物には申請できません。");
         }

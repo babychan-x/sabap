@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import RequireLogin from './components/RequireLogin.jsx'
 
 // auth（G040〜G047、G062〜G065）
 import AdminLogin from './features/auth/pages/AdminLogin.jsx'
@@ -42,9 +43,13 @@ import AdminPostDetail from './features/item/pages/AdminPostDetail.jsx'
 
 // 管理者画面の入口（ルーティング）。画面が増えたら、ここに Route を足していく。
 // ?token= や ?tab= は path に含めず、各画面で読み取る予定。
+// 12/17: 本番では /admin/ の下に置くので、アドレスの先頭に /admin を付ける（vite.config.js の base と同じ値）。
+//   npm run dev のときは BASE_URL が '/' なので、今までどおり（先頭に何も付かない）
+const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASENAME}>
       <Routes>
         {/* アプリのルート（/）を開いたときは、ログイン画面へ */}
         <Route path="/" element={<Navigate to="/login" replace />} />
@@ -58,10 +63,14 @@ export default function App() {
         <Route path="/signup" element={<AdminSignUpForm />} />                              {/* G045 ?token=（使用予定） */}
         <Route path="/signup/confirm" element={<AdminSignUpConfirm />} />                   {/* G046 */}
         <Route path="/signup/complete" element={<AdminSignUpComplete />} />                 {/* G047 */}
+        <Route path="/link-error" element={<AdminLinkError />} />                           {/* G065 */}
+
+        {/* 12/17: ここから下は、ログインが必要な画面。RequireLogin が、ログインしていなければログイン画面へ戻す
+            （URL を打って開いても見せない）。ログイン・新規登録・パスワード再設定・リンクエラーは、ログイン前に使うので外に出している */}
+        <Route element={<RequireLogin />}>
         <Route path="/password" element={<AdminChangePassword />} />                        {/* G062 */}
         <Route path="/password/complete" element={<AdminChangePasswordComplete />} />       {/* G063 */}
         <Route path="/logout" element={<AdminLogoutConfirm />} />                           {/* G064 */}
-        <Route path="/link-error" element={<AdminLinkError />} />                           {/* G065 */}
 
         {/* ---------- home ---------- */}
         <Route path="/home" element={<AdminHome />} />                                      {/* G048 */}
@@ -88,6 +97,11 @@ export default function App() {
         {/* ---------- item ---------- */}
         <Route path="/posts" element={<AdminPostList />} />                                 {/* G060 ?tab=（使用予定） */}
         <Route path="/posts/:id" element={<AdminPostDetail />} />                           {/* G061 */}
+        </Route>
+        {/* ログインが必要な画面は、ここまで */}
+
+        {/* 開いたURLが無いときは、ログイン画面へ（12/17 追加。学生用と同じ） */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   )

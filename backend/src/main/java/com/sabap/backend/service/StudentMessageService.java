@@ -87,7 +87,7 @@ public class StudentMessageService {
             return List.of();
         }
         List<Message> messages = messageRepository.findByHandoverIdInOrderBySentAtDesc(handovers.keySet());
-        return toResponses(messages, handovers, applications, box);
+        return toResponses(messages, handovers, applications, box, userId);
     }
 
     /** 自分の投稿への申請（受け取ったメッセージを探すため） */
@@ -111,7 +111,7 @@ public class StudentMessageService {
             return Optional.empty();
         }
         return Optional.of(toResponses(List.of(c.message()), Map.of(c.handover().getHandoverId(), c.handover()),
-                List.of(c.application()), box).get(0));
+                List.of(c.application()), box, userId).get(0));
     }
 
     /**
@@ -165,16 +165,16 @@ public class StudentMessageService {
         post.get().setMessageSent(true);
         lostItemPostRepository.save(post.get());
 
-        // 投稿した学生への通知（設計書 G036 イベント2）。種類は G012 の THANKS_RECEIVED。
-        // 【仮】title・message（DB では必須）の文は設計書に無い。画面は種類ごとに自分で文を作るので、表示には使われない
+        // 投稿した学生への通知（設計書 G036 イベント2）。種類・文は DB のお試しデータに合わせた（12/17。NotificationService）
+        // 【仮】title・message の文は設計書に無い。学生用の通知画面（G012）は message をそのまま出す
         Notification notification = new Notification();
         notification.setUserId(post.get().getUserId());
         notification.setPostId(post.get().getPostId());
         notification.setApplicationId(applicationId);
         notification.setMessageId(message.getMessageId());
-        notification.setNotificationType("THANKS_RECEIVED");
-        notification.setTitle("感謝メッセージが届きました");
-        notification.setMessage("「" + post.get().getItemName() + "」の受け取り主から、感謝メッセージが届きました。");
+        notification.setNotificationType(NotificationService.MESSAGE_RECEIVED);
+        notification.setTitle(NotificationService.MESSAGE_RECEIVED_TITLE);
+        notification.setMessage(post.get().getItemName() + NotificationService.MESSAGE_RECEIVED_TAIL);
         notificationRepository.save(notification);
 
         return new SendOutcome(SendResult.SENT, message.getMessageId());
@@ -216,14 +216,15 @@ public class StudentMessageService {
 
     /** メッセージを、画面に返す形にする。送り主と落とし物は、まとめて1回ずつ DB から取る */
     private List<MessageResponse> toResponses(List<Message> messages, Map<Integer, Handover> handoversById,
-            Collection<Application> applications, String box) {
+            Collection<Application> applications, String box, Integer userId) {
         Map<Integer, Application> applicationsById = applications.stream()
                 .collect(Collectors.toMap(Application::getApplicationId, Function.identity(), (a, b) -> a));
         Map<Integer, User> senders = userRepository.findAllById(
                 applications.stream().map(Application::getUserId).distinct().toList()).stream()
                 .collect(Collectors.toMap(User::getUserId, Function.identity()));
-        Map<Integer, ItemListResponse> posts = postViewService.itemsById(
-                applications.stream().map(Application::getPostId).distinct().toList());
+        // 発見場所の詳細は、投稿者本人（受け取ったメッセージ）のときだけ入れる（12/17。送った申請者には入れない）
+        Map<Integer, ItemListResponse> posts = postViewService.itemsByIdForStudent(
+                applications.stream().map(Application::getPostId).distinct().toList(), userId);
 
         return messages.stream().map(m -> {
             Application application = applicationsById.get(handoversById.get(m.getHandoverId()).getApplicationId());

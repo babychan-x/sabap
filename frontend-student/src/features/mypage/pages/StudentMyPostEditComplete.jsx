@@ -43,7 +43,7 @@ export default function StudentMyPostEditComplete() {
           完了しました
         </h2>
         <p className="auth-lead my-post-edit-complete-lead">
-          投稿内容は、マイページの「自分の投稿一覧」から
+          投稿内容は、マイページの<span className="keep-together">「自分の投稿一覧」</span>から
           <br />
           いつでも編集・削除できます。
         </p>

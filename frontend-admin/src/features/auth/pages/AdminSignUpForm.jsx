@@ -15,7 +15,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
 import ProgressSteps from '../../../components/ProgressSteps'
 import AdminPasswordField from '../../../components/AdminPasswordField'
-import { verifyInviteToken } from '../../../api/auth'
+import { verifyInviteToken, linkErrorReason } from '../../../api/auth'
 import { PASSWORD_RULE_TEXT, validateNewPassword } from '../../../utils/password'
 import './AdminSignUpForm.css'
 
@@ -68,8 +68,9 @@ export default function AdminSignUpForm() {
       .then((result) => {
         if (!ignore) setEmail(result.email)
       })
-      .catch(() => {
-        if (!ignore) navigate(ROUTES.linkError, { replace: true })
+      .catch((err) => {
+        // リンクが使えない理由（無効・使用済み・期限切れ）をリンクエラー画面に渡す。通信の失敗などは「無効」として出す（仮）
+        if (!ignore) navigate(ROUTES.linkError, { replace: true, state: { reason: linkErrorReason(err) ?? 'invalid' } })
       })
     return () => {
       ignore = true
@@ -108,8 +109,10 @@ export default function AdminSignUpForm() {
         state: { token, email: result.email ?? email, adminName: values.adminName.trim(), password: values.password },
       })
     } catch (err) {
-      if (err.message === 'LINK_INVALID') {
-        navigate(ROUTES.linkError, { replace: true })
+      // リンクが使えない（無効・使用済み・期限切れ）なら、理由をつけてリンクエラー画面へ（12/17）
+      const reason = linkErrorReason(err)
+      if (reason) {
+        navigate(ROUTES.linkError, { replace: true, state: { reason } })
         return
       }
       setFormError('確認できませんでした。時間をおいて、もう一度お試しください。')

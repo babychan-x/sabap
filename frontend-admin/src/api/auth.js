@@ -75,12 +75,12 @@ export async function sendResetMail(email) {
 
 // H-3 再設定リンクの検証（G043 を開いたとき）
 // GET /api/admin/password-reset/verify?token=（パスは内部設計書 第7章の仮）
-// 失敗（無効・期限切れ・使用済み）: code = LINK_INVALID → 画面はリンクエラー（G065）へ
+// 失敗: code = LINK_INVALID（無効）・LINK_USED（使用済み）・LINK_EXPIRED（期限切れ） → 画面はリンクエラー（G065）へ
 export async function verifyResetToken(token) {
   if (USE_MOCK) {
     await wait(300)
     // モック: token が空、または "invalid" なら無効（学生用 A-6 と同じ仮ルール）
-    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    mockCheckLink(token)
     return
   }
 
@@ -89,12 +89,12 @@ export async function verifyResetToken(token) {
 
 // H-4 パスワード再設定の実行（G043 の「パスワードを変更する」→ G044）
 // POST /api/admin/password-reset（パスは内部設計書 第7章の仮）
-// 失敗時の code（仮）: LINK_INVALID（リンクが期限切れ・無効）
+// 失敗時の code（仮）: LINK_INVALID・LINK_USED・LINK_EXPIRED（リンクが無効・使用済み・期限切れ）
 //   使った再設定用URLを無効にするのは、サーバーの仕事（設計書 G043 イベント1）
 export async function resetPassword(token, password) {
   if (USE_MOCK) {
     await wait(300)
-    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    mockCheckLink(token)
     return
   }
 
@@ -104,12 +104,12 @@ export async function resetPassword(token, password) {
 // H-5 招待リンクの検証（G045 を開いたとき）。有効なら、招待メールの宛先のメールアドレスを返す（G046 で表示する）
 // GET /api/admin/signup/verify?token=（パスは内部設計書 第7章の仮）
 // 返す値（仮）: { email }
-// 失敗（無効・期限切れ・使用済み）: code = LINK_INVALID → 画面はリンクエラー（G065）へ
+// 失敗: code = LINK_INVALID（無効）・LINK_USED（使用済み）・LINK_EXPIRED（期限切れ） → 画面はリンクエラー（G065）へ
 export async function verifyInviteToken(token) {
   if (USE_MOCK) {
     await wait(300)
     // モック: token が空、または "invalid" なら無効（ほかのリンクと同じ仮ルール）。メールアドレスは仮の値
-    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    mockCheckLink(token)
     return { email: 'new-admin@example.ac.jp' }
   }
 
@@ -120,13 +120,34 @@ export async function verifyInviteToken(token) {
 // POST /api/admin/signup（パスは内部設計書 第7章の仮）
 // 送るもの: token（招待リンク）・adminName（氏名 → admins.name）・password（サーバーでハッシュ化する）
 //   メールアドレスは、サーバーが招待（admin_invites）から分かるので送らない（仮）。使った招待用URLを無効にするのもサーバーの仕事
-// 失敗時の code（仮）: LINK_INVALID（招待用URLが期限切れ・無効）
+// 失敗時の code（仮）: LINK_INVALID・LINK_USED・LINK_EXPIRED（招待用URLが無効・使用済み・期限切れ）
 export async function registerAdmin({ token, adminName, password }) {
   if (USE_MOCK) {
     await wait(500)
-    if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+    mockCheckLink(token)
     return
   }
 
   await apiFetch('/api/admin/signup', { method: 'POST', json: { token, adminName, password } })
+}
+
+// ----- メールのリンクのエラー（12/17） -----
+// サーバーは、リンクが使えない理由ごとに別の code を返す（期限の判定はサーバーがする）。
+// 画面は linkErrorReason(err) で理由を取り出して、リンクエラー画面に { state: { reason } } で渡す。
+const LINK_ERROR_REASONS = {
+  LINK_INVALID: 'invalid', // 無い・新しいリンクを発行したので古いリンクは無効
+  LINK_USED: 'used', // 登録・再設定が完了したリンク（再利用できない）
+  LINK_EXPIRED: 'expired', // 有効期限（発行から30分）切れ
+}
+
+// リンクのエラーなら理由（'invalid' / 'used' / 'expired'）、ほかのエラー（通信できない など）なら null
+export function linkErrorReason(err) {
+  return LINK_ERROR_REASONS[err?.message] ?? null
+}
+
+// モック用: token が空・"invalid" なら無効、"used" なら使用済み、"expired" なら期限切れ（仮のルール）
+function mockCheckLink(token) {
+  if (!token || token === 'invalid') throw new Error('LINK_INVALID')
+  if (token === 'used') throw new Error('LINK_USED')
+  if (token === 'expired') throw new Error('LINK_EXPIRED')
 }

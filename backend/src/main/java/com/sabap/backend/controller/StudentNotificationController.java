@@ -52,8 +52,9 @@ public class StudentNotificationController {
             return ErrorResponse.notLoggedIn();
         }
         List<Notification> notifications = notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        Map<Integer, ItemListResponse> posts = postViewService.itemsById(
-                notifications.stream().map(Notification::getPostId).distinct().toList());
+        // 発見場所の詳細は、投稿者本人のときだけ入れる（12/17。申請者への通知には入れない）
+        Map<Integer, ItemListResponse> posts = postViewService.itemsByIdForStudent(
+                notifications.stream().map(Notification::getPostId).distinct().toList(), userId);
         return ResponseEntity.ok(notifications.stream()
                 .map(n -> NotificationResponse.from(n, posts.get(n.getPostId())))
                 .toList());
