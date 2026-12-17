@@ -11,7 +11,7 @@ import { mockMyPosts } from '../mock/myPosts'
 //   感謝メッセージの通知 → 自分の投稿（mock/myPosts.js）、それ以外 → mock/items.js
 function withPost(notification) {
   let post = null
-  if (notification.notificationType === 'THANKS_RECEIVED') {
+  if (notification.notificationType === 'MESSAGE_RECEIVED') {
     const myPost = mockMyPosts.find((p) => p.postId === notification.postId)
     post = myPost ? { ...myPost, postImageUrls: [...myPost.postImageUrls] } : null
   } else {

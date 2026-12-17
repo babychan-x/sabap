@@ -24,6 +24,11 @@ import com.sabap.backend.repository.LostItemPostRepository;
  * 結果が変わった申請は、is_result_read（学生が結果を見たか）を false に戻す（学生の画面で「新しい結果」になる）。
  * 学生には notifications で知らせる（NotificationService）。
  *
+ * 12/17: 管理者が同時に操作しても壊れないように、どの処理も最初に、対象の落とし物（投稿）の行に鍵をかける
+ *   （lockPostOfApplication・lockPostOfHandover）。同じ落とし物への操作は1つずつ順番になり、
+ *   あとの人は、前の人の結果を見てから確かめ直す。もう状態が変わっていたら 409（画面は「すでに処理されています」など）。
+ *   例: 2人が同じ落とし物の別々の申請を同時に承認 → 1人目だけ成功、2人目は 409 APPROVAL_NOT_ALLOWED
+ *
  * 12/14 作成。
  */
 @Service
@@ -60,6 +65,7 @@ public class AdminApplicationActionService {
      */
     @Transactional
     public void approve(Integer adminId, Integer applicationId) {
+        lockPostOfApplication(applicationId);
         Application application = findApplication(applicationId);
         requireStatus(application, PENDING, "APPLICATION_NOT_PENDING", "承認待ちの申請ではありません。");
         LostItemPost post = findPost(application.getPostId());
@@ -90,6 +96,7 @@ public class AdminApplicationActionService {
     /** I-4 却下（D005）。承認待ちの申請だけ。却下済みにして、学生に通知 */
     @Transactional
     public void reject(Integer adminId, Integer applicationId) {
+        lockPostOfApplication(applicationId);
         Application application = findApplication(applicationId);
         requireStatus(application, PENDING, "APPLICATION_NOT_PENDING", "承認待ちの申請ではありません。");
         LostItemPost post = findPost(application.getPostId());
@@ -111,6 +118,7 @@ public class AdminApplicationActionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "CANCEL_REASON_REQUIRED",
                     "取消の理由（mistake か identity）を選んでください。");
         }
+        lockPostOfApplication(applicationId);
         Application application = findApplication(applicationId);
         requireStatus(application, APPROVED, "INVALID_HANDOVER_STATE", "承認済みの申請ではありません。");
         Handover handover = handoverRepository.findByApplicationId(applicationId).orElse(null);
@@ -140,6 +148,7 @@ public class AdminApplicationActionService {
      */
     @Transactional
     public void completeHandover(Integer adminId, Integer handoverId) {
+        lockPostOfHandover(handoverId);
         Handover handover = handoverRepository.findById(handoverId).orElseThrow(() -> ApiException.notFound("受け渡し"));
         Application application = findApplication(handover.getApplicationId());
         if (!APPROVED.equals(application.getApplicationStatus()) || handover.getHandedOverAt() != null) {
@@ -173,6 +182,7 @@ public class AdminApplicationActionService {
      */
     @Transactional
     public void releaseHandover(Integer adminId, Integer handoverId) {
+        lockPostOfHandover(handoverId);
         Handover handover = handoverRepository.findById(handoverId).orElseThrow(() -> ApiException.notFound("受け渡し"));
         Application application = findApplication(handover.getApplicationId());
         if (!APPROVED.equals(application.getApplicationStatus()) || handover.getHandedOverAt() == null) {
@@ -196,6 +206,23 @@ public class AdminApplicationActionService {
     }
 
     // ---- ここから下は、上の処理で共通に使う小さな部品 ----
+
+    /**
+     * 申請の落とし物（投稿）に鍵をかける（12/17）。処理のいちばん最初に呼ぶ。
+     * 申請そのものは、鍵をかけたあとで読む（待っている間に、ほかの人が変えた結果を読むため）
+     */
+    private void lockPostOfApplication(Integer applicationId) {
+        Integer postId = applicationRepository.findPostIdById(applicationId)
+                .orElseThrow(() -> ApiException.notFound("申請"));
+        lostItemPostRepository.findByIdForUpdate(postId).orElseThrow(() -> ApiException.notFound("落とし物"));
+    }
+
+    /** 受け渡しの落とし物（投稿）に鍵をかける（12/17）。処理のいちばん最初に呼ぶ */
+    private void lockPostOfHandover(Integer handoverId) {
+        Integer applicationId = handoverRepository.findApplicationIdById(handoverId)
+                .orElseThrow(() -> ApiException.notFound("受け渡し"));
+        lockPostOfApplication(applicationId);
+    }
 
     private Application findApplication(Integer applicationId) {
         return applicationRepository.findById(applicationId).orElseThrow(() -> ApiException.notFound("申請"));

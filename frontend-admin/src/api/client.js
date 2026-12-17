@@ -14,7 +14,10 @@
 // true の間は、サーバーに繋がず、各ファイルのダミーの返事を返す。
 // .env.local に VITE_USE_MOCK=false と書くと、本物のサーバーに繋ぐ（書かなければ true のまま）。
 // ※ 一部の API だけ本物にしたいときは、そのファイルで `const USE_MOCK = false` と書き換える。
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+// 12/17: 本番用に作るとき（npm run build）は、設定に関係なく、いつも本物のサーバーに繋ぐ（import.meta.env.PROD が true）。
+//   VPS で npm run build したときに、.env.local が無くてダミーのデータの画面ができてしまうのを防ぐため
+//   （.env.production は、ルートの .gitignore の .env.* で GitHub に上がらないので使わない）
+export const USE_MOCK = !import.meta.env.PROD && import.meta.env.VITE_USE_MOCK !== 'false'
 
 // URL の先頭。ふだん（開発中）は空のままにして、'/api/...' を vite.config.js の proxy で
 // バックエンド（http://localhost:8080）に転送する。本番などで別のサーバーに送るときだけ書く（仮）。

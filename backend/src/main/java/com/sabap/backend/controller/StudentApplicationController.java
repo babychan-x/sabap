@@ -21,7 +21,6 @@ import com.sabap.backend.dto.ApplicationResponse;
 import com.sabap.backend.dto.ErrorResponse;
 import com.sabap.backend.dto.ItemListResponse;
 import com.sabap.backend.entity.Application;
-import com.sabap.backend.entity.ApplicationImage;
 import com.sabap.backend.entity.Handover;
 import com.sabap.backend.entity.LostItemPost;
 import com.sabap.backend.repository.ApplicationImageRepository;
@@ -68,7 +67,7 @@ public class StudentApplicationController {
             return ErrorResponse.notLoggedIn();
         }
         List<Application> myApplications = applicationRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        return ResponseEntity.ok(toResponses(myApplications, myApplications, false));
+        return ResponseEntity.ok(toResponses(myApplications, myApplications, false, userId));
     }
 
     /**
@@ -89,7 +88,7 @@ public class StudentApplicationController {
         }
         // 「もう一度申請できるか」を計算するために、自分のほかの申請も取る
         List<Application> myApplications = applicationRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        return ResponseEntity.ok(toResponses(List.of(found.get()), myApplications, true).get(0));
+        return ResponseEntity.ok(toResponses(List.of(found.get()), myApplications, true, userId).get(0));
     }
 
     /**
@@ -123,16 +122,17 @@ public class StudentApplicationController {
      * @param applications   返す申請
      * @param myApplications 自分の申請全部（canReapply の計算に使う）
      * @param withImages     申請の写真を付けるか（詳細だけ）
+     * @param userId         見ている学生（投稿者本人でなければ、発見場所の詳細は返さない。12/17）
      */
     private List<ApplicationResponse> toResponses(List<Application> applications, List<Application> myApplications,
-            boolean withImages) {
+            boolean withImages, Integer userId) {
         List<Integer> applicationIds = applications.stream().map(Application::getApplicationId).toList();
         Map<Integer, Handover> handovers = applicationIds.isEmpty() ? Map.of()
                 : handoverRepository.findByApplicationIdIn(applicationIds).stream()
                         .collect(Collectors.toMap(Handover::getApplicationId, Function.identity(), (a, b) -> a));
         Map<Integer, LostItemPost> postEntities = postViewService.postsById(
                 applications.stream().map(Application::getPostId).distinct().toList());
-        Map<Integer, ItemListResponse> posts = postViewService.toItems(postEntities.values());
+        Map<Integer, ItemListResponse> posts = postViewService.toItemsForStudent(postEntities.values(), userId);
 
         return applications.stream().map(a -> {
             Handover handover = handovers.get(a.getApplicationId());

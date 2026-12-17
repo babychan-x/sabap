@@ -10,7 +10,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AdminHeader from '../../../components/AdminHeader'
 import ProgressSteps from '../../../components/ProgressSteps'
-import { registerAdmin } from '../../../api/auth'
+import { registerAdmin, linkErrorReason } from '../../../api/auth'
 import './AdminSignUpConfirm.css'
 
 // ---------------------------------------------------------------
@@ -53,8 +53,10 @@ export default function AdminSignUpConfirm() {
       navigate(ROUTES.complete, { replace: true })
     } catch (err) {
       // 招待用URLが期限切れ・無効の場合は G065 へ（設計書 イベント2）
-      if (err.message === 'LINK_INVALID') {
-        navigate(ROUTES.linkError, { replace: true })
+      // リンクが使えない（無効・使用済み・期限切れ）なら、理由をつけてリンクエラー画面へ（12/17）
+      const reason = linkErrorReason(err)
+      if (reason) {
+        navigate(ROUTES.linkError, { replace: true, state: { reason } })
         return
       }
       setFormError('登録できませんでした。時間をおいて、もう一度お試しください。')

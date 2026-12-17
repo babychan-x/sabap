@@ -23,6 +23,15 @@ body {
   color: var(--color-text);
   font-family: var(--font-family);
   font-size: var(--font-size-base);
+  /* 12/17: 日本語の折り返しの位置を自然にする（「受け取り承／認」のように、言葉の途中で改行されないように）
+     word-break: auto-phrase … 文節（意味のまとまり）の区切りで折り返す。Chrome・Edge（119 以降）で効く。
+                               効かないブラウザ（Safari など）は、今までどおりの折り返しになる（壊れはしない）
+     text-wrap: pretty       … 最後の行が1〜2文字だけになるのを避ける（「…切れていま／す」の「す」だけが落ちないように）
+     overflow-wrap: break-word … 文節が長すぎて枠からはみ出すときだけ、途中で折る（はみ出し防止）
+     ※ index.html の <html lang="ja"> が必要（日本語として扱うため） */
+  word-break: auto-phrase;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 /* 古い形の画面（ログイン・新規登録など）の中身の余白。

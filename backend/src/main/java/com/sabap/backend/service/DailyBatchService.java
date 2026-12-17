@@ -16,6 +16,9 @@ import com.sabap.backend.repository.ApplicationRepository;
 import com.sabap.backend.repository.HandoverRepository;
 import com.sabap.backend.repository.LostItemPostRepository;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 /**
  * 毎日 0:00 の定時バッチの中身（要件定義書 第4.0版 4.1「受け取り申請管理機能」「落とし物情報自動更新・削除機能」「通知機能」）。
  * いつ動かすかは config/DailyBatchScheduler が決める（VPS だけで動く）。ここは「何をするか」だけ。
@@ -29,6 +32,9 @@ import com.sabap.backend.repository.LostItemPostRepository;
  * （処分済みの通知に「申請は期限切れになりました。」を含めて、1回だけ通知する。要件定義書 通知機能）。
  *
  * now（いまの日時）を引数でもらうのは、テストで好きな日時を渡せるようにするため。
+ *
+ * 12/17: 管理者の操作と同時に動いても壊れないように、2 と 3 は、1件ずつ落とし物（投稿）に鍵をかけてから、
+ *   最新の状態を読み直して確かめる（AdminApplicationActionService と同じ鍵。例: 0:00 ちょうどに受け渡しが完了したら、期限切れにしない）。
  *
  * 12/14 作成。
  */
@@ -44,6 +50,10 @@ public class DailyBatchService {
     private final HandoverRepository handoverRepository;
     private final NotificationService notificationService;
     private final StudentPostService studentPostService;
+
+    /** 読み込んだ行を、いったん忘れる（clear）ために使う。忘れたあとに読むと、DB の最新の状態になる（12/17） */
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public DailyBatchService(LostItemPostRepository lostItemPostRepository, ApplicationRepository applicationRepository,
             HandoverRepository handoverRepository, NotificationService notificationService,
@@ -81,13 +91,22 @@ public class DailyBatchService {
      */
     @Transactional
     public int disposeOldPosts(LocalDateTime now) {
-        List<LostItemPost> targets = lostItemPostRepository.findByCreatedAtBefore(
+        List<Integer> targetIds = lostItemPostRepository.findByCreatedAtBefore(
                 now.minusYears(RetentionRules.STORAGE_YEARS)).stream()
                 .filter(p -> NOT_YET_RETURNED.contains(p.getItemStatus()))
                 .filter(p -> RetentionRules.storageDeadline(p.getCreatedAt()).isBefore(now))
+                .map(LostItemPost::getPostId)
                 .toList();
+        entityManager.clear(); // 候補の番号だけ残して、読んだ中身は忘れる（下で、鍵をかけて読み直す）
 
-        for (LostItemPost post : targets) {
+        int count = 0;
+        for (Integer postId : targetIds) {
+            // 鍵をかけて読み直す。待っている間に受け渡し済みになっていたら、処分しない
+            LostItemPost post = lostItemPostRepository.findByIdForUpdate(postId).orElse(null);
+            if (post == null || !NOT_YET_RETURNED.contains(post.getItemStatus())) {
+                continue;
+            }
+            count++;
             post.setItemStatus("DISPOSED");
             lostItemPostRepository.save(post);
 
@@ -104,7 +123,7 @@ public class DailyBatchService {
             latestByUser.forEach((userId, a) -> notificationService.notifyApplicant(a, post,
                     NotificationService.DISPOSED, expiredByUser.containsKey(userId) ? DISPOSED_EXTRA : ""));
         }
-        return targets.size();
+        return count;
     }
 
     /** 承認待ち・受け渡し前の承認済みなら期限切れにして、受け取り期限（受け渡しの行）を消す。変えたら true */
@@ -132,14 +151,27 @@ public class DailyBatchService {
      */
     @Transactional
     public int expireApprovals(LocalDateTime now) {
+        List<Integer> handoverIds = handoverRepository.findByHandedOverAtIsNullAndPickupEndAtBefore(now).stream()
+                .map(Handover::getHandoverId)
+                .toList();
+        entityManager.clear(); // 候補の番号だけ残して、読んだ中身は忘れる（下で、鍵をかけて読み直す）
+
         int count = 0;
-        for (Handover handover : handoverRepository.findByHandedOverAtIsNullAndPickupEndAtBefore(now)) {
-            Application a = applicationRepository.findById(handover.getApplicationId()).orElse(null);
-            if (a == null || !"APPROVED".equals(a.getApplicationStatus())) {
+        for (Integer handoverId : handoverIds) {
+            Integer postId = handoverRepository.findApplicationIdById(handoverId)
+                    .flatMap(applicationRepository::findPostIdById)
+                    .orElse(null);
+            LostItemPost post = postId == null ? null : lostItemPostRepository.findByIdForUpdate(postId).orElse(null);
+            if (post == null) {
                 continue;
             }
-            LostItemPost post = lostItemPostRepository.findById(a.getPostId()).orElse(null);
-            if (post == null) {
+            // 鍵をかけたあとで読み直す。待っている間に、受け渡し完了・承認の取消があったら、期限切れにしない
+            Handover handover = handoverRepository.findById(handoverId).orElse(null);
+            if (handover == null || handover.getHandedOverAt() != null || !handover.getPickupEndAt().isBefore(now)) {
+                continue;
+            }
+            Application a = applicationRepository.findById(handover.getApplicationId()).orElse(null);
+            if (a == null || !"APPROVED".equals(a.getApplicationStatus())) {
                 continue;
             }
             markExpired(a, now);

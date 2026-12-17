@@ -11,7 +11,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import './StudentResetPassword.css'
 import AuthLayout from '../../../components/AuthLayout'
 import { LockIllust } from '../../../components/AuthIllust'
-import { resetPassword, verifyResetToken } from '../../../api/auth'
+import { resetPassword, verifyResetToken, linkErrorReason } from '../../../api/auth'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -107,8 +107,9 @@ export default function StudentResetPassword() {
   // 開いたとき: 再設定用URLのトークンを検証する（A-6）。無効・期限切れなら G039 へ
   useEffect(() => {
     let ignore = false // 画面を離れたあとに届いた結果は使わない
-    verifyResetToken(token).catch(() => {
-      if (!ignore) navigate(ROUTES.linkError, { replace: true })
+    verifyResetToken(token).catch((err) => {
+      // リンクが使えない理由（無効・使用済み・期限切れ）をリンクエラー画面に渡す。通信の失敗などは「無効」として出す（仮）
+      if (!ignore) navigate(ROUTES.linkError, { replace: true, state: { reason: linkErrorReason(err) ?? 'invalid' } })
     })
     return () => {
       ignore = true
@@ -161,8 +162,10 @@ export default function StudentResetPassword() {
       navigate(ROUTES.complete, { replace: true })
     } catch (err) {
       // 再設定用URLが期限切れ・無効のときは G039 へ（設計書 G009 イベント1）
-      if (err.message === 'LINK_INVALID') {
-        navigate(ROUTES.linkError, { replace: true })
+      // リンクが使えない（無効・使用済み・期限切れ）なら、理由をつけてリンクエラー画面へ（12/17）
+      const reason = linkErrorReason(err)
+      if (reason) {
+        navigate(ROUTES.linkError, { replace: true, state: { reason } })
         return
       }
       // それ以外（通信できなかったなど）は、この画面にエラーを出す（文言は設計書に記載なし。仮）
@@ -180,7 +183,7 @@ export default function StudentResetPassword() {
       <p className="auth-lead">
         新しいパスワードを設定してください。
         <br />
-        <span className="reset-password-rule">半角英字・数字を含む8文字以上（記号 !@_#$%&* の使用可能）</span>
+        <span className="reset-password-rule">半角英字・数字を含む8文字以上<span className="keep-together">（記号 !@_#$%&* の使用可能）</span></span>
       </p>
 
       <form className="reset-password-form" onSubmit={changeButton} noValidate>

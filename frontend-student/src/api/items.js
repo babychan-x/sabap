@@ -8,8 +8,10 @@ import { mockApplications } from '../mock/applications'
 import { STORAGE_STATUS_LABELS } from '../utils/labels'
 
 // モック用: 画面が仮データを書き換えてしまわないように、コピーを返す
+// 12/17: 発見場所の詳細は空にする。詳細は投稿者本人と管理者だけが見られる情報で、本物のサーバーも、
+//   投稿者以外には空文字で返すため（mock/items.js は他人の投稿。自分の投稿は mock/myPosts.js で、そちらは詳細が見える）
 function copyItem(item) {
-  return { ...item, postImageUrls: [...item.postImageUrls] }
+  return { ...item, locationDetail: '', postImageUrls: [...item.postImageUrls] }
 }
 
 // モック用: ログイン中の学生の、この落とし物への申請の状況（いちばん新しい申請）。申請がなければ null。
@@ -42,8 +44,8 @@ export async function getItems({ keyword = '', category = '' } = {}) {
       .filter((item) => !category || item.itemCategory === category)
       .filter((item) => {
         if (!word) return true // キーワードが空なら全件（仮）
-        // 拾得場所は、号館・階数・詳細の3つとも探す（12/13。前は1つの foundLocation）
-        return [item.itemName, item.itemCategory, item.building, item.floor, item.locationDetail, item.itemDescription]
+        // 拾得場所は、号館・階数だけ探す。詳細は探さない（12/17。見せない詳細の中身が、検索の結果から分かってしまうため。本物と同じ）
+        return [item.itemName, item.itemCategory, item.building, item.floor, item.itemDescription]
           .some((text) => text.toLowerCase().includes(word))
       })
       .sort((a, b) => b.foundAt.localeCompare(a.foundAt)) // 新着順（内部設計書 第9章）

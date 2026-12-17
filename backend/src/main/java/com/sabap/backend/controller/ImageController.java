@@ -31,7 +31,8 @@ import com.sabap.backend.service.ImageStorageService;
  *
  * 見てよい人（12/17 決定）:
  *   投稿の写真 /api/images/posts/{postImageId}
- *     誰でも（落とし物一覧と同じ）。ただし、管理者に非表示にされた投稿の写真は、管理者だけ
+ *     ログインしている学生と管理者だけ（12/17 変更。前は誰でも。落とし物一覧と同じく、ログインしていない人には見せない）。
+ *     ただし、管理者に非表示にされた投稿の写真は、管理者だけ
  *   申請の写真 /api/images/applications/{applicationImageId}
  *     申請した学生本人と、管理者だけ（個人の持ち物の写真なので）
  * 見てはいけない人には、写真があるかどうかも分からないように、無いときと同じ 404 NOT_FOUND を返す。
@@ -62,10 +63,16 @@ public class ImageController {
     /** 投稿の写真 */
     @GetMapping("/posts/{postImageId}")
     public ResponseEntity<Resource> postImage(@PathVariable Integer postImageId,
+            @SessionAttribute(name = SessionKeys.STUDENT_USER_ID, required = false) Integer userId,
             @SessionAttribute(name = SessionKeys.ADMIN_ID, required = false) Integer adminId) {
+        boolean admin = isAdmin(adminId);
+        // ログインしていない人には、写真があるかどうかも分からないように 404（12/17）
+        if (userId == null && !admin) {
+            throw ApiException.notFound("写真");
+        }
         String imagePath = postImageRepository.findById(postImageId)
                 .filter(image -> lostItemPostRepository.findById(image.getPostId())
-                        .map(post -> post.isPublic() || isAdmin(adminId))
+                        .map(post -> post.isPublic() || admin)
                         .orElse(false))
                 .map(image -> image.getImagePath())
                 .orElseThrow(() -> ApiException.notFound("写真"));

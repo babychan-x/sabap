@@ -137,6 +137,7 @@ public class AdminActionController {
 
     /** M-3 投稿の非表示（D015）。成功 200: { "isHidden": true } ／ もう非表示 409 VISIBILITY_ALREADY_UPDATED */
     @PostMapping("/items/{postId}/hide")
+    @Transactional // 12/17: 鍵をかけて読む（setHidden）ため。2人が同時に押しても、2人目は 409
     public AdminDtos.VisibilityResult hide(@PathVariable Integer postId,
             @SessionAttribute(name = SessionKeys.ADMIN_ID, required = false) Integer adminId) {
         requireAdmin(adminId);
@@ -145,6 +146,7 @@ public class AdminActionController {
 
     /** M-4 非表示の解除（D017）。成功 200: { "isHidden": false } ／ もう公開中 409 VISIBILITY_ALREADY_UPDATED */
     @PostMapping("/items/{postId}/unhide")
+    @Transactional // 12/17: 同上
     public AdminDtos.VisibilityResult unhide(@PathVariable Integer postId,
             @SessionAttribute(name = SessionKeys.ADMIN_ID, required = false) Integer adminId) {
         requireAdmin(adminId);
@@ -155,7 +157,8 @@ public class AdminActionController {
      * 【仮】lost_item_posts.admin_id（誰が非表示にしたか、に使う列かは未確認）には、いまは何も入れない。
      */
     private AdminDtos.VisibilityResult setHidden(Integer postId, boolean hidden) {
-        LostItemPost post = lostItemPostRepository.findById(postId).orElseThrow(() -> ApiException.notFound("投稿"));
+        // 12/17: 投稿に鍵をかけて読む（同時に押されても、あとの人は前の人の結果を見てから確かめる）
+        LostItemPost post = lostItemPostRepository.findByIdForUpdate(postId).orElseThrow(() -> ApiException.notFound("投稿"));
         if (post.isPublic() != hidden) { // 公開中 = 非表示でない。すでにその状態なら、変えられない
             throw new ApiException(HttpStatus.CONFLICT, "VISIBILITY_ALREADY_UPDATED", "すでにその状態になっています。");
         }
@@ -179,7 +182,8 @@ public class AdminActionController {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "管理責任者だけが使えます。");
         }
         String email = body == null || body.email() == null ? "" : body.email().trim();
-        Admin target = adminRepository.findByEmail(email).orElseThrow(() -> ApiException.notFound("管理者アカウント"));
+        // 12/17: 鍵をかけて読む（2人の管理責任者が同時に無効化しても、2人目は 409 ALREADY_DISABLED）
+        Admin target = adminRepository.findByEmailForUpdate(email).orElseThrow(() -> ApiException.notFound("管理者アカウント"));
         if (AdminAccountController.ROLE_OWNER.equals(target.getRole())) {
             throw new ApiException(HttpStatus.CONFLICT, "TARGET_IS_OWNER", "管理責任者のアカウントは無効にできません。");
         }

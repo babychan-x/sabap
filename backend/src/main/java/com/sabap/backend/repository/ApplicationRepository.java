@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.sabap.backend.entity.Application;
 
@@ -27,4 +29,8 @@ public interface ApplicationRepository extends JpaRepository<Application, Intege
 
     /** いくつかの投稿への申請を、1回でまとめて取る（G-1 の hasApplication） */
     List<Application> findByPostIdIn(Collection<Integer> postIds);
+
+    /** 申請の投稿IDだけを取る（申請そのものは読み込まない。先に投稿に鍵をかけるために使う。12/17） */
+    @Query("select a.postId from Application a where a.applicationId = :applicationId")
+    Optional<Integer> findPostIdById(@Param("applicationId") Integer applicationId);
 }

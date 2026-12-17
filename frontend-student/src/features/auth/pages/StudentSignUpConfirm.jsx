@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { registerStudent } from '../../../api/auth'
+import { registerStudent, linkErrorReason } from '../../../api/auth'
 import './StudentSignUpConfirm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
 import UserAvatar from '../../../components/UserAvatar'
@@ -36,9 +36,11 @@ export default function StudentSignUpConfirm() {
       // replace: 履歴のこの画面を置き換える（戻るボタンでパスワード入りの画面に戻らないため）
       navigate('/signup/complete', { replace: true })
     } catch (err) {
-      if (err.message === 'LINK_INVALID') {
+      // リンクが使えない（無効・使用済み・期限切れ）なら、理由をつけてリンクエラー画面へ（12/17）
+      const reason = linkErrorReason(err)
+      if (reason) {
         // 設計書: 期限切れ・無効ならリンクエラー画面へ
-        navigate('/link-error', { replace: true })
+        navigate('/link-error', { replace: true, state: { reason } })
       } else {
         setErrorMessage('登録できませんでした。時間を空けて再度お試しください。')
       }

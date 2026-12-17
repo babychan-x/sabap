@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.sabap.backend.entity.Handover;
 
@@ -19,4 +21,8 @@ public interface HandoverRepository
 
     // 12/14 追加: まだ受け渡していなくて、受け取り期限がある日時より前の受け渡し（定時バッチで、期限切れを探す）
     List<Handover> findByHandedOverAtIsNullAndPickupEndAtBefore(LocalDateTime pickupEndAt);
+
+    /** 受け渡しの申請IDだけを取る（受け渡しそのものは読み込まない。先に投稿に鍵をかけるために使う。12/17） */
+    @Query("select h.applicationId from Handover h where h.handoverId = :handoverId")
+    Optional<Integer> findApplicationIdById(@Param("handoverId") Integer handoverId);
 }
