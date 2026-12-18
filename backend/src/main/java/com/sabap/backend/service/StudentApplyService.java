@@ -53,6 +53,10 @@ public class StudentApplyService {
         if (!post.isPublic() || "RETURNED".equals(post.getItemStatus()) || "DISPOSED".equals(post.getItemStatus())) {
             throw new ApiException(HttpStatus.CONFLICT, "NOT_APPLICABLE", "この落とし物には申請できません。");
         }
+        // 12/18: 投稿した本人は、自分の投稿に受け取り申請できない
+        if (userId.equals(post.getUserId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "OWN_POST", "自分の投稿には、受け取り申請できません。");
+        }
         boolean alreadyApplied = applicationRepository.findByPostIdOrderByCreatedAtDesc(postId).stream()
                 .anyMatch(a -> userId.equals(a.getUserId()) && BLOCKING_STATUSES.contains(a.getApplicationStatus()));
         if (alreadyApplied) {

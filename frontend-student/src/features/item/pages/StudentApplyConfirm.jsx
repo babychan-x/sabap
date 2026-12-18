@@ -28,6 +28,7 @@ const ROUTES = {
 const SUBMIT_ERRORS = {
   ALREADY_APPLIED: 'この落とし物には、すでに受け取り申請をしています。',
   NOT_APPLICABLE: 'この落とし物は、受け渡し済みまたは処分済みのため、申請できません。',
+  OWN_POST: '自分の投稿には、受け取り申請できません。', // 12/18 追加
   NOT_FOUND: 'この落とし物は見つかりませんでした。削除された可能性があります。',
 }
 const DEFAULT_SUBMIT_ERROR = '申請できませんでした。時間をおいて、もう一度お試しください。'

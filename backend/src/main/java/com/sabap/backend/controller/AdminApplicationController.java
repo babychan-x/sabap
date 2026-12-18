@@ -53,6 +53,9 @@ public class AdminApplicationController {
     private final PostViewService postViewService;
     private final PostImageService postImageService;
 
+    /** 承認待ちの申請状況（applications.application_status） */
+    private static final String PENDING = "PENDING";
+
     public AdminApplicationController(AdminAuthService adminAuthService, ApplicationRepository applicationRepository,
             ApplicationImageRepository applicationImageRepository, HandoverRepository handoverRepository,
             LostItemPostRepository lostItemPostRepository, UserRepository userRepository,
@@ -69,8 +72,10 @@ public class AdminApplicationController {
 
     /**
      * I-1 受け取り申請のある落とし物の一覧（G049）: GET /api/admin/applications
-     * 申請が1件以上ある落とし物を、投稿日時の新しい順に返す。applicationCount は、その落とし物への申請の件数。
-     * 【仮】どの申請状況を数えるか・並び順は設計書に無い。いまは全部の申請を数える
+     * 「承認待ち」（PENDING）の申請が1件以上ある落とし物を、投稿日時の新しい順に返す。
+     * applicationCount は、その落とし物への承認待ちの申請の件数。
+     * 12/18 ユーザー決定: 承認・却下した申請は、この一覧に出さない（承認したものは受け渡し物一覧に出る。
+     *   却下したものは操作できないので、出しても意味がない）。【仮】並び順は設計書に無い
      */
     @GetMapping
     public ResponseEntity<?> list(@SessionAttribute(name = SessionKeys.ADMIN_ID, required = false) Integer adminId) {
@@ -78,6 +83,7 @@ public class AdminApplicationController {
             return ErrorResponse.notLoggedIn();
         }
         Map<Integer, Long> countByPostId = applicationRepository.findAll().stream()
+                .filter(a -> PENDING.equals(a.getApplicationStatus())) // 12/18: 承認待ちだけ
                 .collect(Collectors.groupingBy(Application::getPostId, Collectors.counting()));
         Map<Integer, LostItemPost> posts = postViewService.postsById(countByPostId.keySet());
         Map<Integer, ItemListResponse> items = postViewService.toItems(posts.values());
@@ -93,7 +99,8 @@ public class AdminApplicationController {
     /**
      * I-2 申請の詳細（G050）: GET /api/admin/applications/{postId}
      * ※ URL の数字は「申請ID」ではなく「落とし物の投稿ID」（G050 は、1つの落とし物への申請をまとめて見る画面）
-     * 成功 200: { "item": 落とし物, "applications": [ 申請（申請日時の新しい順）… ] }
+     * 成功 200: { "item": 落とし物, "applications": [ 承認待ちの申請（申請日時の新しい順）… ] }
+     * 12/18: 承認・却下した申請は返さない（一覧 I-1 と同じ。画面 G050 は、どの申請にも承認・却下のボタンを出すため）
      * 落とし物が無い 404: NOT_FOUND
      */
     @GetMapping("/{postId}")
@@ -106,7 +113,9 @@ public class AdminApplicationController {
         if (post.isEmpty()) {
             return ErrorResponse.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "落とし物が見つかりません。");
         }
-        List<Application> applications = applicationRepository.findByPostIdOrderByCreatedAtDesc(postId);
+        List<Application> applications = applicationRepository.findByPostIdOrderByCreatedAtDesc(postId).stream()
+                .filter(a -> PENDING.equals(a.getApplicationStatus())) // 12/18: 承認待ちだけ
+                .toList();
         Map<Integer, User> users = userRepository.findAllById(
                 applications.stream().map(Application::getUserId).distinct().toList()).stream()
                 .collect(Collectors.toMap(User::getUserId, Function.identity()));

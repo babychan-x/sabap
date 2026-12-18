@@ -81,7 +81,7 @@ export async function markApplicationRead(applicationId) {
 // form: G018 の入力内容 { lostDetail（落としたときの詳細）, itemFeatures（落とし物の特徴）, applicationImages: [{ key, url, file }]（写真。0〜4枚） }
 //   applicationImages → application_images テーブル（送る項目名は仮）
 // サーバー側で、申請状況「承認待ち（PENDING）」で登録する（G019 イベント2）
-// 失敗時の code（仮）: NOT_FOUND（落とし物がない）/ ALREADY_APPLIED（申請済み）/ NOT_APPLICABLE（受け渡し済み・処分済み）
+// 失敗時の code（仮）: NOT_FOUND（落とし物がない）/ ALREADY_APPLIED（申請済み）/ NOT_APPLICABLE（受け渡し済み・処分済み）/ OWN_POST（自分の投稿。12/18）
 export async function createApplication(postId, { lostDetail, itemFeatures, applicationImages }) {
   if (USE_MOCK) {
     await wait(500)

@@ -24,6 +24,7 @@ html {
 
 body {
   min-height: 100vh;
+  min-height: calc(100vh / var(--page-zoom, 1)); /* 12/18: 全体を 80% に縮めた分を戻して、画面の高さちょうどにする */
   background-color: var(--color-page-bg);
   color: var(--color-text);
   font-family: var(--font-family);
@@ -39,6 +40,15 @@ body {
   word-break: auto-phrase;
   text-wrap: pretty;
   overflow-wrap: break-word;
+}
+
+/* 12/18: 入力欄（文字を打つ欄）の中は、文節で折り返さず、右端まで来たら折り返す
+   （上の auto-phrase が入力欄にも効いて、打っている途中の文が変な位置で改行されていたため。感謝メッセージ・発見場所の詳細・特徴の説明など） */
+textarea,
+input {
+  word-break: normal;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 
 /* 見出し・段落・リストの、ブラウザが最初から付ける余白を消す（各画面の CSS で付ける） */
@@ -91,4 +101,21 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* 12/18: 全体を 80% の大きさで表示する（ユーザー依頼）。
+   --page-zoom は、高さを「画面の高さちょうど」にする所（min-height: 100vh）で、縮めた分を戻すのに使う */
+:root {
+  --page-zoom: 0.8;
+}
+
+html {
+  zoom: 0.8;
+}
+
+/* 12/18: スクロールバーを見やすい色にする（前はブラウザの標準の薄い灰色で、白い背景に溶け込んでいた）。
+   つまみ = 灰青色（#94a3b8）、通り道 = 透明。中の入力欄・一覧など、全部のスクロールに効く（下の要素に引き継がれる）。
+   ※ もともとスクロールバーを隠している所（写真のスライド・カテゴリーの横並びなど）は、隠したまま */
+html {
+  scrollbar-color: #94a3b8 transparent;
 }
