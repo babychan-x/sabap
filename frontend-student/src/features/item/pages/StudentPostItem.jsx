@@ -242,13 +242,17 @@ const [images, setImages] = useState(
               <span className="post-item-badge required">必須</span>
               発見日時
             </label>
-            <input
-              id="foundDateTime"
-              type="datetime-local"
-              className="post-item-input"
-              value={foundDateTime}
-              onChange={(e) => setFoundDateTime(e.target.value)}
-            />
+            {/* 12/18: 枠（div）の中に、枠なしの日時入力欄を入れる形にした（G029 投稿編集と同じ）。
+                前は入力欄そのものに枠を付けていて、ブラウザによって日時の表示がずれて変な形になっていた */}
+            <div className="post-item-datetime-wrapper">
+              <input
+                id="foundDateTime"
+                type="datetime-local"
+                className="post-item-datetime"
+                value={foundDateTime}
+                onChange={(e) => setFoundDateTime(e.target.value)}
+              />
+            </div>
           </div>
 
           {/* 発見場所（号館・階数は横に並べる） */}

@@ -19,10 +19,11 @@
 //     navigate(`/items/${id}/apply`, { state: { form }, replace: true })
 //   replace: true にするのは、G018 の「戻る」（ひとつ前の画面 = G017 に戻る）が正しく動くようにするため。
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import './StudentApply.css'
 import ScreenLayout from '../../../components/ScreenLayout'
+import PhotoPicker from '../../../components/PhotoPicker'
 
 // ---------------------------------------------------------------
 // 遷移先のパス（App.jsx のルーティングと同じ）
@@ -60,7 +61,6 @@ export default function StudentApply() {
   const navigate = useNavigate()
   const location = useLocation()
   const { id } = useParams() // /items/:id/apply の落とし物ID
-  const fileInputRef = useRef(null)
 
   // 入力内容。G019 から戻ってきたときは、そのとき入力していた内容（location.state.form）を使う
   const [form, setForm] = useState(() => location.state?.form ?? EMPTY_FORM)
@@ -74,11 +74,10 @@ export default function StudentApply() {
   }
 
   // イベント2: 写真追加（最大4枚まで。4枚あるときは追加ボタン自体を出さない）
-  const handleAddPhotos = (e) => {
-    const files = Array.from(e.target.files ?? [])
-    e.target.value = '' // 同じ写真をもう一度選べるようにする
+  //   files = 選んだ写真のファイル（PhotoPicker から受け取る）
+  const handleAddPhotos = (files) => {
     const room = MAX_PHOTOS - form.applicationImages.length
-    if (files.length === 0 || room <= 0) return
+    if (room <= 0) return
 
     const added = files.slice(0, room).map((file) => ({
       key: `${file.name}-${file.lastModified}-${Math.random()}`,
@@ -179,42 +178,13 @@ export default function StudentApply() {
                 {form.applicationImages.length}/{MAX_PHOTOS}枚
               </span>
             </div>
-            <div className="apply-photos" role="group" aria-labelledby="apply-photo-label">
-              {form.applicationImages.map((photo, index) => (
-                <div className="apply-photo" key={photo.key}>
-                  <img src={photo.url} alt={`写真${index + 1}`} className="apply-photo-img" />
-                  <button
-                    type="button"
-                    className="apply-photo-remove"
-                    onClick={() => handleRemovePhoto(photo.key)}
-                    aria-label={`写真${index + 1}を外す`}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-
-              {form.applicationImages.length < MAX_PHOTOS && (
-                <button type="button" className="apply-add-photo" onClick={() => fileInputRef.current?.click()}>
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
-                  </svg>
-                  <span>
-                    写真を追加する
-                    <br />
-                    （最大{MAX_PHOTOS}枚まで）
-                  </span>
-                </button>
-              )}
-            </div>
-            {/* 端末の写真選択画面を開くための、見えない入力欄 */}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="apply-file-input"
-              onChange={handleAddPhotos}
+            {/* 12/18: 写真の欄の見た目を、G021（落とし物投稿）と同じにした（共通部品 PhotoPicker） */}
+            <PhotoPicker
+              photos={form.applicationImages}
+              max={MAX_PHOTOS}
+              onAdd={handleAddPhotos}
+              onRemove={handleRemovePhoto}
+              labelledBy="apply-photo-label"
             />
           </div>
         </div>

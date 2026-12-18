@@ -65,7 +65,8 @@ export async function getItem(postId) {
     const item = findMockItem(postId)
     if (!item) throw new Error('NOT_FOUND')
     // 自分の申請の状況を付ける（G017 の「受け取り申請する」ボタンの条件。第3.0版）
-    return { ...item, myApplicationStatus: findMyApplicationStatus(postId) }
+    // isMyPost: 自分の投稿か（12/18。仮データの落とし物は、どれも他の人の投稿）
+    return { ...item, myApplicationStatus: findMyApplicationStatus(postId), isMyPost: false }
   }
 
   return apiFetch(`/api/student/items/${encodeURIComponent(postId)}`)

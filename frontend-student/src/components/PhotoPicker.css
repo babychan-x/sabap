@@ -1,0 +1,85 @@
+/* 写真を選ぶ欄（components/PhotoPicker）。12/18。値は G021 の .post-item-photos などと同じ */
+.photo-picker-file-input {
+  display: none;
+}
+
+/* 選んだ写真と「追加」の枠を、4つまで横に並べる */
+.photo-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.photo-picker-photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: #f3f4f6;
+}
+
+.photo-picker-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-picker-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(17, 24, 39, 0.6);
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.photo-picker-remove:active {
+  transform: scale(0.85);
+}
+
+/* 「追加」の枠（点線、うすい青） */
+.photo-picker-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px dashed #a9c3ea;
+  border-radius: 12px;
+  background-color: rgba(238, 245, 255, 0.8);
+  color: #3b82f6;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.photo-picker-add:active {
+  transform: scale(0.95);
+  background-color: #e3edfd;
+}
+
+.photo-picker-add:focus-visible,
+.photo-picker-remove:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-picker-add,
+  .photo-picker-remove {
+    transition: none;
+  }
+}

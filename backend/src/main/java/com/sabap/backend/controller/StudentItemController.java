@@ -115,6 +115,7 @@ public class StudentItemController {
                         .orElse(null);
 
         ItemListResponse item = ItemListResponse.forStudent(post, postImageService.urlsOf(postId), userId);
-        return ResponseEntity.ok(new ItemDetailResponse(item, myApplicationStatus));
+        boolean isMyPost = userId.equals(post.getUserId()); // 12/18: 自分の投稿には申請できない
+        return ResponseEntity.ok(new ItemDetailResponse(item, myApplicationStatus, isMyPost));
     }
 }

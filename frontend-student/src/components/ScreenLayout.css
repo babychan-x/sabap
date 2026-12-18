@@ -12,6 +12,8 @@
   right: 0;
   height: 100vh; /* 100dvh が使えない古いブラウザ用 */
   height: 100dvh;
+  /* 12/18: パソコンでは全体を 80% に縮めている（base.css の zoom）。縮めた分だけ高さを足して、画面の高さちょうどにする */
+  height: calc(100dvh / var(--page-zoom, 1));
   overflow: hidden;
   background-color: #f0f2f5;
   display: flex;

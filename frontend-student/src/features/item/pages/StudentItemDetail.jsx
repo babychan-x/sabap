@@ -74,7 +74,9 @@ export default function StudentItemDetail() {
   //   ボタンの代わりに出す文（hideReason）は、設計書に記載なし（仮）
   let hideReason = ''
   if (item) {
-    if (item.isHidden) hideReason = 'この投稿は、管理者によって非表示にされています。'
+    // 12/18: 自分が投稿した落とし物には申請できない（ユーザー決定。設計書に記載なし）
+    if (item.isMyPost) hideReason = 'この落とし物は、あなたが投稿したものです。'
+    else if (item.isHidden) hideReason = 'この投稿は、管理者によって非表示にされています。'
     else if (item.itemStatus === 'RETURNED') hideReason = 'この落とし物は、すでに受け渡し済みです。'
     else if (item.itemStatus === 'DISPOSED') hideReason = 'この落とし物は、すでに処分済みです。'
     else if (item.myApplicationStatus === 'PENDING') hideReason = 'この落とし物には、すでに受け取り申請をしています（承認待ち）。'

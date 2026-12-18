@@ -20,6 +20,7 @@
   width: 100%;
   max-width: 420px; /* 12/11: 380px → 420px（管理者用は PC 幅で、説明文が長いダイアログがあるため） */
   max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh / var(--page-zoom, 1) - 48px); /* 12/18: 全体を 80% に縮めた分を戻す */
   overflow-y: auto;
   padding: 36px 32px 28px 32px;
   background-color: var(--color-surface);

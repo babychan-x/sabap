@@ -34,6 +34,15 @@ body {
   overflow-wrap: break-word;
 }
 
+/* 12/18: 入力欄（文字を打つ欄）の中は、文節で折り返さず、右端まで来たら折り返す
+   （上の auto-phrase が入力欄にも効いて、打っている途中の文が変な位置で改行されていたため。感謝メッセージ・発見場所の詳細・特徴の説明など） */
+textarea,
+input {
+  word-break: normal;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
 /* 古い形の画面（ログイン・新規登録など）の中身の余白。
    2026/11/27 から、外枠（幅・高さ・スクロール）は components/ScreenLayout が決める。
    ここは ScreenLayout の contentClassName="page …" で付ける、中身の余白と背景だけ（左右 32px は G025〜G029 と同じ）。 */
@@ -41,4 +50,28 @@ body {
   padding: 48px 32px 32px;
   background: var(--color-surface);
   font-size: 15px; /* 本文の大きさを、ほかの画面（14〜15px）にそろえる。入力欄は .form-input で 16px のまま（スマホで拡大されないように） */
+}
+
+/* 12/18: パソコンの画面（幅 600px 以上）では、全体を 80% の大きさで表示する（ユーザー依頼）。
+   スマホ（幅 600px 未満）は 100% のまま（小さくすると文字が読みにくく、入力欄が 16px 未満になって iPhone で拡大されるため）。
+   --page-zoom は、高さを「画面の高さちょうど」にする所（ScreenLayout.css）で、縮めた分を戻すのに使う */
+:root {
+  --page-zoom: 1;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --page-zoom: 0.8;
+  }
+
+  html {
+    zoom: 0.8;
+  }
+}
+
+/* 12/18: スクロールバーを見やすい色にする（前はブラウザの標準の薄い灰色で、白い背景に溶け込んでいた）。
+   つまみ = 灰青色（#94a3b8）、通り道 = 透明。中の入力欄・一覧など、全部のスクロールに効く（下の要素に引き継がれる）。
+   ※ もともとスクロールバーを隠している所（写真のスライド・カテゴリーの横並びなど）は、隠したまま */
+html {
+  scrollbar-color: #94a3b8 transparent;
 }

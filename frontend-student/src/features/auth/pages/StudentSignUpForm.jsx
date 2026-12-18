@@ -4,6 +4,7 @@ import { verifySignUpToken, linkErrorReason } from '../../../api/auth'
 import './StudentSignUpForm.css'
 import ScreenLayout from '../../../components/ScreenLayout'
 import UserAvatar from '../../../components/UserAvatar'
+import EyeIcon from '../../../components/EyeIcon'
 import { AVATAR_COLORS, AVATAR_SHAPES, fromIconNumber, toIconNumber } from '../../../utils/avatar'
 
 // アイコンの選び方（12/1 に作り直した。仮）。
@@ -23,6 +24,9 @@ export default function StudentSignUpForm() {
   const [nickname, setNickname] = useState(state?.nickname ?? '')
   const [password, setPassword] = useState(state?.password ?? '')
   const [passwordConfirm, setPasswordConfirm] = useState(state?.password ?? '')
+  // パスワードを見えるようにするか（右の目のアイコンで切り替える。12/18 追加。G009・G025 と同じ）
+  const [showPassword, setShowPassword] = useState(false)
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false)
   // アイコンの形と色（G005 から戻ってきたときは、選んでいた組み合わせ。最初は 形0・色0 を選んだ状態にする）
   const [avatar, setAvatar] = useState(() => fromIconNumber(state?.icon?.iconNumber))
   const [errorMessage, setErrorMessage] = useState('')
@@ -108,30 +112,50 @@ export default function StudentSignUpForm() {
         <label className="form-label" htmlFor="password">
           パスワード
         </label>
-        <input
-          id="password"
-          className="form-input"
-          type="password"
-          autoComplete="new-password"
-          maxLength={64}
-          placeholder="半角英字・数字を含む8文字以上"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="signup-form__password">
+          <input
+            id="password"
+            className="form-input"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            maxLength={64}
+            placeholder="半角英字・数字を含む8文字以上"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="button"
+            className="signup-form__eye-btn"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'パスワードを隠す' : 'パスワードを表示する'}
+          >
+            <EyeIcon hidden={!showPassword} />
+          </button>
+        </div>
 
         <label className="form-label" htmlFor="passwordConfirm">
           パスワード（確認用）
         </label>
-        <input
-          id="passwordConfirm"
-          className="form-input"
-          type="password"
-          autoComplete="new-password"
-          maxLength={64}
-          placeholder="もう一度入力"
-          value={passwordConfirm}
-          onChange={(e) => setPasswordConfirm(e.target.value)}
-        />
+        <div className="signup-form__password">
+          <input
+            id="passwordConfirm"
+            className="form-input"
+            type={showPasswordConfirm ? 'text' : 'password'}
+            autoComplete="new-password"
+            maxLength={64}
+            placeholder="もう一度入力"
+            value={passwordConfirm}
+            onChange={(e) => setPasswordConfirm(e.target.value)}
+          />
+          <button
+            type="button"
+            className="signup-form__eye-btn"
+            onClick={() => setShowPasswordConfirm((prev) => !prev)}
+            aria-label={showPasswordConfirm ? 'パスワード（確認用）を隠す' : 'パスワード（確認用）を表示する'}
+          >
+            <EyeIcon hidden={!showPasswordConfirm} />
+          </button>
+        </div>
 
         <fieldset className="signup-form__icons">
           <legend className="form-label">アイコン</legend>

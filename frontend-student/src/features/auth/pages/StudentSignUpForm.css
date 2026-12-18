@@ -118,3 +118,39 @@
 .signup-form__submit {
   margin-top: 24px;
 }
+
+/* パスワード欄の右の目のボタン（12/18 追加。G009・G025 の .auth-eye-btn と同じ見た目） */
+.signup-form__password {
+  position: relative;
+}
+
+.signup-form__password .form-input {
+  padding-right: 46px; /* 目のボタンに文字が重ならないように */
+}
+
+.signup-form__eye-btn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.signup-form__eye-btn:hover {
+  color: #6b7280;
+}
+
+.signup-form__eye-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}

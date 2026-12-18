@@ -23,6 +23,7 @@
 /* 1画面ぶんの外枠（いちばん外側に付ける）。上に AdminHeader、下に admin-main を置く */
 .admin-page {
   min-height: 100vh;
+  min-height: calc(100vh / var(--page-zoom, 1)); /* 12/18: 全体を 80% に縮めた分を戻す（base.css の zoom） */
   display: flex;
   flex-direction: column;
   background-color: var(--color-content-bg);
